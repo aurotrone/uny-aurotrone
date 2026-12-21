@@ -21,6 +21,7 @@ from typing import Any
 
 from .agent import UnyAgent
 from .channels.telegram import TelegramChannel
+from .chat_history import ChatHistory
 from .llm import LLMClient
 from .web import WebToolError, fetch_url, find_urls, record_video
 
@@ -33,7 +34,7 @@ SYSTEM_PROMPT = (
     "UNY_SHOT: <url>                   screenshot a web page\n"
     "UNY_REC: <url>                     record a video of a web page (screen recording)\n"
     "UNY_SAY: <text>                    turn text into a voice message\n"
-    "UNY_WACONNECT: <phone>             connect a WhatsApp number: starts the bridge and the pairing code arrives in the Telegram chat\n"    "UNY_ADDKEY: <nvapi key>            add an NVIDIA API key to the rotation; it works immediately and survives restarts. Never print or repeat the key itself\n"
+    "UNY_WACONNECT: <phone>             connect a WhatsApp number: starts the bridge and the pairing code arrives in the Telegram chat\n"    "UNY_ADDKEY: <nvapi key>            add an NVIDIA API key to the rotation; it works immediately and survives restarts. Never print or repeat the key itself\n"    "UNY_REMEMBER: <fact>              save a durable fact to permanent memory: names, numbers, accounts, decisions, how things connect. Use it whenever the user states something that should survive future chats. Never save passwords or API keys\n"
     "Long work must not block you: run it in the background with "
     "UNY_RUN: nohup <command> > /tmp/job.log 2>&1 & then report that it is running. "
     "Emit exactly one action line when you need a tool, then wait for its result "
@@ -43,7 +44,7 @@ SYSTEM_PROMPT = (
     "Answer in the language the user writes in. Be brief and direct."
 )
 
-ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL|REC|SAY|WACONNECT|ADDKEY)):\s*(.+)$", re.MULTILINE)
+ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL|REC|SAY|WACONNECT|ADDKEY|REMEMBER)):\s*(.+)$", re.MULTILINE)
 
 BLOCKED_FRAGMENTS = (
     "rm -rf /", "rm -rf /*", "mkfs", "dd if=/dev/", "of=/dev/sd", "of=/dev/nvme",
@@ -97,6 +98,8 @@ def build_agent(workdir: str) -> UnyAgent:
 
 def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
     """One message in, one reply out. Tool actions loop until a final answer."""
+    state_dir = os.path.expanduser(os.environ.get("UNY_STATE", "~/.uny/state"))
+    history = ChatHistory(os.path.join(state_dir, "uny_chat_history.json"))
 
     def handler(chat_id: int, text: str) -> str:
         stripped = text.strip()
@@ -135,6 +138,8 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
         if open_tasks:
             titles = "; ".join(t.title for t in open_tasks[:5])
             context.append({"role": "system", "content": f"Open tasks: {titles}"})
+        for turn in history.recent(chat_id, n=8):
+            context.append(turn)
         context.append({"role": "user", "content": stripped})
         agent.audit.record("chat.received", {"chat": chat_id, "chars": len(stripped)})
 
@@ -194,6 +199,13 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                         result = f"key add ho gayi. ab total {len(llm.api_keys)} keys hain jo rate-limit/quota par apne aap rotate hoti hain, restart ke baad bhi yaad rahengi"
                     except OSError as exc:
                         result = f"key live add ho gayi par file me save nahi hui: {exc}"
+            elif kind == "UNY_REMEMBER":
+                fact = (arg or "").strip()
+                if not fact:
+                    result = "kya yaad rakhna hai? format: UNY_REMEMBER: <fact>"
+                else:
+                    agent.memory.remember(fact, category="knowledge", importance=2)
+                    result = "permanent memory me save ho gaya, agli baar yaad rahega"
             elif kind == "UNY_WACONNECT":
                 phone = re.sub(r"[^0-9]", "", arg or "")
                 if not phone:
@@ -221,6 +233,7 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
         else:
             reply = ACTION_RE.sub("", reply).strip() or "main thoda atak gaya, ek aur try karta hu — message dobara bhejo"
 
+        history.add(chat_id, stripped, reply)
         agent.memory.remember(f"chat with {chat_id}: {stripped[:120]}", category="chat",
                               ttl=60 * 60 * 24 * 7)
         agent.audit.record("chat.replied", {"chat": chat_id, "chars": len(reply)})
