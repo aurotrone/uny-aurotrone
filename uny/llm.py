@@ -40,15 +40,16 @@ class LLMClient:
         return True
 
     def chat(self, messages: list[dict[str, str]], temperature: float = 0.6,
-             max_tokens: int = 1024) -> str:
+             max_tokens: int = 1024, model: str | None = None) -> str:
         """One chat completion: [{"role": ..., "content": ...}, ...] -> text."""
         if not self.api_key:
             raise LLMError("no api key configured")
         if max_tokens is None:
             max_tokens = 1024
-        payload = {"model": self.model, "messages": messages,
+        use_model = model or self.model
+        payload = {"model": use_model, "messages": messages,
                    "temperature": temperature, "max_tokens": max_tokens}
-        if "qwen" in self.model.lower():
+        if "qwen" in use_model.lower():
             # reasoning tokens burn seconds; turn thinking off for fast chat
             payload["chat_template_kwargs"] = {"enable_thinking": False}
         last_exc: Exception | None = None

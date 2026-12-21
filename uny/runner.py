@@ -26,6 +26,7 @@ from .browser import browser_dispatch
 from .chat_history import ChatHistory
 from .llm import LLMClient
 from .web import WebToolError, fetch_url, find_urls, record_video, search_web
+from .vision import VisionError, describe_image
 
 SYSTEM_PROMPT = (
     "You are UNY, Aarav's personal AI agent running on his own server. "
@@ -39,6 +40,7 @@ SYSTEM_PROMPT = (
     "UNY_BROWSER: open <url>            real browser (headless Chromium) me page khol: jawab me page ka text aur clickable/input elements numbered list me milte hain\n"
     "UNY_BROWSER: click <n> / UNY_BROWSER: type <n> <text> / UNY_BROWSER: enter / UNY_BROWSER: back / UNY_BROWSER: shot   usi browser me aage badho: number wale element par click, form bhar, Enter, back, screenshot\n"
     "UNY_SENDFILE: <path>                koi bhi file user ko bhejo (photo, pdf, code, zip)\n"
+    "UNY_SEE: <image-path> <question?>  image ko dekho aur sawal ka jawab do (photo, screenshot, meme sab chalega); question khali ho to poori detail me describe karo\n"
     "UNY_SUBTASK: <task>                ek sub-agent ko ye task de: wo alag mini-agent ban ke kaam karega (RUN/FETCH/BROWSER/WRITE/READ chala sakta hai) aur final summary wapas milega. Bade multi-step kaam todne ke liye use karo\n"
     "UNY_ASK: <sawal>                   risky kaam (kuch delete/bhejna/paise/logout/irreversible) se PEHLE user se poochh. Kaam rukenge; haan aane par tumhe user ka original message APPROVED ke saath wapas milega\n"
     "UNY_SCHEDULE: <spec>: <task>       background me recurring job chalu karo. spec: every 10m / every 2h / every 1d / daily 09:30. Result user ke chat me jaata hai\n"
@@ -57,7 +59,7 @@ SYSTEM_PROMPT = (
     "Answer in the language the user writes in. Be brief and direct."
 )
 
-ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SEARCH|SHOT|INSTALL|REC|SAY|WACONNECT|ADDKEY|REMEMBER|WRITE|READ|BROWSER|SENDFILE|SUBTASK|ASK|SCHEDULE|REMIND)):\s*(.+)$", re.MULTILINE)
+ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SEARCH|SHOT|INSTALL|REC|SAY|WACONNECT|ADDKEY|REMEMBER|WRITE|READ|BROWSER|SENDFILE|SUBTASK|ASK|SCHEDULE|REMIND|SEE)):\s*(.+)$", re.MULTILINE)
 
 BLOCKED_FRAGMENTS = (
     "rm -rf /", "rm -rf /*", "mkfs", "dd if=/dev/", "of=/dev/sd", "of=/dev/nvme",
@@ -429,6 +431,18 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                     return "__VIDEO__" + path
                 except Exception as exc:  # noqa: BLE001
                     result = f"recording failed: {exc}"
+            elif kind == "UNY_SEE":
+                try:
+                    parts = shlex.split(arg or "")
+                    img_path = parts[0] if parts else ""
+                    question = " ".join(parts[1:]) if len(parts) > 1 else ""
+                    answer = describe_image(img_path, question, llm)
+                    agent.audit.record("action.result", {"chat": chat_id, "kind": kind, "path": img_path})
+                    result = answer
+                except VisionError as exc:
+                    result = f"image nahi padhi ja saki: {exc}"
+                except Exception as exc:  # noqa: BLE001
+                    result = f"vision failed: {exc}"
             elif kind == "UNY_ADDKEY":
                 key = (arg or "").strip()
                 if not key.startswith("nvapi-"):
