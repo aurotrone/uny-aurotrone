@@ -16,7 +16,7 @@ class LLMError(RuntimeError):
 
 
 class LLMClient:
-    def __init__(self, api_key: str = "", model: str = "meta/llama-3.1-8b-instruct",
+    def __init__(self, api_key: str = "", model: str = "qwen/qwen4-35b-a3b",
                  base_url: str = DEFAULT_BASE, transport: Any | None = None,
                  api_keys: list[str] | None = None):
         keys: list[str] = []

@@ -51,7 +51,7 @@ def test_describe_builds_multimodal_payload(tmp_path):
     out = describe_image(path, "kya hai isme?", llm)
     assert out == "A tiny red square."
     assert "/chat/completions" in seen["url"]
-    assert seen["payload"]["model"] == "meta/llama-3.2-90b-vision-instruct"
+    assert seen["payload"]["model"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
     content = seen["payload"]["messages"][0]["content"]
     assert content[0] == {"type": "text", "text": "kya hai isme?"}
     data_url = content[1]["image_url"]["url"]

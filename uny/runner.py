@@ -987,7 +987,7 @@ def main() -> None:
         pass
     keys = [k.strip() for k in env.get("NVIDIA_API_KEYS", "").split(",") if k.strip()]
     llm = LLMClient(api_key=env.get("NVIDIA_API_KEY", ""), api_keys=keys,
-                    model=env.get("UNY_MODEL", "meta/llama-3.1-8b-instruct"))
+                    model=env.get("UNY_MODEL", "qwen/qwen4-35b-a3b"))
     token = env.get("TELEGRAM_BOT_TOKEN", "")
     if not token:
         raise SystemExit("TELEGRAM_BOT_TOKEN missing (set it in ~/.uny/env)")

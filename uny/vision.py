@@ -22,7 +22,7 @@ MAGIC = (
 )
 
 DEFAULT_VISION_MODEL = os.environ.get(
-    "UNY_VISION_MODEL", "meta/llama-3.2-90b-vision-instruct")
+    "UNY_VISION_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b")
 
 
 class VisionError(RuntimeError):
