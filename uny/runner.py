@@ -617,7 +617,7 @@ def make_wa_responder(agent: UnyAgent, llm: LLMClient):
 def start_wa_server(respond, port: int = 8765, env: dict[str, str] | None = None) -> None:
     """Tiny localhost HTTP API the Node WhatsApp bridge talks to: POST /wa and /wa_qr."""
     import json as _json
-    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
     class WaHandler(BaseHTTPRequestHandler):
         def do_POST(self) -> None:  # noqa: N802
@@ -647,7 +647,8 @@ def start_wa_server(respond, port: int = 8765, env: dict[str, str] | None = None
         def log_message(self, *args: Any) -> None:  # keep the log clean
             pass
 
-    server = HTTPServer(("127.0.0.1", port), WaHandler)
+    # threaded so one slow request (LLM rounds) never blocks the bridge API
+    server = ThreadingHTTPServer(("127.0.0.1", port), WaHandler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     print(f"WA bridge API on 127.0.0.1:{port}", flush=True)
 
