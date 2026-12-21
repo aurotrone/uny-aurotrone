@@ -68,17 +68,27 @@ class TelegramChannel:
         return out
 
     def send_photo(self, chat_id: int, path: str, caption: str = "") -> dict[str, Any]:
+        return self._send_media("sendPhoto", "photo", chat_id, path, caption)
+
+    def send_video(self, chat_id: int, path: str, caption: str = "") -> dict[str, Any]:
+        return self._send_media("sendVideo", "video", chat_id, path, caption)
+
+    def send_audio(self, chat_id: int, path: str, caption: str = "") -> dict[str, Any]:
+        return self._send_media("sendAudio", "audio", chat_id, path, caption)
+
+    def _send_media(self, method: str, field: str, chat_id: int, path: str,
+                    caption: str = "") -> dict[str, Any]:
         import json
         import mimetypes
         import uuid
         import urllib.error
         import urllib.request
 
-        url = f"{self.api_base}/bot{self.token}/sendPhoto"
+        url = f"{self.api_base}/bot{self.token}/{method}"
         boundary = uuid.uuid4().hex
         with open(path, "rb") as fh:
             data = fh.read()
-        ctype = mimetypes.guess_type(path)[0] or "image/jpeg"
+        ctype = mimetypes.guess_type(path)[0] or "application/octet-stream"
         parts = []
         for name, value in (("chat_id", str(chat_id)), ("caption", caption[:1000])):
             parts.append(
@@ -86,7 +96,7 @@ class TelegramChannel:
             )
         parts.append(
             (
-                f"--{boundary}\r\nContent-Disposition: form-data; name=\"photo\"; "
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; "
                 f'filename="{path.rsplit("/", 1)[-1]}"\r\nContent-Type: {ctype}\r\n\r\n'
             ).encode("utf-8") + data + b"\r\n"
         )
@@ -116,20 +126,35 @@ class TelegramChannel:
             pass
 
     def run_forever(self, handler: Callable[[int, str], str], audit: Any | None = None) -> None:
-        """Loop forever: poll, hand each message to handler, send the reply back."""
+        """Loop forever: poll, hand each message to a worker thread, send the reply back.
+
+        Multitasking: messages run concurrently (up to 4 at once); one chat's
+        messages still process in order so replies never interleave.
+        """
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
+
+        self._pool = ThreadPoolExecutor(max_workers=4)
+        self._chat_locks: dict[int, threading.Lock] = {}
         offset: int | None = None
         while True:
             updates = self.poll(offset=offset)
             for chat_id, text, uid in self.extract_messages(updates):
                 offset = uid + 1  # acknowledge everything up to this update
-                self.typing(chat_id)
-                try:
-                    reply = handler(chat_id, text)
-                except Exception as exc:  # noqa: BLE001 - the bot must stay up
-                    reply = f"error: {exc}"
-                    if audit:
-                        audit.record("telegram.handler_error", {"chat": chat_id, "error": str(exc)})
-                if reply:
-                    self.send(chat_id, reply)
-                    if audit:
-                        audit.record("telegram.replied", {"chat": chat_id, "chars": len(reply)})
+                lock = self._chat_locks.setdefault(chat_id, threading.Lock())
+                self._pool.submit(self._process, chat_id, text, handler, audit, lock)
+
+    def _process(self, chat_id: int, text: str, handler: Callable[[int, str], str],
+                 audit: Any | None, lock: Any) -> None:
+        with lock:
+            self.typing(chat_id)
+            try:
+                reply = handler(chat_id, text)
+            except Exception as exc:  # noqa: BLE001 - the bot must stay up
+                reply = f"error: {exc}"
+                if audit:
+                    audit.record("telegram.handler_error", {"chat": chat_id, "error": str(exc)})
+            if reply:
+                self.send(chat_id, reply)
+                if audit:
+                    audit.record("telegram.replied", {"chat": chat_id, "chars": len(reply)})

@@ -107,3 +107,24 @@ def screenshot(url: str, out_path: str, width: int = 1280, height: int = 900,
         page.screenshot(path=out_path, full_page=False)
         browser.close()
     return out_path
+
+
+def record_video(url: str, out_path: str, seconds: int = 6) -> str:
+    """Record browsing a page as a webm video (real screen recording via headless browser)."""
+    from playwright.sync_api import sync_playwright
+
+    out_dir = os.path.dirname(out_path) or "."
+    os.makedirs(out_dir, exist_ok=True)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=["--no-sandbox"])
+        context = browser.new_context(record_video_dir=out_dir,
+                                      viewport={"width": 1280, "height": 800})
+        page = context.new_page()
+        page.goto(url, timeout=30000, wait_until="domcontentloaded")
+        page.wait_for_timeout(seconds * 1000)
+        raw = page.video.path()
+        context.close()
+        browser.close()
+    import shutil
+    shutil.move(raw, out_path)
+    return out_path

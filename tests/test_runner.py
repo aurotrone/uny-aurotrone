@@ -256,3 +256,87 @@ def test_system_prompt_never_refuse_and_tools():
     assert "Never refuse" in SYSTEM_PROMPT
     for tool in ("UNY_RUN", "UNY_INSTALL", "UNY_FETCH", "UNY_SHOT"):
         assert tool in SYSTEM_PROMPT
+
+
+def test_handler_rec_and_say_markers(tmp_path):
+    import uny.runner as runner_mod
+
+    agent = build_agent(str(tmp_path))
+    real_rec = runner_mod.record_video
+    runner_mod.record_video = staticmethod(lambda url, path, seconds=6: path)
+    try:
+        script = [
+            {"choices": [{"message": {"content": "UNY_REC: https://demo.example"}}]},
+        ]
+        def transport(url, payload):
+            return script.pop(0)
+        llm = LLMClient(api_key="k", transport=transport)
+        handler = make_handler(agent, llm)
+        out = handler(9, "rec kar is page ki")
+        assert out.startswith("__VIDEO__/tmp/uny_video_")
+
+        script2 = [{"choices": [{"message": {"content": "UNY_SAY: hello bhai"}}]}]
+        def transport2(url, payload):
+            return script2.pop(0)
+        llm2 = LLMClient(api_key="k", transport=transport2)
+        handler2 = make_handler(agent, llm2)
+        out2 = handler2(9, "hello bol de")
+        assert out2.startswith("__AUDIO__/tmp/uny_say_")
+    finally:
+        runner_mod.record_video = real_rec
+    assert agent.audit.verify()[0] is True
+
+
+def test_send_hook_sends_video_and_audio():
+    from uny.runner import make_send_hook
+
+    class FakeTG:
+        def __init__(self):
+            self.videos, self.audios = [], []
+        def send_video(self, chat_id, path, caption=""):
+            self.videos.append((chat_id, path, caption)); return {}
+        def send_audio(self, chat_id, path):
+            self.audios.append((chat_id, path)); return {}
+
+    tg = FakeTG()
+    out = make_send_hook(tg)(lambda c, t: "__VIDEO__/tmp/v.webm")(5, "rec")
+    assert out == "" and tg.videos == [(5, "/tmp/v.webm", "screen recording")]
+    out2 = make_send_hook(tg)(lambda c, t: "__AUDIO__/tmp/a.mp3")(5, "bol")
+    assert out2 == "" and tg.audios == [(5, "/tmp/a.mp3")]
+
+
+def test_telegram_run_forever_multithreads():
+    import threading, time as time_mod
+
+    fake = FakeTG()
+    tg = TelegramChannel(token="x", transport=lambda url, payload: {"ok": True, "result": []})
+    tg.poll = fake.poll
+    tg.send = fake.send
+    tg.typing = lambda chat_id: None
+    started = threading.Event()
+    release = threading.Event()
+    slow_done = []
+
+    def handler(chat_id, text):
+        if text == "slow":
+            started.set()
+            release.wait(timeout=5)
+            slow_done.append(1)
+            return "slow done"
+        return f"fast: {text}"
+
+    import sys
+    from concurrent.futures import ThreadPoolExecutor
+    tg._pool = ThreadPoolExecutor(max_workers=4)
+    tg._chat_locks = {}
+    import threading as th
+    lock = th.Lock()
+    tg._pool.submit(tg._process, 55, "slow", handler, None, lock)
+    assert started.wait(timeout=2)
+    tg._pool.submit(tg._process, 55, "quick", handler, None, lock)
+    # the fast one must wait for the slow one on the same chat (order kept)
+    time_mod.sleep(0.3)
+    release.set()
+    tg._pool.shutdown(wait=True)
+    assert fake.sent[0] == (55, "slow done")
+    assert fake.sent[1] == (55, "fast: quick")

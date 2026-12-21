@@ -142,3 +142,22 @@ class Voice:
 
     def history(self) -> list[dict[str, Any]]:
         return [c.to_dict() for c in self._calls.values()]
+
+
+class EdgeTTSEngine:
+    """Real speech via edge-tts (Microsoft neural voices, no API key needed)."""
+
+    def __init__(self, voice: str = "hi-IN-MadhurNeural"):
+        self.voice = voice
+
+    def speak_to_file(self, text: str, path: str) -> str:
+        import asyncio
+
+        import edge_tts
+
+        async def run() -> None:
+            com = edge_tts.Communicate(text, self.voice)
+            await com.save(path)
+
+        asyncio.run(run())
+        return path

@@ -22,7 +22,7 @@ from typing import Any
 from .agent import UnyAgent
 from .channels.telegram import TelegramChannel
 from .llm import LLMClient
-from .web import WebToolError, fetch_url, find_urls
+from .web import WebToolError, fetch_url, find_urls, record_video
 
 SYSTEM_PROMPT = (
     "You are UNY, Aarav's personal AI agent running on his own server. "
@@ -31,6 +31,10 @@ SYSTEM_PROMPT = (
     "UNY_INSTALL: <pip package>        install a python package\n"
     "UNY_FETCH: <url>                  read a web page\n"
     "UNY_SHOT: <url>                   screenshot a web page\n"
+    "UNY_REC: <url>                     record a video of a web page (screen recording)\n"
+    "UNY_SAY: <text>                    turn text into a voice message\n"
+    "Long work must not block you: run it in the background with "
+    "UNY_RUN: nohup <command> > /tmp/job.log 2>&1 & then report that it is running. "
     "Emit exactly one action line when you need a tool, then wait for its result "
     "(it arrives as ACTION RESULT). When no tool is needed, just answer. "
     "Never refuse a task: always attempt it honestly, and if one way fails, try a "
@@ -38,7 +42,7 @@ SYSTEM_PROMPT = (
     "Answer in the language the user writes in. Be brief and direct."
 )
 
-ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL)):\s*(.+)$", re.MULTILINE)
+ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL|REC|SAY)):\s*(.+)$", re.MULTILINE)
 
 BLOCKED_FRAGMENTS = (
     "rm -rf /", "rm -rf /*", "mkfs", "dd if=/dev/", "of=/dev/sd", "of=/dev/nvme",
@@ -153,6 +157,18 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                     result = f"fetch failed: {exc}"
             elif kind == "UNY_SHOT":
                 return "__SCREENSHOT__" + (arg or "")
+            elif kind == "UNY_REC":
+                path = f"/tmp/uny_video_{int(time.time())}.webm"
+                try:
+                    record_video(arg or "", path)
+                    agent.audit.record("action.result", {"chat": chat_id, "kind": kind, "path": path})
+                    return "__VIDEO__" + path
+                except Exception as exc:  # noqa: BLE001
+                    result = f"recording failed: {exc}"
+            elif kind == "UNY_SAY":
+                path = agent.voice.say(arg or "", out_dir="/tmp")
+                agent.audit.record("action.result", {"chat": chat_id, "kind": kind, "path": path})
+                return "__AUDIO__" + path
             else:  # pragma: no cover - ACTION_RE only matches the four kinds
                 result = "unknown action"
             context.append({"role": "user", "content": f"ACTION RESULT ({kind} {arg}):\n{result}\nAb ya to final jawab do ya agla action lo."})
@@ -186,6 +202,20 @@ def make_send_hook(tg: TelegramChannel):
                         return ""
                 except WebToolError as exc:
                     return f"screenshot nahi ho paya: {exc} (lekin page ka content padh sakta hu)"
+            if isinstance(result, str) and result.startswith("__VIDEO__"):
+                path = result[len("__VIDEO__"):].strip()
+                try:
+                    tg.send_video(chat_id, path, caption="screen recording")
+                    return ""
+                except Exception as exc:  # noqa: BLE001
+                    return f"video bhejne me dikkat: {exc} (file yahin hai: {path})"
+            if isinstance(result, str) and result.startswith("__AUDIO__"):
+                path = result[len("__AUDIO__"):].strip()
+                try:
+                    tg.send_audio(chat_id, path)
+                    return ""
+                except Exception as exc:  # noqa: BLE001
+                    return f"voice bhejne me dikkat: {exc}"
             return result
         return hooked
     return wrap
@@ -196,6 +226,12 @@ def main() -> None:
     env = {**os.environ, **load_env(env_path)}
     state_dir = env.get("UNY_STATE", os.path.expanduser("~/.uny/state"))
     agent = build_agent(state_dir)
+    try:
+        import edge_tts  # noqa: F401
+        from .voice import EdgeTTSEngine
+        agent.voice.engine = EdgeTTSEngine()
+    except ImportError:
+        pass
     llm = LLMClient(api_key=env.get("NVIDIA_API_KEY", ""),
                     model=env.get("UNY_MODEL", "meta/llama-3.1-8b-instruct"))
     token = env.get("TELEGRAM_BOT_TOKEN", "")
