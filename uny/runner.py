@@ -133,12 +133,23 @@ UNIT_SECONDS = {"s": 1, "sec": 1, "secs": 1, "second": 1, "seconds": 1,
                 "d": 86400, "day": 86400, "days": 86400}
 
 
+def _ist_now() -> Any:
+    """datetime.now in IST; falls back to the fixed +5:30 offset when tzdata is missing."""
+    from datetime import datetime, timedelta, timezone
+
+    try:
+        from zoneinfo import ZoneInfo
+
+        return datetime.now(ZoneInfo("Asia/Calcutta"))
+    except Exception:  # noqa: BLE001 - studio without tzdata
+        return datetime.now(timezone(timedelta(hours=5, minutes=30)))
+
+
 def _next_hhmm(hour: int, minute: int) -> float:
     """Epoch of the next HH:MM occurrence in IST (today if still ahead, else tomorrow)."""
-    from datetime import datetime, timedelta
-    from zoneinfo import ZoneInfo
+    from datetime import timedelta
 
-    now = datetime.now(ZoneInfo("Asia/Calcutta"))
+    now = _ist_now()
     target = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
     if target <= now:
         target += timedelta(days=1)
@@ -202,9 +213,8 @@ def _human_gap(seconds: float) -> str:
 
 def _fmt_when(epoch: float) -> str:
     from datetime import datetime
-    from zoneinfo import ZoneInfo
 
-    return datetime.fromtimestamp(epoch, ZoneInfo("Asia/Calcutta")).strftime("%d %b, %I:%M %p IST")
+    return datetime.fromtimestamp(epoch, _ist_now().tzinfo).strftime("%d %b, %I:%M %p IST")
 
 
 def _load_skills(cap_total: int = 4000, cap_each: int = 900) -> str:
