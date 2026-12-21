@@ -340,3 +340,44 @@ def test_telegram_run_forever_multithreads():
     tg._pool.shutdown(wait=True)
     assert fake.sent[0] == (55, "slow done")
     assert fake.sent[1] == (55, "fast: quick")
+
+
+def test_wa_responder_and_qr(tmp_path):
+    import uny.runner as runner_mod
+
+    agent = build_agent(str(tmp_path))
+    real_rec = runner_mod.record_video
+    runner_mod.record_video = staticmethod(lambda url, path, seconds=6: path)
+    try:
+        def transport(url, payload):
+            return {"choices": [{"message": {"content": "UNY_SAY: namaste"}}]}
+
+        llm = LLMClient(api_key="k", transport=transport)
+        respond = runner_mod.make_wa_responder(agent, llm)
+        out = respond({"from": "919999999999", "text": "bol de namaste"})
+        assert out["kind"] == "audio" and out["path"].startswith("/tmp/uny_say_")
+
+        plain = runner_mod.make_wa_responder(agent, LLMClient(api_key="k", transport=lambda u, p: {"choices": [{"message": {"content": "seedha jawab"}}]}))
+        out2 = plain({"from": "919999999999", "text": "kya haal"})
+        assert out2 == {"reply": "seedha jawab"}
+    finally:
+        runner_mod.record_video = real_rec
+
+    # QR endpoint without qrcode installed still answers safely
+    import builtins
+    real_import = builtins.__import__
+
+    def no_qrcode(name, *a, **kw):
+        if name == "qrcode":
+            raise ImportError("no qrcode")
+        return real_import(name, *a, **kw)
+
+    builtins.__import__ = no_qrcode
+    try:
+        import importlib
+        importlib.reload(runner_mod)
+        out3 = runner_mod._wa_qr_result("test-qr-string")
+        assert out3["ok"] is False
+    finally:
+        builtins.__import__ = real_import
+        importlib.reload(runner_mod)

@@ -183,6 +183,114 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
     return handler
 
 
+def make_wa_responder(agent: UnyAgent, llm: LLMClient):
+    """WhatsApp bridge brain: same handler, results returned as JSON file specs."""
+    from .web import screenshot
+
+    handler = make_handler(agent, llm)
+
+    def respond(payload: dict[str, Any]) -> dict[str, Any]:
+        chat_id = str(payload.get("from", "wa"))
+        text = str(payload.get("text", ""))
+        result = handler(chat_id, text)
+        if isinstance(result, str) and result.startswith("__SCREENSHOT__"):
+            url = result[len("__SCREENSHOT__"):].strip()
+            path = f"/tmp/uny_wa_{int(time.time())}.png"
+            try:
+                screenshot(url, path)
+                return {"reply": "", "kind": "photo", "path": path, "caption": url[:500]}
+            except WebToolError as exc:
+                return {"reply": f"screenshot nahi ho paya: {exc} (lekin page ka content padh sakta hu)"}
+        if isinstance(result, str) and result.startswith("__VIDEO__"):
+            return {"reply": "", "kind": "video", "path": result[len("__VIDEO__"):].strip(),
+                    "caption": "screen recording"}
+        if isinstance(result, str) and result.startswith("__AUDIO__"):
+            return {"reply": "", "kind": "audio", "path": result[len("__AUDIO__"):].strip()}
+        return {"reply": result}
+
+    return respond
+
+
+def start_wa_server(respond, port: int = 8765) -> None:
+    """Tiny localhost HTTP API the Node WhatsApp bridge talks to: POST /wa and /wa_qr."""
+    import json as _json
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class WaHandler(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:  # noqa: N802
+            length = int(self.headers.get("content-length", 0) or 0)
+            try:
+                data = _json.loads(self.rfile.read(length) or b"{}")
+            except Exception:  # noqa: BLE001
+                data = {}
+            if self.path == "/wa_qr":
+                out = _wa_qr_result(data.get("qr", ""))
+            elif self.path == "/wa":
+                try:
+                    out = respond(data)
+                except Exception as exc:  # noqa: BLE001
+                    out = {"reply": f"error: {exc}"}
+            else:
+                out = {"reply": "unknown endpoint"}
+            body = _json.dumps(out).encode("utf-8")
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args: Any) -> None:  # keep the log clean
+            pass
+
+    server = HTTPServer(("127.0.0.1", port), WaHandler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    print(f"WA bridge API on 127.0.0.1:{port}", flush=True)
+
+
+def _wa_qr_result(qr: str) -> dict[str, Any]:
+    """Save + push the WhatsApp login QR to the owner's Telegram chat."""
+    import os as _os
+
+    out: dict[str, Any] = {"ok": True, "path": ""}
+    if not qr:
+        return {"ok": False}
+    path = _os.path.expanduser("~/.uny/wa_qr.png")
+    try:
+        import qrcode
+
+        img = qrcode.make(qr)
+        img.save(path)
+        out["path"] = path
+    except Exception as exc:  # noqa: BLE001
+        out["ok"] = False
+        out["error"] = str(exc)
+        return out
+    owner = _os.environ.get("UNY_OWNER_CHAT", "")
+    token = _os.environ.get("TELEGRAM_BOT_TOKEN", "")
+    if owner and token:
+        try:
+            import urllib.request as _ur
+
+            boundary = "unyqr"
+            with open(path, "rb") as fh:
+                data = fh.read()
+            parts = [f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{owner}\r\n".encode(),
+                     (f"--{boundary}\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\n"
+                      "ye WhatsApp ka QR hai - extra WA account se scan kar do (Settings > Linked devices)\r\n").encode(),
+                     (f"--{boundary}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"wa_qr.png\"\r\n"
+                      "Content-Type: image/png\r\n\r\n").encode() + data + b"\r\n",
+                     f"--{boundary}--\r\n".encode()]
+            req = _ur.Request(f"https://api.telegram.org/bot{token}/sendPhoto",
+                              data=b"".join(parts),
+                              headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+            _ur.urlopen(req, timeout=30)
+            out["sent"] = True
+        except Exception as exc:  # noqa: BLE001
+            out["sent"] = False
+            out["error"] = str(exc)
+    return out
+
+
 def make_send_hook(tg: TelegramChannel):
     """Wrap the handler so __SCREENSHOT__url results become real screenshots."""
 
@@ -244,6 +352,8 @@ def main() -> None:
             time.sleep(30)
 
     threading.Thread(target=jobs_loop, daemon=True).start()
+    if env.get("UNY_WA_PORT"):
+        start_wa_server(make_wa_responder(agent, llm), port=int(env["UNY_WA_PORT"]))
     tg = TelegramChannel(token)
     me = tg.get_me()
     agent.audit.record("runner.started", {"telegram_user": me.get("username")})

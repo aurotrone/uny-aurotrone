@@ -1,0 +1,85 @@
+// UNY WhatsApp bridge: links a real WhatsApp account (QR login) to the UNY runner.
+// Messages in -> POST http://127.0.0.1:8765/wa -> reply text/photo/video/audio back.
+// Login QR is POSTed to /wa_qr so the runner pushes it to Telegram.
+// Run: node scripts/wa_bridge.mjs   (needs @whiskeysockets/baileys installed)
+import makeWASocket, {
+  useMultiFileAuthState,
+  fetchLatestBaileysVersion,
+  DisconnectReason,
+} from "@whiskeysockets/baileys";
+import { Boom } from "@hapi/boom";
+import fs from "fs";
+import os from "os";
+import path from "path";
+
+const API = "http://127.0.0.1:8765";
+const AUTH_DIR = path.join(os.homedir(), ".uny", "wa-auth");
+
+async function post(endpoint, payload) {
+  const res = await fetch(`${API}${endpoint}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return res.json();
+}
+
+async function start() {
+  const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+  const { version } = await fetchLatestBaileysVersion();
+  const sock = makeWASocket({ version, auth: state, printQRInTerminal: false });
+
+  sock.ev.on("creds.update", saveCreds);
+
+  sock.ev.on("connection.update", async (update) => {
+    const { qr, connection, lastDisconnect } = update;
+    if (qr) {
+      console.log("WA_QR received, pushing to Telegram...");
+      try {
+        const out = await post("/wa_qr", { qr });
+        console.log("WA_QR push:", JSON.stringify(out));
+      } catch (e) {
+        console.log("WA_QR push failed:", e.message);
+      }
+    }
+    if (connection === "open") console.log("WA_CONNECTED as", sock.user?.id);
+    if (connection === "close") {
+      const code = lastDisconnect?.error?.output?.statusCode;
+      const restart = code !== DisconnectReason.loggedOut;
+      console.log("WA_CLOSED", code, restart ? "reconnecting" : "logged out");
+      if (restart) setTimeout(start, 3000);
+      else process.exit(0);
+    }
+  });
+
+  sock.ev.on("messages.upsert", async ({ messages, type }) => {
+    if (type !== "notify") return;
+    for (const msg of messages) {
+      if (msg.key.fromMe || msg.key.remoteJid === "status@broadcast") continue;
+      const text =
+        msg.message?.conversation ||
+        msg.message?.extendedTextMessage?.text ||
+        "";
+      if (!text.trim()) continue;
+      try {
+        const out = await post("/wa", { from: msg.key.remoteJid, text });
+        if (out.reply) {
+          await sock.sendMessage(msg.key.remoteJid, { text: out.reply });
+        } else if (out.path && fs.existsSync(out.path)) {
+          const cap = out.caption || "";
+          if (out.kind === "photo") {
+            await sock.sendMessage(msg.key.remoteJid, { image: fs.readFileSync(out.path), caption: cap });
+          } else if (out.kind === "video") {
+            await sock.sendMessage(msg.key.remoteJid, { video: fs.readFileSync(out.path), caption: cap });
+          } else if (out.kind === "audio") {
+            await sock.sendMessage(msg.key.remoteJid, { audio: fs.readFileSync(out.path), mimetype: "audio/mpeg", ptt: true });
+          }
+        }
+      } catch (e) {
+        console.log("WA_MSG error:", e.message);
+      }
+    }
+  });
+}
+
+start();
