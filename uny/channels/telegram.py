@@ -109,6 +109,12 @@ class TelegramChannel:
     def send(self, chat_id: int, text: str) -> dict[str, Any]:
         return self._call("sendMessage", {"chat_id": chat_id, "text": text[:4000]})
 
+    def typing(self, chat_id: int) -> None:
+        try:
+            self._call("sendChatAction", {"chat_id": chat_id, "action": "typing"})
+        except Exception:  # noqa: BLE001 - cosmetic only
+            pass
+
     def run_forever(self, handler: Callable[[int, str], str], audit: Any | None = None) -> None:
         """Loop forever: poll, hand each message to handler, send the reply back."""
         offset: int | None = None
@@ -116,6 +122,7 @@ class TelegramChannel:
             updates = self.poll(offset=offset)
             for chat_id, text, uid in self.extract_messages(updates):
                 offset = uid + 1  # acknowledge everything up to this update
+                self.typing(chat_id)
                 try:
                     reply = handler(chat_id, text)
                 except Exception as exc:  # noqa: BLE001 - the bot must stay up

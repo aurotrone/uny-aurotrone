@@ -32,6 +32,9 @@ class LLMClient:
             max_tokens = 1024
         payload = {"model": self.model, "messages": messages,
                    "temperature": temperature, "max_tokens": max_tokens}
+        if "qwen" in self.model.lower():
+            # reasoning tokens burn seconds; turn thinking off for fast chat
+            payload["chat_template_kwargs"] = {"enable_thinking": False}
         last_exc: Exception | None = None
         for attempt in range(2):  # one retry for transient upstream errors
             try:
