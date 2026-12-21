@@ -12,6 +12,9 @@ Run: python3 -m uny.runner
 from __future__ import annotations
 
 import os
+import re
+import shlex
+import subprocess
 import threading
 import time
 from typing import Any
@@ -19,12 +22,54 @@ from typing import Any
 from .agent import UnyAgent
 from .channels.telegram import TelegramChannel
 from .llm import LLMClient
+from .web import WebToolError, fetch_url, find_urls
 
 SYSTEM_PROMPT = (
-    "You are UNY, a personal AI assistant. Be brief, warm and direct. "
-    "Answer in the language the user writes in. Never claim actions you did not take. "
-    "When a webpage's content is provided below, describe it from that content only."
+    "You are UNY, Aarav's personal AI agent running on his own server. "
+    "You have real tools on the host machine and use them yourself:\n"
+    "UNY_RUN: <shell command>          run any command on the host\n"
+    "UNY_INSTALL: <pip package>        install a python package\n"
+    "UNY_FETCH: <url>                  read a web page\n"
+    "UNY_SHOT: <url>                   screenshot a web page\n"
+    "Emit exactly one action line when you need a tool, then wait for its result "
+    "(it arrives as ACTION RESULT). When no tool is needed, just answer. "
+    "Never refuse a task: always attempt it honestly, and if one way fails, try a "
+    "different way on your own. Never claim you did something you did not do. "
+    "Answer in the language the user writes in. Be brief and direct."
 )
+
+ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL)):\s*(.+)$", re.MULTILINE)
+
+BLOCKED_FRAGMENTS = (
+    "rm -rf /", "rm -rf /*", "mkfs", "dd if=/dev/", "of=/dev/sd", "of=/dev/nvme",
+    "shutdown", "reboot", "init 0", "init 6", ":(){", "chmod -r 777 /",
+    "history -c", "passwd", "usermod",
+)
+
+MAX_ROUNDS = 4
+
+
+def run_shell(cmd: str, timeout: int = 120) -> str:
+    low = cmd.lower()
+    if any(bad in low for bad in BLOCKED_FRAGMENTS):
+        return "BLOCKED: ye command host ki safety ke liye allow nahi hai"
+    try:
+        proc = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return f"timeout after {timeout}s"
+    except Exception as exc:  # noqa: BLE001
+        return f"error: {exc}"
+    out = proc.stdout
+    if proc.stderr.strip():
+        out = (out + "\n" + proc.stderr).strip()
+    return (out.strip() or f"(exit {proc.returncode}, no output)")[:2500]
+
+
+def parse_action(reply_text: str) -> tuple[str | None, str | None]:
+    match = ACTION_RE.search(reply_text)
+    if not match:
+        return None, None
+    return match.group(1), match.group(2).strip()
 
 
 def load_env(path: str) -> dict[str, str]:
@@ -46,25 +91,24 @@ def build_agent(workdir: str) -> UnyAgent:
 
 
 def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
-    """One message in, one reply out. /status is answered straight from the agent."""
+    """One message in, one reply out. Tool actions loop until a final answer."""
 
     def handler(chat_id: int, text: str) -> str:
         stripped = text.strip()
         if stripped.startswith("/status"):
             st = agent.status()
             tasks = st["tasks"]
-            lines = [
+            return "\n".join([
                 f"UNY v{st['version']}",
                 f"tasks: {tasks['open']} open, {tasks['done']} done",
                 f"schedules: {len(st['schedules'])}",
                 f"pending approvals: {len(st['pending_approvals'])}",
                 f"audit chain: {'ok' if st['audit_ok'] else 'BROKEN'}",
-            ]
-            return "\n".join(lines)
+            ])
 
         context: list[dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
-        from .web import WebToolError, fetch_url, find_urls
 
+        # pre-fetch any links so plain questions get page content without a round-trip
         wants_ss = any(word in stripped.lower() for word in ("ss ", "screenshot", "ss do", "ss bhejo"))
         for url in find_urls(stripped)[:2]:
             try:
@@ -77,6 +121,7 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                     return "__SCREENSHOT__" + url
             except WebToolError as exc:
                 context.append({"role": "system", "content": f"Webpage {url} could not be fetched: {exc}"})
+
         recalled = agent.memory.recall(stripped, limit=3)
         if recalled:
             facts = "; ".join(f["text"] for f in recalled)
@@ -87,7 +132,33 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             context.append({"role": "system", "content": f"Open tasks: {titles}"})
         context.append({"role": "user", "content": stripped})
         agent.audit.record("chat.received", {"chat": chat_id, "chars": len(stripped)})
-        reply = llm.chat(context)
+
+        reply = ""
+        for _ in range(MAX_ROUNDS):
+            reply = llm.chat(context)
+            kind, arg = parse_action(reply)
+            if kind is None:
+                break
+            agent.audit.record("action", {"chat": chat_id, "kind": kind, "arg": arg})
+            context.append({"role": "assistant", "content": reply})
+            if kind == "UNY_RUN":
+                result = run_shell(arg or "")
+            elif kind == "UNY_INSTALL":
+                result = run_shell(f"pip install -q --break-system-packages {shlex.quote(arg or '')}", timeout=300)
+            elif kind == "UNY_FETCH":
+                try:
+                    page = fetch_url(arg or "")
+                    result = f"{page['title']}\n{page['text'][:2500]}"
+                except WebToolError as exc:
+                    result = f"fetch failed: {exc}"
+            elif kind == "UNY_SHOT":
+                return "__SCREENSHOT__" + (arg or "")
+            else:  # pragma: no cover - ACTION_RE only matches the four kinds
+                result = "unknown action"
+            context.append({"role": "user", "content": f"ACTION RESULT ({kind} {arg}):\n{result}\nAb ya to final jawab do ya agla action lo."})
+        else:
+            reply = ACTION_RE.sub("", reply).strip() or "main thoda atak gaya, ek aur try karta hu — message dobara bhejo"
+
         agent.memory.remember(f"chat with {chat_id}: {stripped[:120]}", category="chat",
                               ttl=60 * 60 * 24 * 7)
         agent.audit.record("chat.replied", {"chat": chat_id, "chars": len(reply)})
@@ -103,7 +174,7 @@ def make_send_hook(tg: TelegramChannel):
         def hooked(chat_id: int, text: str) -> Any:
             import tempfile
 
-            from .web import WebToolError, screenshot
+            from .web import screenshot
 
             result = handler(chat_id, text)
             if isinstance(result, str) and result.startswith("__SCREENSHOT__"):
@@ -137,10 +208,10 @@ def main() -> None:
             time.sleep(30)
 
     threading.Thread(target=jobs_loop, daemon=True).start()
-    me = TelegramChannel(token).get_me()
+    tg = TelegramChannel(token)
+    me = tg.get_me()
     agent.audit.record("runner.started", {"telegram_user": me.get("username")})
     print(f"UNY runner up: @{me.get('username')}", flush=True)
-    tg = TelegramChannel(token)
     handler = make_send_hook(tg)(make_handler(agent, llm))
     tg.run_forever(handler, audit=agent.audit)
 

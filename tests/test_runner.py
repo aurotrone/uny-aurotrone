@@ -132,37 +132,33 @@ def test_web_fetch_rejects_bad_scheme():
 
 
 def test_handler_fetches_url_into_context(tmp_path):
-    from uny.agent import UnyAgent
-    from uny import runner as rn_mod
+    import types
+
+    import uny.runner as runner_mod
+
     agent = build_agent(str(tmp_path))
 
-    class FakeWeb:
-        @staticmethod
-        def fetch_url(url, **kw):
-            return {"url": url, "status": "200", "title": "Demo", "text": "PAGE CONTENT HERE"}
+    def fake_fetch(url, **kw):
+        return {"url": url, "status": "200", "title": "Demo", "text": "PAGE CONTENT HERE"}
 
-        @staticmethod
-        def find_urls(text):
-            return ["https://demo.example/x"]
+    def fake_find(text):
+        return ["https://demo.example/x"]
 
-    real = (rn_mod.make_handler.__globals__)  # patch module-level imports are inside fn; skip
+    real_fetch, real_find, real_err = runner_mod.fetch_url, runner_mod.find_urls, runner_mod.WebToolError
+    runner_mod.fetch_url = staticmethod(fake_fetch)
+    runner_mod.find_urls = staticmethod(fake_find)
+    try:
+        def transport(url, payload):
+            sys_msgs = [m["content"] for m in payload["messages"] if m["role"] == "system"]
+            assert any("PAGE CONTENT HERE" in s for s in sys_msgs)
+            return {"choices": [{"message": {"content": "page ka jawab"}}]}
 
-    def transport(url, payload):
-        sys_msgs = [m["content"] for m in payload["messages"] if m["role"] == "system"]
-        assert any("PAGE CONTENT HERE" in s for s in sys_msgs)
-        return {"choices": [{"message": {"content": "page ka jawab"}}]}
-
-    llm = LLMClient(api_key="k", transport=transport)
-    handler = make_handler(agent, llm)
-    # monkeypatch web module inside handler's globals
-    import uny.runner as runner_mod
-    import types
-    fake_web = types.SimpleNamespace(fetch_url=FakeWeb.fetch_url, find_urls=FakeWeb.find_urls,
-                                     WebToolError=Exception)
-    import sys as _sys
-    _sys.modules["uny.web"] = fake_web
-    out = handler(7, "ye page kholo https://demo.example/x aur batao")
-    assert out == "page ka jawab"
+        llm = LLMClient(api_key="k", transport=transport)
+        handler = make_handler(agent, llm)
+        out = handler(7, "ye page kholo https://demo.example/x aur batao")
+        assert out == "page ka jawab"
+    finally:
+        runner_mod.fetch_url, runner_mod.find_urls, runner_mod.WebToolError = real_fetch, real_find, real_err
 
 
 def test_llm_retries_and_does_not_leak_reasoning():
@@ -192,3 +188,71 @@ def test_llm_retries_on_5xx():
 
     llm = LLMClient(api_key="k", transport=transport)
     assert llm.chat([{"role": "user", "content": "hi"}]) == "back up"
+
+
+def test_parse_action():
+    from uny.runner import parse_action
+    assert parse_action("thoda sochta hu\nUNY_RUN: ls -la") == ("UNY_RUN", "ls -la")
+    assert parse_action("UNY_INSTALL: requests") == ("UNY_INSTALL", "requests")
+    assert parse_action("sirf jawab") == (None, None)
+
+
+def test_run_shell_works_and_blocks_danger():
+    from uny.runner import run_shell
+    assert "hello" in run_shell("echo hello")
+    assert run_shell("rm -rf /") .startswith("BLOCKED")
+    assert run_shell("reboot").startswith("BLOCKED")
+    assert "timeout" in run_shell("sleep 5", timeout=1)
+
+
+def test_handler_action_loop_runs_command(tmp_path):
+    import uny.runner as runner_mod
+
+    agent = build_agent(str(tmp_path))
+    script = [
+        {"choices": [{"message": {"content": "UNY_RUN: echo tool-output-42"}}]},
+        {"choices": [{"message": {"content": "command ne 42 diya"}}]},
+    ]
+    calls = {"n": 0}
+
+    def transport(url, payload):
+        msg = script[calls["n"]]
+        calls["n"] += 1
+        # second call must carry the ACTION RESULT
+        if calls["n"] == 2:
+            assert any("tool-output-42" in m["content"] for m in payload["messages"])
+        return msg
+
+    llm = LLMClient(api_key="k", transport=transport)
+    handler = make_handler(agent, llm)
+    assert handler(9, "echo chala ke dekh") == "command ne 42 diya"
+    assert calls["n"] == 2
+    assert agent.audit.verify()[0] is True
+
+
+def test_handler_install_action(tmp_path):
+    agent = build_agent(str(tmp_path))
+    script = [
+        {"choices": [{"message": {"content": "UNY_INSTALL: demo-pkg"}}]},
+        {"choices": [{"message": {"content": "install try kiya"}}]},
+    ]
+    calls = {"n": 0}
+
+    def transport(url, payload):
+        msg = script[calls["n"]]
+        calls["n"] += 1
+        return msg
+
+    llm = LLMClient(api_key="k", transport=transport)
+    handler = make_handler(agent, llm)
+    out = handler(9, "demo-pkg install kar")
+    assert out == "install try kiya"
+    # pip would fail on a fake package, but the loop must have fed an ACTION RESULT back
+    assert calls["n"] == 2
+
+
+def test_system_prompt_never_refuse_and_tools():
+    from uny.runner import SYSTEM_PROMPT
+    assert "Never refuse" in SYSTEM_PROMPT
+    for tool in ("UNY_RUN", "UNY_INSTALL", "UNY_FETCH", "UNY_SHOT"):
+        assert tool in SYSTEM_PROMPT
