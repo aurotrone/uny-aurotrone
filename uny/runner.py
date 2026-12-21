@@ -55,6 +55,10 @@ SYSTEM_PROMPT = (
     "UNY_REPO: <git-url ya local-path> kisi bhi repo ko clone karke padho: structure, languages, README aur absorb plan; clone path report me hota hai, UNY_READ se files padho\n"
     "Shared memory: owner ke saare chats (Telegram + WhatsApp) ek hi conversation history use karte hain; TG pe bheji cheez WA pe bhi discuss ho sakti hai\n"
     "Plugins: ~/.uny/plugins/ me .py files (register() wali) auto-load hoti hain aur UNY_* actions deti hain; niche listed plugin actions owner-only hain\n"
+    "UNY_GET: <link|repo|local-path>  link se seedha install: .py plugin, .md skill, ya pura repo (repo me plugin/skill milte hi auto-install). Kuch bhi install karne se pehle UNY_ASK se user ki haan lena\n"
+    "UNY_LEARN: <video-url>           video ka transcript nikalo (yt-dlp captions); usme mile repos/tools/skills/ideas list karo aur install se pehle UNY_ASK se approval lo\n"
+    "UNY_INSTRUCT: <instruction>      user ki chat me di gayi custom/permanent instruction save karo (~/.uny/instructions.md); ye har message par context me aati hai. Jab user aage ke liye koi rule/tarika de, ye action lo\n"
+    "Jab user koi LINK de aur bole install/try kar lo, ya VIDEO url de jisme koi repo/tool/skill ka zikr ho: UNY_GET / UNY_LEARN lo. Direct code paste karne ki zaroorat nahi. Bina approval (UNY_ASK) ke kuch bhi install mat karo\n"
     "UNY_ADDKEY: <nvapi key>            add an NVIDIA API key to the rotation; it works immediately and survives restarts. Never print or repeat the key itself\n"    "UNY_REMEMBER: <fact>              save a durable fact to permanent memory: names, numbers, accounts, decisions, how things connect. Use it whenever the user states something that should survive future chats. Never save passwords or API keys\n"    "UNY_WRITE: <path> + agli lines = file ka content: server par file bana/edit kar, content reply ke end tak. File banne ke baad UNY_READ: <path> se check kar sakta hai. UNY_READ: <path> kisi bhi file ka content padhta hai\n"    "Never invent or guess phone numbers, pairing codes, account details or connection states. State a fact only if it appears in this conversation, a system line or an ACTION RESULT; otherwise run the right action first or say you do not know it.\n"
     "Long work must not block you: run it in the background with "
     "UNY_RUN: nohup <command> > /tmp/job.log 2>&1 & then report that it is running. "
@@ -95,6 +99,16 @@ def _is_owner(chat_id) -> bool:
         if len(cdig) >= 10 and len(odig) >= 10 and cdig[-10:] == odig[-10:]:
             return True
     return False
+
+
+def _load_instructions(cap: int = 4000) -> str:
+    """Owner ki chat me di gayi permanent custom instructions (~/.uny/instructions.md)."""
+    path = os.path.expanduser(os.environ.get("UNY_INSTRUCTIONS", "~/.uny/instructions.md"))
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as fh:
+            return fh.read().strip()[:cap]
+    except OSError:
+        return ""
 
 
 def _hist_key(chat_id) -> str:
@@ -428,6 +442,9 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             context.append({"role": "system", "content": f"Tumhari saved skills (auto-loaded):\n{skills_text}"})
         if plugin_help:
             context.append({"role": "system", "content": plugin_help})
+        instructions_text = _load_instructions()
+        if instructions_text:
+            context.append({"role": "system", "content": f"Owner ki custom instructions (chat me di gayi, HAMESHA follow karo):\n{instructions_text}"})
         for turn in history.recent(_hist_key(chat_id), n=8):
             context.append(turn)
         context.append({"role": "user", "content": stripped})
@@ -441,7 +458,8 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                 break
             agent.audit.record("action", {"chat": chat_id, "kind": kind, "arg": arg})
             if (kind in {"UNY_RUN", "UNY_INSTALL", "UNY_WRITE", "UNY_ADDKEY",
-                         "UNY_WACONNECT", "UNY_MCP", "UNY_REPO"}
+                         "UNY_WACONNECT", "UNY_MCP", "UNY_REPO",
+                         "UNY_GET", "UNY_LEARN", "UNY_INSTRUCT"}
                     or kind in plugins) and not _is_owner(chat_id):
                 result = "sorry, ye kaam sirf owner ke liye allowed hai (UNY_OWNERS allowlist)"
                 agent.audit.record("action.blocked", {"chat": chat_id, "kind": kind})
@@ -658,6 +676,37 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                     result = format_repo_report(absorb_repo((arg or "").strip()))
                 except Exception as exc:  # noqa: BLE001
                     result = f"repo absorb failed: {exc}"
+            elif kind == "UNY_INSTRUCT":
+                inst = (arg or "").strip()
+                if not inst:
+                    result = "kya instruction save karni hai? format: UNY_INSTRUCT: <instruction>"
+                else:
+                    ipath = os.path.expanduser(os.environ.get("UNY_INSTRUCTIONS", "~/.uny/instructions.md"))
+                    try:
+                        os.makedirs(os.path.dirname(ipath) or ".", exist_ok=True)
+                        with open(ipath, "a", encoding="utf-8") as fh:
+                            fh.write(f"- {inst}\n")
+                        agent.audit.record("action.instruct", {"chat": chat_id, "chars": len(inst)})
+                        result = "custom instruction save ho gayi; har message me context me aayegi aur follow hogi"
+                    except OSError as exc:
+                        result = f"instruction save nahi hui: {exc}"
+            elif kind == "UNY_GET":
+                try:
+                    from .learner import install_from_source
+
+                    result = install_from_source((arg or "").strip())
+                except Exception as exc:  # noqa: BLE001
+                    result = f"install fail: {exc}"
+            elif kind == "UNY_LEARN":
+                try:
+                    from .learner import get_video_transcript
+
+                    transcript = get_video_transcript((arg or "").strip())
+                    result = ("VIDEO TRANSCRIPT:\n" + transcript[:4000]
+                              + "\nIs video me mile hue repos/tools/skills/ideas ki list banao. "
+                                "Jo install karne layak ho, uske liye pehle UNY_ASK se user ki approval lo.")
+                except Exception as exc:  # noqa: BLE001
+                    result = f"video nahi padha ja saka: {exc}"
             else:  # pragma: no cover - unknown UNY_* action
                 result = "unknown action"
             context.append({"role": "user", "content": f"ACTION RESULT ({kind} {arg}):\n{result}\nAb ya to final jawab do ya agla action lo."})
