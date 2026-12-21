@@ -71,7 +71,7 @@ async function start() {
         // supervisor restarts with a fresh pairing code pushed to Telegram.
         console.log("WA_LOGOUT: wiping auth, supervisor will re-pair");
         try { fs.rmSync(AUTH_DIR, { recursive: true, force: true }); } catch {}
-        process.exit(0);
+        process.exit(42);
       }
     }
   });
@@ -95,6 +95,12 @@ async function start() {
       if (!text.trim()) continue;
       try {
         const out = await post("/wa", { from: msg.key.remoteJid, text });
+        // ban-risk reduction: behave like a human before replying
+        try {
+          await sock.sendPresenceUpdate(out.kind === "audio" ? "recording" : "composing", msg.key.remoteJid);
+        } catch {}
+        await new Promise((r) => setTimeout(r, 2000 + Math.floor(Math.random() * 4000)));
+        try { await sock.sendPresenceUpdate("paused", msg.key.remoteJid); } catch {}
         if (out.kind === "audio" && out.path && fs.existsSync(out.path)) {
           await sock.sendMessage(msg.key.remoteJid, {
             audio: fs.readFileSync(out.path),
