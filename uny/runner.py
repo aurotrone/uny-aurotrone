@@ -49,7 +49,13 @@ SYSTEM_PROMPT = (
     "ZAROORI: reminder, alarm ya background job ka naam lekar kabhi sirf baat se 'set ho gaya' mat bolna. Hamesha pehle UNY_REMIND ya UNY_SCHEDULE action lo, warna kuch set nahi hota. Sirf batane se kaam nahi hota\n"
     "Example - user: '5 min baad chai yaad dilana' -> tumhara POORA reply sirf ye hona chahiye: UNY_REMIND: after 5m: chai yaad dilana (action ke alawa koi aur text nahi)\n"
     "UNY_SAY: <text>                    turn text into a voice message\n"
-    "UNY_WACONNECT: <phone>             connect a WhatsApp number: starts the bridge and the pairing code arrives in the Telegram chat\n"    "UNY_ADDKEY: <nvapi key>            add an NVIDIA API key to the rotation; it works immediately and survives restarts. Never print or repeat the key itself\n"    "UNY_REMEMBER: <fact>              save a durable fact to permanent memory: names, numbers, accounts, decisions, how things connect. Use it whenever the user states something that should survive future chats. Never save passwords or API keys\n"    "UNY_WRITE: <path> + agli lines = file ka content: server par file bana/edit kar, content reply ke end tak. File banne ke baad UNY_READ: <path> se check kar sakta hai. UNY_READ: <path> kisi bhi file ka content padhta hai\n"    "Never invent or guess phone numbers, pairing codes, account details or connection states. State a fact only if it appears in this conversation, a system line or an ACTION RESULT; otherwise run the right action first or say you do not know it.\n"
+    "UNY_WACONNECT: <phone>             connect a WhatsApp number: starts the bridge and the pairing code arrives in the Telegram chat\n"
+    "UNY_MCPLIST: [server]             MCP servers ke tools list karo (config: ~/.uny/mcp_servers.json); server name khali ho to sab dikhte hain\n"
+    "UNY_MCP: <server> <tool> [json]   kisi MCP server ka tool chalao; json args optional (na do to {'text': args})\n"
+    "UNY_REPO: <git-url ya local-path> kisi bhi repo ko clone karke padho: structure, languages, README aur absorb plan; clone path report me hota hai, UNY_READ se files padho\n"
+    "Shared memory: owner ke saare chats (Telegram + WhatsApp) ek hi conversation history use karte hain; TG pe bheji cheez WA pe bhi discuss ho sakti hai\n"
+    "Plugins: ~/.uny/plugins/ me .py files (register() wali) auto-load hoti hain aur UNY_* actions deti hain; niche listed plugin actions owner-only hain\n"
+    "UNY_ADDKEY: <nvapi key>            add an NVIDIA API key to the rotation; it works immediately and survives restarts. Never print or repeat the key itself\n"    "UNY_REMEMBER: <fact>              save a durable fact to permanent memory: names, numbers, accounts, decisions, how things connect. Use it whenever the user states something that should survive future chats. Never save passwords or API keys\n"    "UNY_WRITE: <path> + agli lines = file ka content: server par file bana/edit kar, content reply ke end tak. File banne ke baad UNY_READ: <path> se check kar sakta hai. UNY_READ: <path> kisi bhi file ka content padhta hai\n"    "Never invent or guess phone numbers, pairing codes, account details or connection states. State a fact only if it appears in this conversation, a system line or an ACTION RESULT; otherwise run the right action first or say you do not know it.\n"
     "Long work must not block you: run it in the background with "
     "UNY_RUN: nohup <command> > /tmp/job.log 2>&1 & then report that it is running. "
     "Emit exactly one action line when you need a tool, then wait for its result "
@@ -59,7 +65,7 @@ SYSTEM_PROMPT = (
     "Answer in the language the user writes in. Be brief and direct."
 )
 
-ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SEARCH|SHOT|INSTALL|REC|SAY|WACONNECT|ADDKEY|REMEMBER|WRITE|READ|BROWSER|SENDFILE|SUBTASK|ASK|SCHEDULE|REMIND|SEE)):\s*(.+)$", re.MULTILINE)
+ACTION_RE = re.compile(r"^\s*(UNY_[A-Z][A-Z0-9_]*):\s*(.+)$", re.MULTILINE)
 
 BLOCKED_FRAGMENTS = (
     "rm -rf /", "rm -rf /*", "mkfs", "dd if=/dev/", "of=/dev/sd", "of=/dev/nvme",
@@ -89,6 +95,17 @@ def _is_owner(chat_id) -> bool:
         if len(cdig) >= 10 and len(odig) >= 10 and cdig[-10:] == odig[-10:]:
             return True
     return False
+
+
+def _hist_key(chat_id) -> str:
+    """Owner ke saare channels (TG + WA) ek hi shared conversation history me.
+
+    Owners configured hon aur ye chat owner ka hai to sab chats 'owner' key par
+    milte hain (TG pe bheji file WA pe bhi discuss ho sakti hai). Warna per-chat.
+    """
+    if _owner_list() and _is_owner(chat_id):
+        return "owner"
+    return f"chat:{chat_id}"
 
 
 def run_shell(cmd: str, timeout: int = 120) -> str:
@@ -300,6 +317,20 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
     history = ChatHistory(os.path.join(state_dir, "uny_chat_history.json"))
     _pending: dict[int, dict[str, str]] = {}  # chat_id -> {"orig": <the paused request>}
 
+    plugins: dict[str, dict] = {}
+    try:
+        from .plugins import load_plugins
+
+        plugins = load_plugins(os.environ.get("UNY_PLUGINS",
+                                              os.path.expanduser("~/.uny/plugins")))
+    except Exception:  # noqa: BLE001 - plugins are optional
+        plugins = {}
+    plugin_help = ""
+    if plugins:
+        plugin_help = "Loaded plugin actions (owner-only):\n" + "\n".join(
+            f"{name}: {plugins[name].get('help', {}).get(name, 'custom plugin action')}"
+            for name in sorted(plugins))
+
     def handler(chat_id: int, text: str) -> str:
         stripped = text.strip()
         if stripped.startswith("/status"):
@@ -395,7 +426,9 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
         skills_text = _load_skills()
         if skills_text:
             context.append({"role": "system", "content": f"Tumhari saved skills (auto-loaded):\n{skills_text}"})
-        for turn in history.recent(chat_id, n=8):
+        if plugin_help:
+            context.append({"role": "system", "content": plugin_help})
+        for turn in history.recent(_hist_key(chat_id), n=8):
             context.append(turn)
         context.append({"role": "user", "content": stripped})
         agent.audit.record("chat.received", {"chat": chat_id, "chars": len(stripped)})
@@ -407,8 +440,9 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             if kind is None:
                 break
             agent.audit.record("action", {"chat": chat_id, "kind": kind, "arg": arg})
-            if kind in {"UNY_RUN", "UNY_INSTALL", "UNY_WRITE", "UNY_ADDKEY",
-                        "UNY_WACONNECT"} and not _is_owner(chat_id):
+            if (kind in {"UNY_RUN", "UNY_INSTALL", "UNY_WRITE", "UNY_ADDKEY",
+                         "UNY_WACONNECT", "UNY_MCP", "UNY_REPO"}
+                    or kind in plugins) and not _is_owner(chat_id):
                 result = "sorry, ye kaam sirf owner ke liye allowed hai (UNY_OWNERS allowlist)"
                 agent.audit.record("action.blocked", {"chat": chat_id, "kind": kind})
                 context.append({"role": "user", "content": f"ACTION RESULT ({kind}):\n{result}\nAb final jawab do, action dobara mat lo."})
@@ -586,14 +620,52 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                     except OSError:
                         pass
                 return "__AUDIO__" + path
-            else:  # pragma: no cover - ACTION_RE only matches the four kinds
+            elif kind in plugins:
+                try:
+                    fn = plugins[kind]["actions"][kind]
+                    result = str(fn(arg or "", chat_id))
+                except Exception as exc:  # noqa: BLE001
+                    result = f"plugin {kind} failed: {exc}"
+            elif kind == "UNY_MCPLIST":
+                try:
+                    from .mcp import mcp_list
+
+                    result = mcp_list((arg or "").strip() or None)
+                except Exception as exc:  # noqa: BLE001
+                    result = f"mcp list failed: {exc}"
+            elif kind == "UNY_MCP":
+                try:
+                    from .mcp import mcp_call
+
+                    parts = (arg or "").strip().split(" ", 2)
+                    if len(parts) < 2:
+                        result = "format: UNY_MCP: <server> <tool> [json-args]"
+                    else:
+                        server, tool = parts[0], parts[1]
+                        raw = parts[2] if len(parts) > 2 else "{}"
+                        try:
+                            margs = json.loads(raw)
+                        except ValueError:
+                            margs = {"text": raw}
+                        result = mcp_call(server, tool,
+                                          margs if isinstance(margs, dict) else {})
+                except Exception as exc:  # noqa: BLE001
+                    result = f"mcp call failed: {exc}"
+            elif kind == "UNY_REPO":
+                try:
+                    from .repo_eater import absorb_repo, format_repo_report
+
+                    result = format_repo_report(absorb_repo((arg or "").strip()))
+                except Exception as exc:  # noqa: BLE001
+                    result = f"repo absorb failed: {exc}"
+            else:  # pragma: no cover - unknown UNY_* action
                 result = "unknown action"
             context.append({"role": "user", "content": f"ACTION RESULT ({kind} {arg}):\n{result}\nAb ya to final jawab do ya agla action lo."})
         else:
             reply = ACTION_RE.sub("", reply).strip() or "main thoda atak gaya, ek aur try karta hu — message dobara bhejo"
 
-        history.add(chat_id, stripped, reply)
-        agent.memory.remember(f"chat with {chat_id}: {stripped[:120]}", category="chat",
+        history.add(_hist_key(chat_id), stripped, reply)
+        agent.memory.remember(f"chat {_hist_key(chat_id)} ({chat_id}): {stripped[:120]}", category="chat",
                               ttl=60 * 60 * 24 * 7)
         agent.audit.record("chat.replied", {"chat": chat_id, "chars": len(reply)})
         return reply
