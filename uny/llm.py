@@ -16,7 +16,7 @@ class LLMError(RuntimeError):
 
 
 class LLMClient:
-    def __init__(self, api_key: str = "", model: str = "qwen/qwen4-35b-a3b",
+    def __init__(self, api_key: str = "", model: str = "nvidia/nemotron-3.5-lightning-30b-a3b",
                  base_url: str = DEFAULT_BASE, transport: Any | None = None,
                  api_keys: list[str] | None = None):
         keys: list[str] = []
@@ -49,7 +49,8 @@ class LLMClient:
         use_model = model or self.model
         payload = {"model": use_model, "messages": messages,
                    "temperature": temperature, "max_tokens": max_tokens}
-        if "qwen" in use_model.lower():
+        lm = use_model.lower()
+        if "qwen" in lm or "nemotron-3.5" in lm:
             # reasoning tokens burn seconds; turn thinking off for fast chat
             payload["chat_template_kwargs"] = {"enable_thinking": False}
         last_exc: Exception | None = None
