@@ -89,10 +89,12 @@ class Scheduler:
         self._actions[name] = fn
 
     def every(self, name: str, seconds: float, action: str,
-              payload: dict[str, Any] | None = None, duty_state: str = "") -> Schedule:
+              payload: dict[str, Any] | None = None, duty_state: str = "",
+              next_run: float | None = None) -> Schedule:
         with self._lock:
             s = Schedule(id=uuid.uuid4().hex[:12], name=name, run_every=seconds, action=action,
-                         payload=dict(payload or {}), duty_state=duty_state, next_run=_now())
+                         payload=dict(payload or {}), duty_state=duty_state,
+                         next_run=next_run if next_run is not None else _now())
             self._items[s.id] = s
             self._save()
             return s

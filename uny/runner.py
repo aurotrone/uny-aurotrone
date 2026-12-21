@@ -38,6 +38,11 @@ SYSTEM_PROMPT = (
     "UNY_BROWSER: open <url>            real browser (headless Chromium) me page khol: jawab me page ka text aur clickable/input elements numbered list me milte hain\n"
     "UNY_BROWSER: click <n> / UNY_BROWSER: type <n> <text> / UNY_BROWSER: enter / UNY_BROWSER: back / UNY_BROWSER: shot   usi browser me aage badho: number wale element par click, form bhar, Enter, back, screenshot\n"
     "UNY_SENDFILE: <path>                koi bhi file user ko bhejo (photo, pdf, code, zip)\n"
+    "UNY_SUBTASK: <task>                ek sub-agent ko ye task de: wo alag mini-agent ban ke kaam karega (RUN/FETCH/BROWSER/WRITE/READ chala sakta hai) aur final summary wapas milega. Bade multi-step kaam todne ke liye use karo\n"
+    "UNY_ASK: <sawal>                   risky kaam (kuch delete/bhejna/paise/logout/irreversible) se PEHLE user se poochh. Kaam rukenge; haan aane par tumhe user ka original message APPROVED ke saath wapas milega\n"
+    "UNY_SCHEDULE: <spec>: <task>       background me recurring job chalu karo. spec: every 10m / every 2h / every 1d / daily 09:30. Result user ke chat me jaata hai\n"
+    "UNY_REMIND: <spec>: <task>         one-shot reminder ya job: after 30m / at 21:30\n"
+    "Skills: ~/.uny/skills/ me .md files auto-load hoti hain tumhare context me. Nayi seekhi hui ability wahan UNY_WRITE se .md bana do (pehli line: ye skill kya karti hai)\n"
     "UNY_SAY: <text>                    turn text into a voice message\n"
     "UNY_WACONNECT: <phone>             connect a WhatsApp number: starts the bridge and the pairing code arrives in the Telegram chat\n"    "UNY_ADDKEY: <nvapi key>            add an NVIDIA API key to the rotation; it works immediately and survives restarts. Never print or repeat the key itself\n"    "UNY_REMEMBER: <fact>              save a durable fact to permanent memory: names, numbers, accounts, decisions, how things connect. Use it whenever the user states something that should survive future chats. Never save passwords or API keys\n"    "UNY_WRITE: <path> + agli lines = file ka content: server par file bana/edit kar, content reply ke end tak. File banne ke baad UNY_READ: <path> se check kar sakta hai. UNY_READ: <path> kisi bhi file ka content padhta hai\n"    "Never invent or guess phone numbers, pairing codes, account details or connection states. State a fact only if it appears in this conversation, a system line or an ACTION RESULT; otherwise run the right action first or say you do not know it.\n"
     "Long work must not block you: run it in the background with "
@@ -49,7 +54,7 @@ SYSTEM_PROMPT = (
     "Answer in the language the user writes in. Be brief and direct."
 )
 
-ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL|REC|SAY|WACONNECT|ADDKEY|REMEMBER|WRITE|READ|BROWSER|SENDFILE)):\s*(.+)$", re.MULTILINE)
+ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL|REC|SAY|WACONNECT|ADDKEY|REMEMBER|WRITE|READ|BROWSER|SENDFILE|SUBTASK|ASK|SCHEDULE|REMIND)):\s*(.+)$", re.MULTILINE)
 
 BLOCKED_FRAGMENTS = (
     "rm -rf /", "rm -rf /*", "mkfs", "dd if=/dev/", "of=/dev/sd", "of=/dev/nvme",
@@ -122,10 +127,163 @@ def build_agent(workdir: str) -> UnyAgent:
     return UnyAgent(workdir=workdir)
 
 
+UNIT_SECONDS = {"s": 1, "sec": 1, "secs": 1, "second": 1, "seconds": 1,
+                "m": 60, "min": 60, "mins": 60, "minute": 60, "minutes": 60,
+                "h": 3600, "hr": 3600, "hrs": 3600, "hour": 3600, "hours": 3600,
+                "d": 86400, "day": 86400, "days": 86400}
+
+
+def _next_hhmm(hour: int, minute: int) -> float:
+    """Epoch of the next HH:MM occurrence in IST (today if still ahead, else tomorrow)."""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+
+    now = datetime.now(ZoneInfo("Asia/Calcutta"))
+    target = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    if target <= now:
+        target += timedelta(days=1)
+    return target.timestamp()
+
+
+def _parse_when(spec: str) -> tuple[str, float, str] | None:
+    """'every 10m: check server' / 'after 30m: call dada' / 'at 21:30: report' / 'daily 09:30: x'.
+
+    Returns (mode, value, task): mode 'every' -> seconds, 'once'/'daily' -> epoch.
+    The task may itself contain colons (URLs), so the timing clause is anchored
+    at the start of the string instead of splitting on the first colon.
+    """
+    spec = (spec or "").strip()
+    if not spec:
+        return None
+
+    def unit_seconds(word: str) -> float | None:
+        word = word.lower()
+        if word in UNIT_SECONDS:
+            return UNIT_SECONDS[word]
+        return UNIT_SECONDS.get(word.rstrip("s"), None)
+
+    m = re.match(r"^(?:every|har)\s+(\d+)\s*([a-z]+)\s*[:\-]?\s+(.+)$", spec)
+    if m:
+        unit = unit_seconds(m.group(2))
+        n = int(m.group(1))
+        if not unit or n <= 0 or n * unit < 60:
+            return None
+        return "every", n * unit, m.group(3).strip()
+    m = re.match(r"^(?:after|in)\s+(\d+)\s*([a-z]+)\s*[:\-]?\s+(.+)$", spec)
+    if m:
+        unit = unit_seconds(m.group(2))
+        if not unit:
+            return None
+        return "once", time.time() + int(m.group(1)) * unit, m.group(3).strip()
+    m = re.match(r"^(?:daily|roz)\s+(\d{1,2})[:.](\d{2})\s*[:\-]?\s+(.+)$", spec)
+    if m:
+        hour, minute = int(m.group(1)), int(m.group(2))
+        if not (0 <= hour <= 23 and 0 <= minute <= 59):
+            return None
+        return "daily", _next_hhmm(hour, minute), m.group(3).strip()
+    m = re.match(r"^(?:at|once at)\s+(\d{1,2})[:.](\d{2})\s*[:\-]?\s+(.+)$", spec)
+    if m:
+        hour, minute = int(m.group(1)), int(m.group(2))
+        if not (0 <= hour <= 23 and 0 <= minute <= 59):
+            return None
+        return "once", _next_hhmm(hour, minute), m.group(3).strip()
+    return None
+
+
+def _human_gap(seconds: float) -> str:
+    if seconds % 86400 == 0 and seconds >= 86400:
+        return f"{int(seconds // 86400)} din"
+    if seconds % 3600 == 0 and seconds >= 3600:
+        return f"{int(seconds // 3600)} ghante"
+    if seconds % 60 == 0:
+        return f"{int(seconds // 60)} min"
+    return f"{int(seconds)} sec"
+
+
+def _fmt_when(epoch: float) -> str:
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    return datetime.fromtimestamp(epoch, ZoneInfo("Asia/Calcutta")).strftime("%d %b, %I:%M %p IST")
+
+
+def _load_skills(cap_total: int = 4000, cap_each: int = 900) -> str:
+    """Agent Zero-style skills: ~/.uny/skills/*.md auto-load into the system context."""
+    import glob as _glob
+
+    parts: list[str] = []
+    try:
+        for path in sorted(_glob.glob(os.path.expanduser("~/.uny/skills/*.md")))[:12]:
+            try:
+                body = open(path, "r", encoding="utf-8", errors="replace").read().strip()
+            except OSError:
+                continue
+            if body:
+                parts.append(f"[{os.path.basename(path)}] {body[:cap_each]}")
+    except OSError:
+        return ""
+    text = "\n\n".join(parts)
+    return text[:cap_total]
+
+
+def _run_subtask(agent: UnyAgent, llm: LLMClient, task: str) -> str:
+    """Agent Zero-style delegation: a fresh mini-agent loop for one bounded task."""
+    sub_allowed = {"UNY_RUN", "UNY_FETCH", "UNY_WRITE", "UNY_READ", "UNY_BROWSER"}
+    context: list[dict[str, str]] = [{
+        "role": "system",
+        "content": SYSTEM_PROMPT + "\nTum UNY ka sub-agent ho: sirf ye ek task poora karo, "
+                   "user ko seedha jawab mat do, final me 2-4 line ka summary do.",
+    }]
+    context.append({"role": "user", "content": task})
+    for _ in range(4):
+        reply = llm.chat(context, max_tokens=400)
+        kind, arg = parse_action(reply)
+        if kind is None:
+            return (reply.strip()[:1500]) or "(sub-agent ne khaali jawab diya)"
+        agent.audit.record("subtask.action", {"kind": kind, "arg": (arg or "")[:80]})
+        if kind not in sub_allowed:
+            result = f"sub-agent sirf ye chala sakta hai: {sorted(sub_allowed)}"
+        elif kind == "UNY_RUN":
+            result = run_shell(arg or "")
+        elif kind == "UNY_FETCH":
+            try:
+                page = fetch_url(arg or "")
+                result = f"{page['title']}\n{page['text'][:2000]}"
+            except WebToolError as exc:
+                result = f"fetch failed: {exc}"
+        elif kind == "UNY_BROWSER":
+            try:
+                result = browser_dispatch(arg or "")
+            except Exception as exc:  # noqa: BLE001
+                result = f"browser fail: {exc}"
+        elif kind == "UNY_WRITE":
+            wm = re.search(r"UNY_WRITE:\s*([^\n]+)\n?(.*)$", reply, re.DOTALL)
+            target = os.path.expanduser(((wm.group(1) if wm else arg) or "").strip())
+            content = wm.group(2) if wm else ""
+            try:
+                os.makedirs(os.path.dirname(target) or ".", exist_ok=True)
+                with open(target, "w", encoding="utf-8") as fh:
+                    fh.write(content)
+                result = f"file ban gayi: {target} ({len(content)} chars)"
+            except OSError as exc:
+                result = f"file nahi ban payi: {exc}"
+        else:  # UNY_READ
+            target = os.path.expanduser((arg or "").strip())
+            try:
+                with open(target, "r", encoding="utf-8", errors="replace") as fh:
+                    result = f"{target}:\n{fh.read()[:2000]}"
+            except OSError as exc:
+                result = f"read fail: {exc}"
+        context.append({"role": "assistant", "content": reply})
+        context.append({"role": "user", "content": f"ACTION RESULT ({kind} {arg}):\n{result}\nAb ya to final summary do ya agla action lo."})
+    return "sub-agent 4 rounds me kaam poora nahi kar paya; jo ho gaya wo upar ke rounds me ho sakta hai"
+
+
 def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
     """One message in, one reply out. Tool actions loop until a final answer."""
     state_dir = os.path.expanduser(os.environ.get("UNY_STATE", "~/.uny/state"))
     history = ChatHistory(os.path.join(state_dir, "uny_chat_history.json"))
+    _pending: dict[int, dict[str, str]] = {}  # chat_id -> {"orig": <the paused request>}
 
     def handler(chat_id: int, text: str) -> str:
         stripped = text.strip()
@@ -139,6 +297,18 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                 f"pending approvals: {len(st['pending_approvals'])}",
                 f"audit chain: {'ok' if st['audit_ok'] else 'BROKEN'}",
             ])
+
+        # owner-approval flow: UNY_ASK pauses a job; the owner's haan/nahi releases it
+        if chat_id in _pending:
+            low = stripped.lower()
+            if low.startswith(("haan", "han ", "yes", "ok", "theek", "approve", "kar do", "kr do")):
+                orig = _pending.pop(chat_id)["orig"]
+                stripped = f"APPROVED kaam: {orig}\n(user ne haan kar di hai, ab ye kaam poora karo)"
+            elif low.startswith(("nahi", "nahin", "no", "cancel", "mat karo")):
+                _pending.pop(chat_id)
+                return "theek hai, wo kaam cancel kar diya"
+            else:
+                _pending.pop(chat_id)  # user moved on: approval window closed
 
         context: list[dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
 
@@ -193,6 +363,9 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             "3) Ek message me kai kaam hon to SAB karo, ek-ek karke, koi kaam chhod nahi. "
             "4) Weather jaise live data ke liye UNY_RUN: curl wttr.in/<city>?format=3 . "
             "5) Final jawab chhota aur seedha rakho.")})
+        skills_text = _load_skills()
+        if skills_text:
+            context.append({"role": "system", "content": f"Tumhari saved skills (auto-loaded):\n{skills_text}"})
         for turn in history.recent(chat_id, n=8):
             context.append(turn)
         context.append({"role": "user", "content": stripped})
@@ -297,6 +470,43 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                 if os.path.isfile(target):
                     return "__FILE__" + target
                 result = f"file nahi mili: {target}"
+            elif kind == "UNY_SUBTASK":
+                if not _is_owner(chat_id):
+                    result = "sub-agent sirf owner ke liye allowed hai"
+                else:
+                    try:
+                        result = _run_subtask(agent, llm, arg or "")
+                    except Exception as exc:  # noqa: BLE001
+                        result = f"sub-agent fail: {exc}"
+            elif kind == "UNY_ASK":
+                if not _is_owner(chat_id):
+                    result = "approval sirf owner se le sakta hu"
+                else:
+                    _pending[chat_id] = {"orig": stripped}
+                    return f"❓ {arg}\n(haan / nahi me jawab do — kaam isi par depend karta hai, jab tak jawab nahi aata main rukenge)"
+            elif kind == "UNY_SCHEDULE":
+                parsed = _parse_when(arg or "")
+                if parsed is None:
+                    result = "spec samajh nahi aaya. format: UNY_SCHEDULE: every 10m: <task> / every 2h: <task> / daily 09:30: <task>"
+                else:
+                    mode, value, task = parsed
+                    if mode == "every":
+                        s = agent.schedule_every(f"job:{task[:30]}", value, "chat_job",
+                                                 {"chat": chat_id, "task": task})
+                        result = f"recurring job set: har {_human_gap(value)} pe '{task}' chalega (id {s['id']})"
+                    else:
+                        s = agent.schedule_every(f"job:{task[:30]}", 86400, "chat_job",
+                                                 {"chat": chat_id, "task": task}, next_run=value)
+                        result = f"roz {_fmt_when(value)} ke time pe '{task}' chalega (id {s['id']})"
+            elif kind == "UNY_REMIND":
+                parsed = _parse_when(arg or "")
+                if parsed is None or parsed[0] == "daily":
+                    result = "spec samajh nahi aaya. format: UNY_REMIND: after 30m: <task> / at 21:30: <task>"
+                else:
+                    _, value, task = parsed
+                    s = agent.schedule_once(f"remind:{task[:30]}", value, "chat_job",
+                                            {"chat": chat_id, "task": task})
+                    result = f"theek hai: {_fmt_when(value)} pe '{task}' (id {s['id']})"
             elif kind == "UNY_WACONNECT":
                 phone = re.sub(r"[^0-9]", "", arg or "")
                 if not phone:
@@ -432,6 +642,35 @@ def start_wa_server(respond, port: int = 8765, env: dict[str, str] | None = None
     print(f"WA bridge API on 127.0.0.1:{port}", flush=True)
 
 
+def _push_gate(kind: str, min_gap: int = 300) -> bool:
+    """True when this push may go out: at most one per min_gap per kind.
+
+    Baileys regenerates a QR every ~20s while pairing sits idle; without this
+    gate the owner's Telegram fills with QRs nobody asked for.
+    """
+    import json as _push_json
+    import os as _os
+
+    path = _os.path.expanduser("~/.uny/wa_push.json")
+    state: dict[str, Any] = {}
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            state = _push_json.load(fh)
+    except (OSError, ValueError):
+        state = {}
+    now = time.time()
+    last = state.get(kind, {})
+    if now - float(last.get("ts", 0)) < min_gap:
+        return False
+    state[kind] = {"ts": now}
+    try:
+        with open(path, "w", encoding="utf-8") as fh:
+            _push_json.dump(state, fh)
+    except OSError:
+        pass
+    return True
+
+
 def _wa_qr_result(qr: str, env: dict[str, str] | None = None) -> dict[str, Any]:
     """Save + push the WhatsApp login QR to the owner's Telegram chat."""
     import os as _os
@@ -450,6 +689,9 @@ def _wa_qr_result(qr: str, env: dict[str, str] | None = None) -> dict[str, Any]:
     except Exception as exc:  # noqa: BLE001
         out["ok"] = False
         out["error"] = str(exc)
+        return out
+    if not _push_gate("qr", min_gap=300):
+        out["skipped"] = "rate limit: QR 5 min me ek hi baar bhejta hu"
         return out
     owner = env.get("UNY_OWNER_CHAT") or _os.environ.get("UNY_OWNER_CHAT", "")
     token = env.get("TELEGRAM_BOT_TOKEN") or _os.environ.get("TELEGRAM_BOT_TOKEN", "")
@@ -492,6 +734,9 @@ def _wa_pair_result(code: str, env: dict[str, str] | None = None) -> dict[str, A
     token = env.get("TELEGRAM_BOT_TOKEN") or _os.environ.get("TELEGRAM_BOT_TOKEN", "")
     if not owner or not token:
         out["error"] = "owner or token missing"
+        return out
+    if not _push_gate("pair", min_gap=120):
+        out["skipped"] = "rate limit: pair code 2 min me ek hi baar bhejta hu"
         return out
     text = (f"WhatsApp pairing code: {code}\n"
             "extra WA account me: Settings > Linked devices > Link with phone number > "
@@ -573,6 +818,15 @@ def main() -> None:
     if not token:
         raise SystemExit("TELEGRAM_BOT_TOKEN missing (set it in ~/.uny/env)")
 
+    def backfill_memory() -> None:
+        try:
+            while agent.memory.backfill_vectors(batch=32) > 0:
+                time.sleep(0.2)
+        except Exception:  # noqa: BLE001 - memory vectors are best-effort
+            pass
+
+    threading.Thread(target=backfill_memory, daemon=True).start()
+
     def jobs_loop() -> None:
         while True:
             agent.run_due_jobs()
@@ -586,6 +840,23 @@ def main() -> None:
     agent.audit.record("runner.started", {"telegram_user": me.get("username")})
     print(f"UNY runner up: @{me.get('username')}", flush=True)
     handler = make_send_hook(tg)(make_handler(agent, llm))
+
+    def run_chat_job(payload: dict[str, Any]) -> None:
+        chat = int(payload.get("chat") or env.get("UNY_OWNER_CHAT") or 0)
+        task = str(payload.get("task") or "")
+        if not chat or not task:
+            return
+        try:
+            result = handler(chat, task)
+            if result:
+                tg.send(chat, result)
+        except Exception as exc:  # noqa: BLE001 - a job must never kill the loop
+            try:
+                tg.send(chat, f"background job fail: {exc}")
+            except Exception:  # noqa: BLE001
+                pass
+
+    agent.scheduler.register("chat_job", run_chat_job)
     tg.run_forever(handler, audit=agent.audit)
 
 

@@ -18,6 +18,8 @@ _STOP = set("the a an of in on for to is are was were and or with at from".split
 PUBLIC = "public"
 PRIVATE = "private"
 
+_VEC_DIM = 384
+
 
 def _now() -> float:
     return time.time()
@@ -27,14 +29,65 @@ def _tokens(text: str) -> set[str]:
     return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in _STOP}
 
 
+def _hash_vec(text: str) -> list[float]:
+    """Local semantic-ish embedding: hashed word tokens + char 3-grams, no deps.
+
+    Words carry most of the signal; char 3-grams catch Hinglish spelling drift
+    (whatsapp/watsapp, login/log in). Deterministic and free: the default
+    embedder when no real embedding API is available.
+    """
+    import hashlib
+
+    low = " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+    vec = [0.0] * _VEC_DIM
+
+    def bump(key: str, weight: float) -> None:
+        h = hashlib.md5(key.encode("utf-8")).digest()
+        idx = ((h[0] << 8) | h[1]) % _VEC_DIM
+        sign = 1.0 if h[2] % 2 else -1.0
+        vec[idx] += sign * weight
+
+    for word in low.split():
+        bump("w:" + word, 1.5)
+    padded = "^" + low + "$"
+    for i in range(len(padded) - 2):
+        bump("g:" + padded[i:i + 3], 0.6)
+    norm = sum(v * v for v in vec) ** 0.5 or 1.0
+    return [v / norm for v in vec]
+
+
+def _cosine(a: list[float], b: list[float]) -> float:
+    if len(a) != len(b) or not a:
+        return 0.0
+    return sum(x * y for x, y in zip(a, b))
+
+
 class Memory:
     """Facts saved with a category, scope and optional expiry, recalled by search."""
 
-    def __init__(self, path: str = "uny_memory.json"):
+    def __init__(self, path: str = "uny_memory.json", embedder: Any | None = None):
         self.path = path
         self._lock = threading.Lock()
         self._facts: list[dict[str, Any]] = []
+        self.embedder = embedder or (lambda texts: [_hash_vec(t) for t in texts])
         self._load()
+
+    def backfill_vectors(self, batch: int = 32) -> int:
+        """Embed stored facts that predate the vector column. Returns remaining."""
+        with self._lock:
+            todo = [f for f in self._facts if self._alive(f) and not f.get("vec")]
+            chunk = todo[:batch]
+        if not chunk:
+            return 0
+        try:
+            vecs = self.embedder([f["text"] for f in chunk])
+        except Exception:  # noqa: BLE001 - embedder down: keyword recall still works
+            return len(todo)
+        with self._lock:
+            for fact, vec in zip(chunk, vecs):
+                fact["vec"] = [round(v, 5) for v in vec]
+            self._save()
+        return max(0, len(todo) - len(chunk))
 
     def _load(self) -> None:
         if not os.path.exists(self.path):
@@ -62,6 +115,10 @@ class Memory:
                 "superseded_by": None,
                 "tokens": sorted(_tokens(text)),
             }
+            try:
+                fact["vec"] = self.embedder([text])[0]
+            except Exception:  # noqa: BLE001 - embedder down: keyword recall still works
+                pass
             self._facts.append(fact)
             self._save()
             return fact
@@ -89,6 +146,11 @@ class Memory:
 
     def recall(self, query: str, limit: int = 10, include_public: bool = True) -> list[dict[str, Any]]:
         q = _tokens(query)
+        qvec: list[float] | None = None
+        try:
+            qvec = self.embedder([query])[0]
+        except Exception:  # noqa: BLE001 - embedder down: keyword recall still works
+            qvec = None
         scored: list[tuple[float, dict[str, Any]]] = []
         for fact in self._facts:
             if not self._alive(fact):
@@ -96,9 +158,11 @@ class Memory:
             if not include_public and fact.get("scope") != PRIVATE:
                 continue
             overlap = len(q & set(fact["tokens"]))
-            if overlap:
-                score = overlap * 2 + fact.get("importance", 1)
-                scored.append((score, fact))
+            sim = _cosine(qvec, fact.get("vec") or []) if qvec and fact.get("vec") else 0.0
+            if sim <= 0 and not overlap:
+                continue
+            score = sim * 4.0 + overlap * 2 + fact.get("importance", 1) * 0.5
+            scored.append((score, fact))
         scored.sort(key=lambda pair: (-pair[0], -pair[1]["saved_at"]))
         return [f for _, f in scored[:limit]]
 

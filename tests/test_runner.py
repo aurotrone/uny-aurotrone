@@ -481,3 +481,48 @@ def test_send_document_hook():
 
     assert hook(55, "file bhej") == ""
     assert sent == [(55, "/tmp/report.txt")]
+
+
+def test_parse_when_specs():
+    import time
+
+    from uny.runner import _parse_when
+
+    mode, value, task = _parse_when("every 10m: check server load")
+    assert mode == "every" and value == 600 and task == "check server load"
+    mode, value, task = _parse_when("every 2h: backup")
+    assert mode == "every" and value == 7200 and task == "backup"
+    parsed = _parse_when("daily 09:30: morning report")
+    assert parsed and parsed[0] == "daily" and parsed[2] == "morning report"
+    assert parsed[1] > time.time()
+    parsed = _parse_when("after 30m: call dada")
+    assert parsed and parsed[0] == "once" and parsed[2] == "call dada"
+    assert 29 * 60 < parsed[1] - time.time() < 32 * 60
+    parsed = _parse_when("at 21:30: report")
+    assert parsed and parsed[0] == "once" and parsed[2] == "report"
+    assert _parse_when("kuch bhi") is None
+    assert _parse_when("every 0m: x") is None
+
+
+def test_memory_semantic_recall():
+    import tempfile
+
+    from uny.memory import Memory
+
+    m = Memory(path=tempfile.mktemp(suffix=".json"))
+    m.remember("whatsapp session server pe save hota hai", category="knowledge")
+    m.remember("dheeraj ka number 8395843589", category="knowledge")
+    hits = m.recall("wa login kaha hota hai", limit=1)
+    assert hits and "whatsapp" in hits[0]["text"]
+    hits = m.recall("dheeraj number", limit=1)
+    assert hits and "dheeraj" in hits[0]["text"]
+
+
+def test_push_gate_rate_limit(tmp_path, monkeypatch):
+    import uny.runner as runner_mod
+
+    monkeypatch.setattr(runner_mod.os.path, "expanduser", lambda p: str(tmp_path / p.lstrip("~/")))
+    (tmp_path / ".uny").mkdir(exist_ok=True)
+    assert runner_mod._push_gate("qr", min_gap=300) is True
+    assert runner_mod._push_gate("qr", min_gap=300) is False
+    assert runner_mod._push_gate("pair", min_gap=300) is True

@@ -57,8 +57,9 @@ class UnyAgent:
 
     def schedule_every(self, name: str, seconds: float, action: str,
                        payload: dict[str, Any] | None = None,
-                       task_id: str | None = None) -> dict[str, Any]:
-        s = self.scheduler.every(name, seconds, action, payload)
+                       task_id: str | None = None,
+                       next_run: float | None = None) -> dict[str, Any]:
+        s = self.scheduler.every(name, seconds, action, payload, next_run=next_run)
         if task_id:
             self.ledger.note(task_id, f"recurring job scheduled: {name} every {int(seconds)}s")
         self.audit.record("schedule.created", {"schedule": s.id, "name": name, "every": seconds})
