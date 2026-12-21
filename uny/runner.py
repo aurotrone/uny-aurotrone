@@ -852,7 +852,13 @@ def main() -> None:
     handler = make_send_hook(tg)(make_handler(agent, llm))
 
     def run_chat_job(payload: dict[str, Any]) -> None:
-        chat = int(payload.get("chat") or env.get("UNY_OWNER_CHAT") or 0)
+        # job results land in the owner's Telegram chat, whichever channel made the job
+        owner = int(env.get("UNY_OWNER_CHAT") or 0)
+        try:
+            requested = int(payload.get("chat") or 0)
+        except (TypeError, ValueError):
+            requested = 0
+        chat = owner or requested
         task = str(payload.get("task") or "")
         if not chat or not task:
             return
