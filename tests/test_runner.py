@@ -390,3 +390,37 @@ def test_wa_pair_result_needs_owner():
     assert out["ok"] is False and out["error"] == "no code"
     out2 = runner_mod._wa_pair_result("ABCD-1234", {})
     assert out2["ok"] is False and "owner" in out2.get("error", "")
+
+
+def test_wa_voice_roundtrip(tmp_path, monkeypatch):
+    import uny.runner as runner_mod
+    import uny.voice as voice_mod
+
+    monkeypatch.setattr(voice_mod, "transcribe_audio", lambda p: "kya haal bhai")
+
+    class FakeTTS:
+        def speak_to_file(self, text, path):
+            open(path, "w").close()
+            return path
+
+    monkeypatch.setattr(voice_mod, "EdgeTTSEngine", lambda: FakeTTS())
+
+    def transport(url, payload):
+        return {"choices": [{"message": {"content": "sab badhiya hai"}}]}
+
+    agent = build_agent(str(tmp_path))
+    respond = runner_mod.make_wa_responder(agent, LLMClient(api_key="k", transport=transport))
+    out = respond({"from": "919999999999", "text": "__VOICE__/tmp/x.ogg"})
+    assert out["kind"] == "audio" and out["reply"] == "sab badhiya hai"
+    assert out["path"].startswith("/tmp/uny_wa_say_")
+
+    def bad_transport(url, payload):
+        return {"choices": [{"message": {"content": "UNY_SAY: sun le"}}]}
+
+    def failing_tts(text, path):
+        raise RuntimeError("tts down")
+
+    monkeypatch.setattr(voice_mod, "EdgeTTSEngine", lambda: type("T", (), {"speak_to_file": staticmethod(failing_tts)})())
+    respond2 = runner_mod.make_wa_responder(agent, LLMClient(api_key="k", transport=bad_transport))
+    out2 = respond2({"from": "919999999999", "text": "__VOICE__/tmp/x.ogg"})
+    assert out2["kind"] == "audio" and out2["reply"] == "kya haal bhai"

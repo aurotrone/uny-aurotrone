@@ -192,7 +192,21 @@ def make_wa_responder(agent: UnyAgent, llm: LLMClient):
     def respond(payload: dict[str, Any]) -> dict[str, Any]:
         chat_id = str(payload.get("from", "wa"))
         text = str(payload.get("text", ""))
-        result = handler(chat_id, text)
+        voice_in = text.startswith("__VOICE__")
+        heard = ""
+        if voice_in:
+            from .voice import transcribe_audio
+
+            audio_in = text[len("__VOICE__"):].strip()
+            try:
+                heard = transcribe_audio(audio_in)
+            except Exception as exc:  # noqa: BLE001
+                return {"reply": f"voice note samajh nahi paya: {exc}"}
+            if not heard.strip():
+                return {"reply": "awaaz clear nahi aayi, dobara bol de"}
+            result = handler(chat_id, heard)
+        else:
+            result = handler(chat_id, text)
         if isinstance(result, str) and result.startswith("__SCREENSHOT__"):
             url = result[len("__SCREENSHOT__"):].strip()
             path = f"/tmp/uny_wa_{int(time.time())}.png"
@@ -205,7 +219,16 @@ def make_wa_responder(agent: UnyAgent, llm: LLMClient):
             return {"reply": "", "kind": "video", "path": result[len("__VIDEO__"):].strip(),
                     "caption": "screen recording"}
         if isinstance(result, str) and result.startswith("__AUDIO__"):
-            return {"reply": "", "kind": "audio", "path": result[len("__AUDIO__"):].strip()}
+            return {"reply": heard, "kind": "audio", "path": result[len("__AUDIO__"):].strip()}
+        if voice_in and isinstance(result, str):
+            from .voice import EdgeTTSEngine
+
+            path = f"/tmp/uny_wa_say_{int(time.time())}.mp3"
+            try:
+                EdgeTTSEngine().speak_to_file(result, path)
+                return {"reply": result, "kind": "audio", "path": path}
+            except Exception as exc:  # noqa: BLE001
+                return {"reply": f"{result} (voice banane me dikkat: {exc})"}
         return {"reply": result}
 
     return respond

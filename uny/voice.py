@@ -161,3 +161,19 @@ class EdgeTTSEngine:
 
         asyncio.run(run())
         return path
+
+
+_STT_MODEL: Any = None
+
+
+def transcribe_audio(path: str) -> str:
+    """Transcribe an audio/voice-note file with faster-whisper (model lazy-loaded)."""
+    global _STT_MODEL
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError as exc:  # pragma: no cover - environment-dependent
+        raise RuntimeError("stt not installed (pip install faster-whisper)") from exc
+    if _STT_MODEL is None:
+        _STT_MODEL = WhisperModel("small", device="cpu", compute_type="int8")
+    segments, _info = _STT_MODEL.transcribe(path, vad_filter=True)
+    return " ".join(seg.text for seg in segments).strip()

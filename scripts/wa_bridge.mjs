@@ -3,6 +3,7 @@
 // Login QR is POSTed to /wa_qr so the runner pushes it to Telegram.
 // Run: node scripts/wa_bridge.mjs   (needs @whiskeysockets/baileys installed)
 import makeWASocket, {
+  downloadMediaMessage,
   useMultiFileAuthState,
   fetchLatestBaileysVersion,
   DisconnectReason,
@@ -72,14 +73,29 @@ async function start() {
     if (type !== "notify") return;
     for (const msg of messages) {
       if (msg.key.fromMe || msg.key.remoteJid === "status@broadcast") continue;
-      const text =
-        msg.message?.conversation ||
-        msg.message?.extendedTextMessage?.text ||
+      const m = msg.message || {};
+      let text =
+        m.conversation ||
+        m.extendedTextMessage?.text ||
         "";
+      const isVoice = !!(m.audioMessage && String(m.audioMessage.mimetype || "").includes("audio"));
+      if (!text.trim() && isVoice) {
+        const buf = await downloadMediaMessage(msg, "buffer", {});
+        const p = `/tmp/uny_wa_in_${Date.now()}.ogg`;
+        fs.writeFileSync(p, buf);
+        text = "__VOICE__" + p;
+      }
       if (!text.trim()) continue;
       try {
         const out = await post("/wa", { from: msg.key.remoteJid, text });
-        if (out.reply) {
+        if (out.kind === "audio" && out.path && fs.existsSync(out.path)) {
+          await sock.sendMessage(msg.key.remoteJid, {
+            audio: fs.readFileSync(out.path),
+            mimetype: "audio/mpeg",
+            ptt: true,
+          });
+          if (out.reply) await sock.sendMessage(msg.key.remoteJid, { text: out.reply });
+        } else if (out.reply) {
           await sock.sendMessage(msg.key.remoteJid, { text: out.reply });
         } else if (out.path && fs.existsSync(out.path)) {
           const cap = out.caption || "";
