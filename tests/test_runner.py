@@ -435,3 +435,49 @@ def test_wa_voice_roundtrip(tmp_path, monkeypatch):
     respond2 = runner_mod.make_wa_responder(agent, LLMClient(api_key="k", transport=bad_transport))
     out2 = respond2({"from": "919999999999", "text": "__VOICE__/tmp/x.ogg"})
     assert "sun le" in out2["reply"] and "kind" not in out2
+
+
+def test_parse_action_browser_and_sendfile():
+    from uny.runner import parse_action
+
+    kind, arg = parse_action("UNY_BROWSER: open example.com")
+    assert kind == "UNY_BROWSER" and arg == "open example.com"
+    kind, arg = parse_action("UNY_SENDFILE: /tmp/x.png")
+    assert kind == "UNY_SENDFILE" and arg == "/tmp/x.png"
+
+
+def test_browser_spec_parsing():
+    from uny.browser import BrowserError, parse_browser_spec
+
+    assert parse_browser_spec("open example.com") == ("open", ["example.com"])
+    assert parse_browser_spec("click 3") == ("click", ["3", ""])
+    assert parse_browser_spec("type 2 hello there") == ("type", ["2", "hello there"])
+    assert parse_browser_spec("enter") == ("enter", [])
+    assert parse_browser_spec("shot") == ("shot", [])
+    for bad in ("", "frobnicate x", "click abc"):
+        try:
+            parse_browser_spec(bad)
+            assert False, bad
+        except BrowserError:
+            pass
+
+
+def test_send_document_hook():
+    from uny.runner import make_send_hook
+    from uny.channels.telegram import TelegramChannel
+
+    fake = FakeTG()
+    sent = []
+
+    def send_document(chat_id, path, caption=""):
+        sent.append((chat_id, path))
+
+    tg = TelegramChannel(token="x")
+    tg.send_document = send_document
+    def handler(chat_id, text):
+        return "__FILE__/tmp/report.txt"
+
+    hook = make_send_hook(tg)(handler)
+
+    assert hook(55, "file bhej") == ""
+    assert sent == [(55, "/tmp/report.txt")]

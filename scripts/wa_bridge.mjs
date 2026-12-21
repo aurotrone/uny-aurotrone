@@ -149,6 +149,12 @@ async function start() {
             await sock.sendMessage(msg.key.remoteJid, { video: fs.readFileSync(out.path), caption: cap, quoted: msg });
           } else if (out.kind === "audio") {
             await sock.sendMessage(msg.key.remoteJid, { audio: fs.readFileSync(out.path), mimetype: "audio/mpeg", ptt: true, quoted: msg });
+          } else if (out.kind === "file" && out.path && fs.existsSync(out.path)) {
+            await sock.sendMessage(msg.key.remoteJid, {
+              document: fs.readFileSync(out.path),
+              fileName: out.name || out.path.split("/").pop(),
+              quoted: msg,
+            });
           }
         }
       } catch (e) {

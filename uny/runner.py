@@ -22,6 +22,7 @@ from typing import Any
 
 from .agent import UnyAgent
 from .channels.telegram import TelegramChannel
+from .browser import browser_dispatch
 from .chat_history import ChatHistory
 from .llm import LLMClient
 from .web import WebToolError, fetch_url, find_urls, record_video
@@ -34,6 +35,9 @@ SYSTEM_PROMPT = (
     "UNY_FETCH: <url>                  read a web page\n"
     "UNY_SHOT: <url>                   screenshot a web page\n"
     "UNY_REC: <url>                     record a video of a web page (screen recording)\n"
+    "UNY_BROWSER: open <url>            real browser (headless Chromium) me page khol: jawab me page ka text aur clickable/input elements numbered list me milte hain\n"
+    "UNY_BROWSER: click <n> / UNY_BROWSER: type <n> <text> / UNY_BROWSER: enter / UNY_BROWSER: back / UNY_BROWSER: shot   usi browser me aage badho: number wale element par click, form bhar, Enter, back, screenshot\n"
+    "UNY_SENDFILE: <path>                koi bhi file user ko bhejo (photo, pdf, code, zip)\n"
     "UNY_SAY: <text>                    turn text into a voice message\n"
     "UNY_WACONNECT: <phone>             connect a WhatsApp number: starts the bridge and the pairing code arrives in the Telegram chat\n"    "UNY_ADDKEY: <nvapi key>            add an NVIDIA API key to the rotation; it works immediately and survives restarts. Never print or repeat the key itself\n"    "UNY_REMEMBER: <fact>              save a durable fact to permanent memory: names, numbers, accounts, decisions, how things connect. Use it whenever the user states something that should survive future chats. Never save passwords or API keys\n"    "UNY_WRITE: <path> + agli lines = file ka content: server par file bana/edit kar, content reply ke end tak. File banne ke baad UNY_READ: <path> se check kar sakta hai. UNY_READ: <path> kisi bhi file ka content padhta hai\n"    "Never invent or guess phone numbers, pairing codes, account details or connection states. State a fact only if it appears in this conversation, a system line or an ACTION RESULT; otherwise run the right action first or say you do not know it.\n"
     "Long work must not block you: run it in the background with "
@@ -45,7 +49,7 @@ SYSTEM_PROMPT = (
     "Answer in the language the user writes in. Be brief and direct."
 )
 
-ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL|REC|SAY|WACONNECT|ADDKEY|REMEMBER|WRITE|READ)):\s*(.+)$", re.MULTILINE)
+ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL|REC|SAY|WACONNECT|ADDKEY|REMEMBER|WRITE|READ|BROWSER|SENDFILE)):\s*(.+)$", re.MULTILINE)
 
 BLOCKED_FRAGMENTS = (
     "rm -rf /", "rm -rf /*", "mkfs", "dd if=/dev/", "of=/dev/sd", "of=/dev/nvme",
@@ -282,6 +286,17 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                     result = f"{target} ka content ({len(data)} chars):\n{data[:2500]}"
                 except OSError as exc:
                     result = f"read fail: {exc}"
+            elif kind == "UNY_BROWSER":
+                from .browser import BrowserError
+                try:
+                    result = browser_dispatch(arg or "")
+                except BrowserError as exc:
+                    result = str(exc)
+            elif kind == "UNY_SENDFILE":
+                target = os.path.expanduser((arg or "").strip())
+                if os.path.isfile(target):
+                    return "__FILE__" + target
+                result = f"file nahi mili: {target}"
             elif kind == "UNY_WACONNECT":
                 phone = re.sub(r"[^0-9]", "", arg or "")
                 if not phone:
@@ -361,6 +376,10 @@ def make_wa_responder(agent: UnyAgent, llm: LLMClient):
                     "caption": "screen recording"}
         if isinstance(result, str) and result.startswith("__AUDIO__"):
             return {"reply": heard, "kind": "audio", "path": result[len("__AUDIO__"):].strip()}
+        if isinstance(result, str) and result.startswith("__FILE__"):
+            fpath = result[len("__FILE__"):].strip()
+            return {"reply": "", "kind": "file", "path": fpath,
+                    "name": os.path.basename(fpath)}
         if voice_in and isinstance(result, str):
             from .voice import EdgeTTSEngine
 
@@ -524,6 +543,13 @@ def make_send_hook(tg: TelegramChannel):
                     return ""
                 except Exception as exc:  # noqa: BLE001
                     return f"voice bhejne me dikkat: {exc}"
+            if isinstance(result, str) and result.startswith("__FILE__"):
+                fpath = result[len("__FILE__"):].strip()
+                try:
+                    tg.send_document(chat_id, fpath, caption=fpath.split("/")[-1])
+                    return ""
+                except Exception as exc:  # noqa: BLE001
+                    return f"file bhejne me dikkat: {exc}"
             return result
         return hooked
     return wrap

@@ -88,6 +88,9 @@ class TelegramChannel:
     def send_audio(self, chat_id: int, path: str, caption: str = "") -> dict[str, Any]:
         return self._send_media("sendAudio", "audio", chat_id, path, caption)
 
+    def send_document(self, chat_id: int, path: str, caption: str = "") -> dict[str, Any]:
+        return self._send_media("sendDocument", "document", chat_id, path, caption)
+
     def _send_media(self, method: str, field: str, chat_id: int, path: str,
                     caption: str = "") -> dict[str, Any]:
         import json
