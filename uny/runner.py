@@ -33,7 +33,7 @@ SYSTEM_PROMPT = (
     "UNY_SHOT: <url>                   screenshot a web page\n"
     "UNY_REC: <url>                     record a video of a web page (screen recording)\n"
     "UNY_SAY: <text>                    turn text into a voice message\n"
-    "UNY_WACONNECT: <phone>             connect a WhatsApp number: starts the bridge and the pairing code arrives in the Telegram chat\n"
+    "UNY_WACONNECT: <phone>             connect a WhatsApp number: starts the bridge and the pairing code arrives in the Telegram chat\n"    "UNY_ADDKEY: <nvapi key>            add an NVIDIA API key to the rotation; it works immediately and survives restarts. Never print or repeat the key itself\n"
     "Long work must not block you: run it in the background with "
     "UNY_RUN: nohup <command> > /tmp/job.log 2>&1 & then report that it is running. "
     "Emit exactly one action line when you need a tool, then wait for its result "
@@ -43,7 +43,7 @@ SYSTEM_PROMPT = (
     "Answer in the language the user writes in. Be brief and direct."
 )
 
-ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL|REC|SAY|WACONNECT)):\s*(.+)$", re.MULTILINE)
+ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL|REC|SAY|WACONNECT|ADDKEY)):\s*(.+)$", re.MULTILINE)
 
 BLOCKED_FRAGMENTS = (
     "rm -rf /", "rm -rf /*", "mkfs", "dd if=/dev/", "of=/dev/sd", "of=/dev/nvme",
@@ -166,6 +166,34 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                     return "__VIDEO__" + path
                 except Exception as exc:  # noqa: BLE001
                     result = f"recording failed: {exc}"
+            elif kind == "UNY_ADDKEY":
+                key = (arg or "").strip()
+                if not key.startswith("nvapi-"):
+                    result = "ye NVIDIA key format me nahi hai (nvapi- se start hona chahiye), add nahi kiya"
+                elif not llm.add_key(key):
+                    result = "ye key pehle se added hai, kuch nahi badla"
+                else:
+                    import os as _os
+                    env_path = _os.environ.get("UNY_ENV", _os.path.expanduser("~/.uny/env"))
+                    try:
+                        lines = open(env_path).read().splitlines()
+                        out, found = [], False
+                        for line in lines:
+                            if line.startswith("NVIDIA_API_KEYS="):
+                                existing = [k for k in line.split("=", 1)[1].split(",") if k.strip()]
+                                if key not in existing:
+                                    existing.append(key)
+                                out.append("NVIDIA_API_KEYS=" + ",".join(existing))
+                                found = True
+                            else:
+                                out.append(line)
+                        if not found:
+                            out.append("NVIDIA_API_KEYS=" + ",".join(llm.api_keys))
+                        with open(env_path, "w") as fh:
+                            fh.write("\n".join(out) + "\n")
+                        result = f"key add ho gayi. ab total {len(llm.api_keys)} keys hain jo rate-limit/quota par apne aap rotate hoti hain, restart ke baad bhi yaad rahengi"
+                    except OSError as exc:
+                        result = f"key live add ho gayi par file me save nahi hui: {exc}"
             elif kind == "UNY_WACONNECT":
                 phone = re.sub(r"[^0-9]", "", arg or "")
                 if not phone:
@@ -417,7 +445,8 @@ def main() -> None:
         agent.voice.engine = EdgeTTSEngine()
     except ImportError:
         pass
-    llm = LLMClient(api_key=env.get("NVIDIA_API_KEY", ""),
+    keys = [k.strip() for k in env.get("NVIDIA_API_KEYS", "").split(",") if k.strip()]
+    llm = LLMClient(api_key=env.get("NVIDIA_API_KEY", ""), api_keys=keys,
                     model=env.get("UNY_MODEL", "meta/llama-3.1-8b-instruct"))
     token = env.get("TELEGRAM_BOT_TOKEN", "")
     if not token:

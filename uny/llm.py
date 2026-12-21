@@ -16,12 +16,28 @@ class LLMError(RuntimeError):
 
 
 class LLMClient:
-    def __init__(self, api_key: str, model: str = "meta/llama-3.1-8b-instruct",
-                 base_url: str = DEFAULT_BASE, transport: Any | None = None):
-        self.api_key = api_key
+    def __init__(self, api_key: str = "", model: str = "meta/llama-3.1-8b-instruct",
+                 base_url: str = DEFAULT_BASE, transport: Any | None = None,
+                 api_keys: list[str] | None = None):
+        keys: list[str] = []
+        for cand in [api_key] + list(api_keys or []):
+            cand = (cand or "").strip()
+            if cand and cand not in keys:
+                keys.append(cand)
+        self.api_keys = keys
+        self.api_key = keys[0] if keys else ""
         self.model = model
         self.base_url = base_url.rstrip("/")
         self._transport = transport  # injectable for tests: (url, payload) -> dict
+
+    def add_key(self, key: str) -> bool:
+        """Add a key to the rotation at runtime. False when empty or already present."""
+        key = (key or "").strip()
+        if not key or key in self.api_keys:
+            return False
+        self.api_keys.append(key)
+        self.api_key = key
+        return True
 
     def chat(self, messages: list[dict[str, str]], temperature: float = 0.6,
              max_tokens: int = 1024) -> str:
@@ -35,6 +51,22 @@ class LLMClient:
         if "qwen" in self.model.lower():
             # reasoning tokens burn seconds; turn thinking off for fast chat
             payload["chat_template_kwargs"] = {"enable_thinking": False}
+        last_exc: Exception | None = None
+        keys = self.api_keys or [""]
+        for key in keys:  # rotate to the next key on auth/rate-limit/quota failures
+            self.api_key = key
+            try:
+                return self._chat_once(dict(payload), temperature, max_tokens)
+            except LLMError as exc:
+                last_exc = exc
+                text = str(exc)
+                if "http 401" in text or "http 403" in text or "http 429" in text:
+                    continue  # this key is bad or rate-limited: try the next one
+                raise
+        raise last_exc if last_exc else LLMError("llm call failed")
+
+    def _chat_once(self, payload: dict[str, Any], temperature: float,
+                   max_tokens: int) -> str:
         last_exc: Exception | None = None
         for attempt in range(2):  # one retry for transient upstream errors
             try:
