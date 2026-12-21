@@ -32,7 +32,8 @@ class LLMClient:
                    "temperature": temperature, "max_tokens": max_tokens}
         body = self._post("/chat/completions", payload)
         try:
-            return body["choices"][0]["message"]["content"]
+            msg = body["choices"][0]["message"]
+            return msg.get("content") or msg.get("reasoning_content") or ""
         except (KeyError, IndexError, TypeError) as exc:
             raise LLMError(f"unexpected response shape: {exc}") from exc
 
