@@ -91,7 +91,7 @@ def test_telegram_run_forever_end_to_end():
     # run a single pass by exhausting updates then stopping via exception
     def one_pass():
         updates = fake.poll()
-        for chat_id, text, uid, mid in TelegramChannel.extract_messages(updates):
+        for chat_id, text, uid, mid, _photo in TelegramChannel.extract_messages(updates):
             fake.send(chat_id, handler(chat_id, text))
 
     one_pass()
@@ -104,7 +104,7 @@ def test_extract_messages_skips_empty():
            {"update_id": 2, "message": {"chat": {"id": 2}, "text": ""}},
            {"update_id": 3}]
     out = TelegramChannel.extract_messages(ups)
-    assert out == [(1, "hi", 1, None)]
+    assert out == [(1, "hi", 1, None, "")]
 
 
 def test_web_extract_text():

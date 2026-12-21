@@ -61,22 +61,29 @@ class TelegramChannel:
         return self._call("getUpdates", payload) or []
 
     @staticmethod
-    def extract_messages(updates: list[dict[str, Any]]) -> list[tuple[int, str, int, Any]]:
-        """Flatten updates into (chat_id, text, update_id, message_id) tuples."""
-        out: list[tuple[int, str, int, Any]] = []
+    def extract_messages(updates: list[dict[str, Any]]) -> list[tuple[int, str, int, Any, str]]:
+        """Flatten updates into (chat_id, text, update_id, message_id, photo_file_id).
+
+        photo_file_id is set when the message carries a photo (the largest
+        size wins); text then holds the photo's caption (may be empty).
+        """
+        out: list[tuple[int, str, int, Any, str]] = []
         for upd in updates:
             uid = upd.get("update_id", 0)
             msg = upd.get("message") or upd.get("edited_message") or {}
             chat_id = (msg.get("chat") or {}).get("id")
-            text = msg.get("text") or msg.get("caption") or ""
+            photos = msg.get("photo") or []
+            photo_file_id = str(photos[-1]["file_id"]) if photos else ""
+            caption = msg.get("caption") or ""
+            text = msg.get("text") or caption
             # quoted reply: carry the earlier message so the bot answers it directly
             qmsg = msg.get("reply_to_message") or {}
             qtext = qmsg.get("text") or qmsg.get("caption") or ""
             if qtext and text:
                 text = f'[user replied to this earlier message: "{qtext[:300]}"]\n{text}'
             mid = msg.get("message_id")
-            if chat_id is not None and text:
-                out.append((int(chat_id), text, uid, mid))
+            if chat_id is not None and (text or photo_file_id):
+                out.append((int(chat_id), text, uid, mid, photo_file_id))
         return out
 
     def send_photo(self, chat_id: int, path: str, caption: str = "") -> dict[str, Any]:
@@ -143,6 +150,26 @@ class TelegramChannel:
         except Exception:  # noqa: BLE001 - cosmetic only
             pass
 
+    def download_file(self, file_id: str, dest: str) -> str:
+        """Download a Telegram file (photo/document) to dest; returns dest."""
+        import urllib.error
+        import urllib.request
+
+        meta = self._call("getFile", {"file_id": file_id})
+        fpath = str(meta.get("file_path") or "")
+        if not fpath:
+            raise TelegramError("telegram getFile returned no file_path")
+        url = f"{self.api_base}/file/bot{self.token}/{fpath}"
+        req = urllib.request.Request(url, method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = resp.read()
+        except urllib.error.HTTPError as exc:
+            raise TelegramError(f"telegram file download http {exc.code}") from exc
+        with open(dest, "wb") as fh:
+            fh.write(data)
+        return dest
+
     def run_forever(self, handler: Callable[[int, str], str], audit: Any | None = None) -> None:
         """Loop forever: poll, queue each message per chat, send the reply back.
 
@@ -173,8 +200,16 @@ class TelegramChannel:
                 if audit:
                     audit.record("telegram.extract_error", {"error": str(exc)})
                 continue
-            for chat_id, text, uid, mid in msgs:
+            for chat_id, text, uid, mid, photo_file_id in msgs:
                 offset = uid + 1  # acknowledge everything up to this update
+                if photo_file_id:
+                    # photo came in: download it and let the handler see it
+                    try:
+                        dest = f"/tmp/uny_tg_{int(time.time() * 1000)}.jpg"
+                        self.download_file(photo_file_id, dest)
+                        text = f"__IMAGE__{dest}|{text}".strip()
+                    except Exception as exc:  # noqa: BLE001 - photo is best-effort
+                        text = f"photo aayi par download nahi ho paya: {exc}"
                 q = self._queues.setdefault(chat_id, _queue.Queue())
                 worker = self._chat_threads.get(chat_id)
                 if worker is None or not worker.is_alive():

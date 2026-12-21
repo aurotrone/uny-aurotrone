@@ -313,6 +313,20 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                 f"audit chain: {'ok' if st['audit_ok'] else 'BROKEN'}",
             ])
 
+        # incoming photo: auto-see it (UNY_SEE pipeline), caption is the question
+        if stripped.startswith("__IMAGE__"):
+            raw = stripped[len("__IMAGE__"):].strip()
+            img_path, _, question = raw.partition("|")
+            question = question.strip() or "Is image me kya hai? do chhota sa Hinglish description."
+            try:
+                from .vision import describe_image
+
+                answer = describe_image(img_path, question, llm)
+                agent.audit.record("chat.image_seen", {"chat": chat_id, "path": img_path})
+                return answer
+            except Exception as exc:  # noqa: BLE001 - vision is best-effort
+                return f"image dekhne me dikkat: {exc}"
+
         # owner-approval flow: UNY_ASK pauses a job; the owner's haan/nahi releases it
         if chat_id in _pending:
             low = stripped.lower()
