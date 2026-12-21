@@ -211,7 +211,7 @@ def make_wa_responder(agent: UnyAgent, llm: LLMClient):
     return respond
 
 
-def start_wa_server(respond, port: int = 8765) -> None:
+def start_wa_server(respond, port: int = 8765, env: dict[str, str] | None = None) -> None:
     """Tiny localhost HTTP API the Node WhatsApp bridge talks to: POST /wa and /wa_qr."""
     import json as _json
     from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -224,7 +224,7 @@ def start_wa_server(respond, port: int = 8765) -> None:
             except Exception:  # noqa: BLE001
                 data = {}
             if self.path == "/wa_qr":
-                out = _wa_qr_result(data.get("qr", ""))
+                out = _wa_qr_result(data.get("qr", ""), env)
             elif self.path == "/wa":
                 try:
                     out = respond(data)
@@ -247,10 +247,11 @@ def start_wa_server(respond, port: int = 8765) -> None:
     print(f"WA bridge API on 127.0.0.1:{port}", flush=True)
 
 
-def _wa_qr_result(qr: str) -> dict[str, Any]:
+def _wa_qr_result(qr: str, env: dict[str, str] | None = None) -> dict[str, Any]:
     """Save + push the WhatsApp login QR to the owner's Telegram chat."""
     import os as _os
 
+    env = env or {}
     out: dict[str, Any] = {"ok": True, "path": ""}
     if not qr:
         return {"ok": False}
@@ -265,8 +266,8 @@ def _wa_qr_result(qr: str) -> dict[str, Any]:
         out["ok"] = False
         out["error"] = str(exc)
         return out
-    owner = _os.environ.get("UNY_OWNER_CHAT", "")
-    token = _os.environ.get("TELEGRAM_BOT_TOKEN", "")
+    owner = env.get("UNY_OWNER_CHAT") or _os.environ.get("UNY_OWNER_CHAT", "")
+    token = env.get("TELEGRAM_BOT_TOKEN") or _os.environ.get("TELEGRAM_BOT_TOKEN", "")
     if owner and token:
         try:
             import urllib.request as _ur
@@ -353,7 +354,7 @@ def main() -> None:
 
     threading.Thread(target=jobs_loop, daemon=True).start()
     if env.get("UNY_WA_PORT"):
-        start_wa_server(make_wa_responder(agent, llm), port=int(env["UNY_WA_PORT"]))
+        start_wa_server(make_wa_responder(agent, llm), port=int(env["UNY_WA_PORT"]), env=env)
     tg = TelegramChannel(token)
     me = tg.get_me()
     agent.audit.record("runner.started", {"telegram_user": me.get("username")})
