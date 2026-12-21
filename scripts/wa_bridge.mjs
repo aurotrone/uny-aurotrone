@@ -3,6 +3,7 @@
 // Login QR is POSTed to /wa_qr so the runner pushes it to Telegram.
 // Run: node scripts/wa_bridge.mjs   (needs @whiskeysockets/baileys installed)
 import makeWASocket, {
+  Browsers,
   downloadMediaMessage,
   useMultiFileAuthState,
   fetchLatestBaileysVersion,
@@ -30,7 +31,7 @@ async function post(endpoint, payload) {
 async function start() {
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
   const { version } = await fetchLatestBaileysVersion();
-  const sock = makeWASocket({ version, auth: state, printQRInTerminal: false });
+  const sock = makeWASocket({ version, auth: state, printQRInTerminal: false, browser: Browsers.ubuntu("Chrome"), markOnlineOnConnect: false, syncFullHistory: false });
 
   sock.ev.on("creds.update", saveCreds);
 
@@ -65,7 +66,13 @@ async function start() {
       const restart = code !== DisconnectReason.loggedOut;
       console.log("WA_CLOSED", code, restart ? "reconnecting" : "logged out");
       if (restart) setTimeout(start, 3000);
-      else process.exit(0);
+      else {
+        // WhatsApp logged the session out server-side: wipe auth and exit so the
+        // supervisor restarts with a fresh pairing code pushed to Telegram.
+        console.log("WA_LOGOUT: wiping auth, supervisor will re-pair");
+        try { fs.rmSync(AUTH_DIR, { recursive: true, force: true }); } catch {}
+        process.exit(0);
+      }
     }
   });
 
