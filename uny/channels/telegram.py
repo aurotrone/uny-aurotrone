@@ -1,0 +1,89 @@
+"""Telegram channel: long-polling bot over the plain HTTPS API, stdlib only.
+
+The bot token comes from the environment at start time, never in code or the repo.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Callable
+
+DEFAULT_API = "https://api.telegram.org"
+
+
+class TelegramError(RuntimeError):
+    pass
+
+
+class TelegramChannel:
+    def __init__(self, token: str, api_base: str = DEFAULT_API, transport: Any | None = None):
+        self.token = token
+        self.api_base = api_base.rstrip("/")
+        self._transport = transport  # injectable for tests: (url, payload) -> dict
+
+    def _call(self, method: str, payload: dict[str, Any]) -> dict[str, Any]:
+        url = f"{self.api_base}/bot{self.token}/{method}"
+        if self._transport is not None:
+            return self._transport(url, payload)
+        import urllib.error
+        import urllib.request
+
+        req = urllib.request.Request(
+            url,
+            data=__import__("json").dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=40) as resp:
+                body = __import__("json").loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            raise TelegramError(f"telegram http {exc.code}: {exc.read().decode('utf-8', 'replace')[:200]}") from exc
+        except Exception as exc:  # noqa: BLE001
+            raise TelegramError(f"telegram request failed: {exc}") from exc
+        if not body.get("ok"):
+            raise TelegramError(f"telegram api error: {body.get('description')}")
+        return body.get("result")
+
+    def get_me(self) -> dict[str, Any]:
+        return self._call("getMe", {})
+
+    def poll(self, offset: int | None = None, timeout: int = 25) -> list[dict[str, Any]]:
+        """Long-poll getUpdates; returns raw updates in order."""
+        payload: dict[str, Any] = {"timeout": timeout}
+        if offset is not None:
+            payload["offset"] = offset
+        return self._call("getUpdates", payload) or []
+
+    @staticmethod
+    def extract_messages(updates: list[dict[str, Any]]) -> list[tuple[int, str, int]]:
+        """Flatten updates into (chat_id, text, update_id) triples."""
+        out: list[tuple[int, str, int]] = []
+        for upd in updates:
+            uid = upd.get("update_id", 0)
+            msg = upd.get("message") or upd.get("edited_message") or {}
+            chat_id = (msg.get("chat") or {}).get("id")
+            text = msg.get("text") or msg.get("caption") or ""
+            if chat_id is not None and text:
+                out.append((int(chat_id), text, uid))
+        return out
+
+    def send(self, chat_id: int, text: str) -> dict[str, Any]:
+        return self._call("sendMessage", {"chat_id": chat_id, "text": text[:4000]})
+
+    def run_forever(self, handler: Callable[[int, str], str], audit: Any | None = None) -> None:
+        """Loop forever: poll, hand each message to handler, send the reply back."""
+        offset: int | None = None
+        while True:
+            updates = self.poll(offset=offset)
+            for chat_id, text, uid in self.extract_messages(updates):
+                offset = uid + 1  # acknowledge everything up to this update
+                try:
+                    reply = handler(chat_id, text)
+                except Exception as exc:  # noqa: BLE001 - the bot must stay up
+                    reply = f"error: {exc}"
+                    if audit:
+                        audit.record("telegram.handler_error", {"chat": chat_id, "error": str(exc)})
+                if reply:
+                    self.send(chat_id, reply)
+                    if audit:
+                        audit.record("telegram.replied", {"chat": chat_id, "chars": len(reply)})

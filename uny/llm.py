@@ -1,0 +1,62 @@
+"""LLM client: OpenAI-compatible chat endpoints (NVIDIA NIM and friends).
+
+The key comes from the environment at start time, never in code or the repo.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+DEFAULT_BASE = "https://integrate.api.nvidia.com/v1"
+
+
+class LLMError(RuntimeError):
+    pass
+
+
+class LLMClient:
+    def __init__(self, api_key: str, model: str = "meta/llama-3.1-8b-instruct",
+                 base_url: str = DEFAULT_BASE, transport: Any | None = None):
+        self.api_key = api_key
+        self.model = model
+        self.base_url = base_url.rstrip("/")
+        self._transport = transport  # injectable for tests: (url, payload) -> dict
+
+    def chat(self, messages: list[dict[str, str]], temperature: float = 0.6,
+             max_tokens: int = 1024) -> str:
+        """One chat completion: [{"role": ..., "content": ...}, ...] -> text."""
+        if not self.api_key:
+            raise LLMError("no api key configured")
+        payload = {"model": self.model, "messages": messages,
+                   "temperature": temperature, "max_tokens": max_tokens}
+        body = self._post("/chat/completions", payload)
+        try:
+            return body["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise LLMError(f"unexpected response shape: {exc}") from exc
+
+    def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
+        url = self.base_url + path
+        if self._transport is not None:
+            return self._transport(url, payload)
+        import urllib.error
+        import urllib.request
+
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.api_key}",
+                "Accept": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            raise LLMError(f"llm http {exc.code}: {exc.read().decode('utf-8', 'replace')[:300]}") from exc
+        except Exception as exc:  # noqa: BLE001
+            raise LLMError(f"llm request failed: {exc}") from exc
