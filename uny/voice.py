@@ -174,6 +174,6 @@ def transcribe_audio(path: str) -> str:
     except ImportError as exc:  # pragma: no cover - environment-dependent
         raise RuntimeError("stt not installed (pip install faster-whisper)") from exc
     if _STT_MODEL is None:
-        _STT_MODEL = WhisperModel("small", device="cpu", compute_type="int8")
-    segments, _info = _STT_MODEL.transcribe(path, vad_filter=True)
+        _STT_MODEL = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=4)
+    segments, _info = _STT_MODEL.transcribe(path, beam_size=1, vad_filter=False, condition_on_previous_text=False)
     return " ".join(seg.text for seg in segments).strip()
