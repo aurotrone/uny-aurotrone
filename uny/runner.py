@@ -34,7 +34,7 @@ SYSTEM_PROMPT = (
     "UNY_SHOT: <url>                   screenshot a web page\n"
     "UNY_REC: <url>                     record a video of a web page (screen recording)\n"
     "UNY_SAY: <text>                    turn text into a voice message\n"
-    "UNY_WACONNECT: <phone>             connect a WhatsApp number: starts the bridge and the pairing code arrives in the Telegram chat\n"    "UNY_ADDKEY: <nvapi key>            add an NVIDIA API key to the rotation; it works immediately and survives restarts. Never print or repeat the key itself\n"    "UNY_REMEMBER: <fact>              save a durable fact to permanent memory: names, numbers, accounts, decisions, how things connect. Use it whenever the user states something that should survive future chats. Never save passwords or API keys\n"
+    "UNY_WACONNECT: <phone>             connect a WhatsApp number: starts the bridge and the pairing code arrives in the Telegram chat\n"    "UNY_ADDKEY: <nvapi key>            add an NVIDIA API key to the rotation; it works immediately and survives restarts. Never print or repeat the key itself\n"    "UNY_REMEMBER: <fact>              save a durable fact to permanent memory: names, numbers, accounts, decisions, how things connect. Use it whenever the user states something that should survive future chats. Never save passwords or API keys\n"    "Never invent or guess phone numbers, pairing codes, account details or connection states. State a fact only if it appears in this conversation, a system line or an ACTION RESULT; otherwise run the right action first or say you do not know it.\n"
     "Long work must not block you: run it in the background with "
     "UNY_RUN: nohup <command> > /tmp/job.log 2>&1 & then report that it is running. "
     "Emit exactly one action line when you need a tool, then wait for its result "
@@ -138,6 +138,16 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
         if open_tasks:
             titles = "; ".join(t.title for t in open_tasks[:5])
             context.append({"role": "system", "content": f"Open tasks: {titles}"})
+        try:
+            with open(os.path.expanduser("~/.uny/wa_state.json")) as fh:
+                wa_state = json.load(fh)
+            context.append({"role": "system", "content": (
+                "Live WhatsApp bridge state (true facts; never guess): "
+                f"connected_as={wa_state.get('connected_as') or 'not connected'}, "
+                f"pairing_for={wa_state.get('pairing_for') or 'none'}, "
+                f"last_pair_code={wa_state.get('last_pair_code') or 'none'}")})
+        except (OSError, ValueError):
+            pass
         for turn in history.recent(chat_id, n=8):
             context.append(turn)
         context.append({"role": "user", "content": stripped})

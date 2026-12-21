@@ -16,6 +16,17 @@ import path from "path";
 
 const API = "http://127.0.0.1:8765";
 const PAIR_PHONE = (process.env.UNY_WA_PAIR_PHONE || "").replace(/[^0-9]/g, "");
+
+// live bridge state for the runner: the bot quotes these facts, never invents them
+const STATE_PATH = path.join(os.homedir(), ".uny", "wa_state.json");
+function writeWaState(extra = {}) {
+  try {
+    fs.mkdirSync(path.dirname(STATE_PATH), { recursive: true });
+    let prev = {};
+    try { prev = JSON.parse(fs.readFileSync(STATE_PATH, "utf8")) || {}; } catch {}
+    fs.writeFileSync(STATE_PATH, JSON.stringify({ ...prev, ...extra, ts: new Date().toISOString() }, null, 1));
+  } catch {}
+}
 let pairRequested = false;
 const AUTH_DIR = path.join(os.homedir(), ".uny", "wa-auth");
 
@@ -43,6 +54,7 @@ async function start() {
         try {
           const code = await sock.requestPairingCode(PAIR_PHONE);
           console.log("WA_PAIR code:", code);
+          writeWaState({ pairing_for: PAIR_PHONE, last_pair_code: code });
           const out = await post("/wa_pair", { code });
           console.log("WA_PAIR push:", JSON.stringify(out));
         } catch (e) {
@@ -60,7 +72,10 @@ async function start() {
         console.log("WA_QR push failed:", e.message);
       }
     }
-    if (connection === "open") console.log("WA_CONNECTED as", sock.user?.id);
+    if (connection === "open") {
+      console.log("WA_CONNECTED as", sock.user?.id);
+      writeWaState({ connected_as: sock.user?.id || "", last_pair_code: "" });
+    }
     if (connection === "close") {
       const code = lastDisconnect?.error?.output?.statusCode;
       const restart = code !== DisconnectReason.loggedOut;
@@ -85,6 +100,19 @@ async function start() {
         m.conversation ||
         m.extendedTextMessage?.text ||
         "";
+      // quoted reply: tell the bot which earlier message this is answering
+      const qm = m.extendedTextMessage?.contextInfo?.quotedMessage;
+      if (qm) {
+        const qtext =
+          qm.conversation ||
+          qm.extendedTextMessage?.text ||
+          qm.imageMessage?.caption ||
+          qm.videoMessage?.caption ||
+          "";
+        if (qtext.trim()) {
+          text = `[user replied to this earlier message: "${qtext.trim().slice(0, 300)}"]\n${text}`;
+        }
+      }
       const isVoice = !!(m.audioMessage && String(m.audioMessage.mimetype || "").includes("audio"));
       if (!text.trim() && isVoice) {
         const buf = await downloadMediaMessage(msg, "buffer", {});
