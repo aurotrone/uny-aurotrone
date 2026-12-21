@@ -22,7 +22,8 @@ from .llm import LLMClient
 
 SYSTEM_PROMPT = (
     "You are UNY, a personal AI assistant. Be brief, warm and direct. "
-    "Answer in the language the user writes in. Never claim actions you did not take."
+    "Answer in the language the user writes in. Never claim actions you did not take. "
+    "When a webpage's content is provided below, describe it from that content only."
 )
 
 
@@ -62,6 +63,20 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             return "\n".join(lines)
 
         context: list[dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
+        from .web import WebToolError, fetch_url, find_urls
+
+        wants_ss = any(word in stripped.lower() for word in ("ss ", "screenshot", "ss do", "ss bhejo"))
+        for url in find_urls(stripped)[:2]:
+            try:
+                page = fetch_url(url)
+                context.append({
+                    "role": "system",
+                    "content": f"Webpage {url} (title: {page['title']}):\n{page['text'][:3000]}",
+                })
+                if wants_ss:
+                    return "__SCREENSHOT__" + url
+            except WebToolError as exc:
+                context.append({"role": "system", "content": f"Webpage {url} could not be fetched: {exc}"})
         recalled = agent.memory.recall(stripped, limit=3)
         if recalled:
             facts = "; ".join(f["text"] for f in recalled)
@@ -79,6 +94,30 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
         return reply
 
     return handler
+
+
+def make_send_hook(tg: TelegramChannel):
+    """Wrap the handler so __SCREENSHOT__url results become real screenshots."""
+
+    def wrap(handler):
+        def hooked(chat_id: int, text: str) -> Any:
+            import tempfile
+
+            from .web import WebToolError, screenshot
+
+            result = handler(chat_id, text)
+            if isinstance(result, str) and result.startswith("__SCREENSHOT__"):
+                url = result[len("__SCREENSHOT__"):].strip()
+                try:
+                    with tempfile.TemporaryDirectory() as tmp:
+                        path = screenshot(url, f"{tmp}/shot.png")
+                        tg.send_photo(chat_id, path, caption=url[:900])
+                        return ""
+                except WebToolError as exc:
+                    return f"screenshot nahi ho paya: {exc} (lekin page ka content padh sakta hu)"
+            return result
+        return hooked
+    return wrap
 
 
 def main() -> None:
@@ -101,7 +140,9 @@ def main() -> None:
     me = TelegramChannel(token).get_me()
     agent.audit.record("runner.started", {"telegram_user": me.get("username")})
     print(f"UNY runner up: @{me.get('username')}", flush=True)
-    TelegramChannel(token).run_forever(make_handler(agent, llm), audit=agent.audit)
+    tg = TelegramChannel(token)
+    handler = make_send_hook(tg)(make_handler(agent, llm))
+    tg.run_forever(handler, audit=agent.audit)
 
 
 if __name__ == "__main__":

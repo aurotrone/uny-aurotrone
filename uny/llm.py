@@ -28,14 +28,26 @@ class LLMClient:
         """One chat completion: [{"role": ..., "content": ...}, ...] -> text."""
         if not self.api_key:
             raise LLMError("no api key configured")
+        if max_tokens is None:
+            max_tokens = 1024
         payload = {"model": self.model, "messages": messages,
                    "temperature": temperature, "max_tokens": max_tokens}
-        body = self._post("/chat/completions", payload)
-        try:
-            msg = body["choices"][0]["message"]
-            return msg.get("content") or msg.get("reasoning_content") or ""
-        except (KeyError, IndexError, TypeError) as exc:
-            raise LLMError(f"unexpected response shape: {exc}") from exc
+        last_exc: Exception | None = None
+        for attempt in range(2):  # one retry for transient upstream errors
+            try:
+                body = self._post("/chat/completions", payload)
+                msg = body["choices"][0]["message"]
+                content = msg.get("content") or ""
+                if content.strip():
+                    return content
+                # reasoning-only answer (no visible content): retry with room to answer
+                payload["max_tokens"] = max_tokens * 3
+                last_exc = LLMError("model returned only its thinking, no answer")
+            except LLMError as exc:
+                last_exc = exc
+                if "http 5" not in str(exc) and "thinking" not in str(exc):
+                    raise
+        raise last_exc if last_exc else LLMError("llm call failed")
 
     def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
         url = self.base_url + path

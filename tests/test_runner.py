@@ -105,3 +105,90 @@ def test_extract_messages_skips_empty():
            {"update_id": 3}]
     out = TelegramChannel.extract_messages(ups)
     assert out == [(1, "hi", 1)]
+
+
+def test_web_extract_text():
+    from uny.web import extract_text
+    title, text = extract_text(
+        "<html><head><title>My Page</title></head><body><script>var x=1;</script>"
+        "<h1>Hello</h1><p>World of <b>UNY</b></p></body></html>"
+    )
+    assert title == "My Page"
+    assert "Hello" in text and "World of UNY" in text and "var x" not in text
+
+
+def test_web_find_urls():
+    from uny.web import find_urls
+    assert find_urls("kholo https://rwa.studybeepro.site/content.html?course_id=654 aur batao.") == [
+        "https://rwa.studybeepro.site/content.html?course_id=654"
+    ]
+
+
+def test_web_fetch_rejects_bad_scheme():
+    import pytest
+    from uny.web import WebToolError, fetch_url
+    with pytest.raises(WebToolError):
+        fetch_url("ftp://example.com")
+
+
+def test_handler_fetches_url_into_context(tmp_path):
+    from uny.agent import UnyAgent
+    from uny import runner as rn_mod
+    agent = build_agent(str(tmp_path))
+
+    class FakeWeb:
+        @staticmethod
+        def fetch_url(url, **kw):
+            return {"url": url, "status": "200", "title": "Demo", "text": "PAGE CONTENT HERE"}
+
+        @staticmethod
+        def find_urls(text):
+            return ["https://demo.example/x"]
+
+    real = (rn_mod.make_handler.__globals__)  # patch module-level imports are inside fn; skip
+
+    def transport(url, payload):
+        sys_msgs = [m["content"] for m in payload["messages"] if m["role"] == "system"]
+        assert any("PAGE CONTENT HERE" in s for s in sys_msgs)
+        return {"choices": [{"message": {"content": "page ka jawab"}}]}
+
+    llm = LLMClient(api_key="k", transport=transport)
+    handler = make_handler(agent, llm)
+    # monkeypatch web module inside handler's globals
+    import uny.runner as runner_mod
+    import types
+    fake_web = types.SimpleNamespace(fetch_url=FakeWeb.fetch_url, find_urls=FakeWeb.find_urls,
+                                     WebToolError=Exception)
+    import sys as _sys
+    _sys.modules["uny.web"] = fake_web
+    out = handler(7, "ye page kholo https://demo.example/x aur batao")
+    assert out == "page ka jawab"
+
+
+def test_llm_retries_and_does_not_leak_reasoning():
+    calls = {"n": 0}
+
+    def transport(url, payload):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return {"choices": [{"message": {"content": None, "reasoning_content": "thinking..."}}]}
+        return {"choices": [{"message": {"content": "final answer"}}]}
+
+    llm = LLMClient(api_key="k", transport=transport)
+    out = llm.chat([{"role": "user", "content": "hi"}])
+    assert out == "final answer"
+    assert calls["n"] == 2
+
+
+def test_llm_retries_on_5xx():
+    from uny.llm import LLMError
+    calls = {"n": 0}
+
+    def transport(url, payload):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise LLMError("llm http 502: Bad Gateway")
+        return {"choices": [{"message": {"content": "back up"}}]}
+
+    llm = LLMClient(api_key="k", transport=transport)
+    assert llm.chat([{"role": "user", "content": "hi"}]) == "back up"

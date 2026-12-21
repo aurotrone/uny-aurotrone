@@ -67,6 +67,45 @@ class TelegramChannel:
                 out.append((int(chat_id), text, uid))
         return out
 
+    def send_photo(self, chat_id: int, path: str, caption: str = "") -> dict[str, Any]:
+        import json
+        import mimetypes
+        import uuid
+        import urllib.error
+        import urllib.request
+
+        url = f"{self.api_base}/bot{self.token}/sendPhoto"
+        boundary = uuid.uuid4().hex
+        with open(path, "rb") as fh:
+            data = fh.read()
+        ctype = mimetypes.guess_type(path)[0] or "image/jpeg"
+        parts = []
+        for name, value in (("chat_id", str(chat_id)), ("caption", caption[:1000])):
+            parts.append(
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n".encode("utf-8")
+            )
+        parts.append(
+            (
+                f"--{boundary}\r\nContent-Disposition: form-data; name=\"photo\"; "
+                f'filename="{path.rsplit("/", 1)[-1]}"\r\nContent-Type: {ctype}\r\n\r\n'
+            ).encode("utf-8") + data + b"\r\n"
+        )
+        parts.append(f"--{boundary}--\r\n".encode("utf-8"))
+        body = b"".join(parts)
+        req = urllib.request.Request(
+            url, data=body,
+            headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                out = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            raise TelegramError(f"telegram http {exc.code}: {exc.read().decode('utf-8', 'replace')[:200]}") from exc
+        if not out.get("ok"):
+            raise TelegramError(f"telegram api error: {out.get('description')}")
+        return out.get("result")
+
     def send(self, chat_id: int, text: str) -> dict[str, Any]:
         return self._call("sendMessage", {"chat_id": chat_id, "text": text[:4000]})
 
