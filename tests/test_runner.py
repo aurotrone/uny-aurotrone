@@ -47,7 +47,7 @@ class FakeTG:
             {"update_id": 11, "message": {"chat": {"id": 55}, "text": "/status"}},
         ]
 
-    def send(self, chat_id, text):
+    def send(self, chat_id, text, reply_to=None):
         self.sent.append((chat_id, text))
         return {"ok": True}
 
@@ -91,7 +91,7 @@ def test_telegram_run_forever_end_to_end():
     # run a single pass by exhausting updates then stopping via exception
     def one_pass():
         updates = fake.poll()
-        for chat_id, text, uid in TelegramChannel.extract_messages(updates):
+        for chat_id, text, uid, mid in TelegramChannel.extract_messages(updates):
             fake.send(chat_id, handler(chat_id, text))
 
     one_pass()
@@ -104,7 +104,7 @@ def test_extract_messages_skips_empty():
            {"update_id": 2, "message": {"chat": {"id": 2}, "text": ""}},
            {"update_id": 3}]
     out = TelegramChannel.extract_messages(ups)
-    assert out == [(1, "hi", 1)]
+    assert out == [(1, "hi", 1, None)]
 
 
 def test_web_extract_text():
@@ -327,9 +327,9 @@ def test_telegram_per_chat_fifo_order():
     q = _queue.Queue()
     worker = threading.Thread(target=tg._drain, args=(q, 55, handler, None), daemon=True)
     worker.start()
-    q.put(("slow", 1))
+    q.put(("slow", 1, 101))
     assert started.wait(timeout=2)
-    q.put(("quick", 2))
+    q.put(("quick", 2, 102))
     # the fast one must wait for the slow one on the same chat (order kept)
     time_mod.sleep(0.3)
     release.set()

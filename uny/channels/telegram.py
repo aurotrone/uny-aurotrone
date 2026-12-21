@@ -7,7 +7,13 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+import threading
+import time
+
 DEFAULT_API = "https://api.telegram.org"
+
+JOB_TIMEOUT_SECONDS = 60
+WATCHDOG_INTERVAL_SECONDS = 30
 
 
 class TelegramError(RuntimeError):
@@ -55,9 +61,9 @@ class TelegramChannel:
         return self._call("getUpdates", payload) or []
 
     @staticmethod
-    def extract_messages(updates: list[dict[str, Any]]) -> list[tuple[int, str, int]]:
-        """Flatten updates into (chat_id, text, update_id) triples."""
-        out: list[tuple[int, str, int]] = []
+    def extract_messages(updates: list[dict[str, Any]]) -> list[tuple[int, str, int, Any]]:
+        """Flatten updates into (chat_id, text, update_id, message_id) tuples."""
+        out: list[tuple[int, str, int, Any]] = []
         for upd in updates:
             uid = upd.get("update_id", 0)
             msg = upd.get("message") or upd.get("edited_message") or {}
@@ -68,8 +74,9 @@ class TelegramChannel:
             qtext = qmsg.get("text") or qmsg.get("caption") or ""
             if qtext and text:
                 text = f'[user replied to this earlier message: "{qtext[:300]}"]\n{text}'
+            mid = msg.get("message_id")
             if chat_id is not None and text:
-                out.append((int(chat_id), text, uid))
+                out.append((int(chat_id), text, uid, mid))
         return out
 
     def send_photo(self, chat_id: int, path: str, caption: str = "") -> dict[str, Any]:
@@ -121,8 +128,11 @@ class TelegramChannel:
             raise TelegramError(f"telegram api error: {out.get('description')}")
         return out.get("result")
 
-    def send(self, chat_id: int, text: str) -> dict[str, Any]:
-        return self._call("sendMessage", {"chat_id": chat_id, "text": text[:4000]})
+    def send(self, chat_id: int, text: str, reply_to: int | None = None) -> dict[str, Any]:
+        payload: dict[str, Any] = {"chat_id": chat_id, "text": text[:4000]}
+        if reply_to:
+            payload["reply_to_message_id"] = reply_to
+        return self._call("sendMessage", payload)
 
     def typing(self, chat_id: int) -> None:
         try:
@@ -138,43 +148,85 @@ class TelegramChannel:
         run in parallel, and nothing is dropped: every polled message is
         queued and answered.
         """
-        import threading
         import queue as _queue
 
-        self._queues: dict[int, _queue.Queue] = {}
-        self._chat_threads: set[int] = set()
+        self._queues = {}
+        self._chat_threads = {}
         offset: int | None = None
+        if not getattr(self, "_watchdog_started", False):
+            self._watchdog_started = True
+            threading.Thread(target=self._watchdog, args=(handler, audit), daemon=True).start()
         while True:
-            updates = self.poll(offset=offset)
-            for chat_id, text, uid in self.extract_messages(updates):
+            try:
+                updates = self.poll(offset=offset)
+            except Exception as exc:  # noqa: BLE001 - never stop polling
+                if audit:
+                    audit.record("telegram.poll_error", {"error": str(exc)})
+                time.sleep(3)
+                continue
+            try:
+                msgs = self.extract_messages(updates)
+            except Exception as exc:  # noqa: BLE001
+                if audit:
+                    audit.record("telegram.extract_error", {"error": str(exc)})
+                continue
+            for chat_id, text, uid, mid in msgs:
                 offset = uid + 1  # acknowledge everything up to this update
                 q = self._queues.setdefault(chat_id, _queue.Queue())
-                if chat_id not in self._chat_threads:
-                    threading.Thread(target=self._drain,
-                                     args=(q, chat_id, handler, audit),
-                                     daemon=True).start()
-                    self._chat_threads.add(chat_id)
-                q.put((text, uid))
+                worker = self._chat_threads.get(chat_id)
+                if worker is None or not worker.is_alive():
+                    worker = threading.Thread(target=self._drain,
+                                              args=(q, chat_id, handler, audit),
+                                              daemon=True)
+                    worker.start()
+                    self._chat_threads[chat_id] = worker
+                q.put((text, uid, mid))
+
+    def _watchdog(self, handler: Callable[[int, str], str], audit: Any | None) -> None:
+        """Every 30s: revive any chat worker that died, so queues never stall."""
+        while True:
+            time.sleep(WATCHDOG_INTERVAL_SECONDS)
+            for chat_id, q in list(self._queues.items()):
+                worker = self._chat_threads.get(chat_id)
+                if worker is not None and worker.is_alive():
+                    continue
+                worker = threading.Thread(target=self._drain,
+                                          args=(q, chat_id, handler, audit),
+                                          daemon=True)
+                worker.start()
+                self._chat_threads[chat_id] = worker
+                if audit:
+                    audit.record("telegram.watchdog_revive", {"chat": chat_id})
 
     def _drain(self, q: Any, chat_id: int, handler: Callable[[int, str], str],
                audit: Any | None) -> None:
         while True:
-            text, _uid = q.get()
+            text, _uid, mid = q.get()
             try:
-                self._process(chat_id, text, handler, audit)
+                self._process(chat_id, text, mid, handler, audit)
+            except Exception as exc:  # noqa: BLE001 - a worker must never die
+                if audit:
+                    audit.record("telegram.worker_error", {"chat": chat_id, "error": str(exc)})
             finally:
                 q.task_done()
 
-    def _process(self, chat_id: int, text: str, handler: Callable[[int, str], str],
-                 audit: Any | None) -> None:
+    def _process(self, chat_id: int, text: str, mid: Any,
+                 handler: Callable[[int, str], str], audit: Any | None) -> None:
         self.typing(chat_id)
-        try:
-            reply = handler(chat_id, text)
-        except Exception as exc:  # noqa: BLE001 - the bot must stay up
-            reply = f"error: {exc}"
+        box: dict[str, str] = {}
+
+        def run() -> None:
+            box["reply"] = handler(chat_id, text)
+
+        worker = threading.Thread(target=run, daemon=True)
+        worker.start()
+        worker.join(timeout=JOB_TIMEOUT_SECONDS)
+        if worker.is_alive():
             if audit:
-                audit.record("telegram.handler_error", {"chat": chat_id, "error": str(exc)})
+                audit.record("telegram.job_timeout", {"chat": chat_id, "timeout": JOB_TIMEOUT_SECONDS})
+            box["reply"] = "iska jawab 60 second me nahi aaya, aage badh gaya — dobara bhejo to phir try karta hu"
+        reply = box.get("reply") or ""
         if reply:
-            self.send(chat_id, reply)
+            self.send(chat_id, reply, reply_to=mid)
             if audit:
                 audit.record("telegram.replied", {"chat": chat_id, "chars": len(reply)})

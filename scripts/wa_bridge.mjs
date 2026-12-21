@@ -136,18 +136,19 @@ async function start() {
             audio: fs.readFileSync(out.path),
             mimetype: "audio/mpeg",
             ptt: true,
+            quoted: msg,
           });
-          if (out.reply) await sock.sendMessage(msg.key.remoteJid, { text: out.reply });
+          if (out.reply) await sock.sendMessage(msg.key.remoteJid, { text: out.reply, quoted: msg });
         } else if (out.reply) {
-          await sock.sendMessage(msg.key.remoteJid, { text: out.reply });
+          await sock.sendMessage(msg.key.remoteJid, { text: out.reply, quoted: msg });
         } else if (out.path && fs.existsSync(out.path)) {
           const cap = out.caption || "";
           if (out.kind === "photo") {
-            await sock.sendMessage(msg.key.remoteJid, { image: fs.readFileSync(out.path), caption: cap });
+            await sock.sendMessage(msg.key.remoteJid, { image: fs.readFileSync(out.path), caption: cap, quoted: msg });
           } else if (out.kind === "video") {
-            await sock.sendMessage(msg.key.remoteJid, { video: fs.readFileSync(out.path), caption: cap });
+            await sock.sendMessage(msg.key.remoteJid, { video: fs.readFileSync(out.path), caption: cap, quoted: msg });
           } else if (out.kind === "audio") {
-            await sock.sendMessage(msg.key.remoteJid, { audio: fs.readFileSync(out.path), mimetype: "audio/mpeg", ptt: true });
+            await sock.sendMessage(msg.key.remoteJid, { audio: fs.readFileSync(out.path), mimetype: "audio/mpeg", ptt: true, quoted: msg });
           }
         }
       } catch (e) {
