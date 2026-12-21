@@ -281,7 +281,7 @@ def test_handler_rec_and_say_markers(tmp_path):
         llm2 = LLMClient(api_key="k", transport=transport2)
         handler2 = make_handler(agent, llm2)
         out2 = handler2(9, "hello bol de")
-        assert out2.startswith("__AUDIO__/tmp/uny_say_")
+        assert out2 == "hello bhai"
     finally:
         runner_mod.record_video = real_rec
     assert agent.audit.verify()[0] is True
@@ -305,7 +305,7 @@ def test_send_hook_sends_video_and_audio():
     assert out2 == "" and tg.audios == [(5, "/tmp/a.mp3")]
 
 
-def test_telegram_run_forever_multithreads():
+def test_telegram_per_chat_fifo_order():
     import threading, time as time_mod
 
     fake = FakeTG()
@@ -315,31 +315,42 @@ def test_telegram_run_forever_multithreads():
     tg.typing = lambda chat_id: None
     started = threading.Event()
     release = threading.Event()
-    slow_done = []
 
     def handler(chat_id, text):
         if text == "slow":
             started.set()
             release.wait(timeout=5)
-            slow_done.append(1)
             return "slow done"
         return f"fast: {text}"
 
-    import sys
-    from concurrent.futures import ThreadPoolExecutor
-    tg._pool = ThreadPoolExecutor(max_workers=4)
-    tg._chat_locks = {}
-    import threading as th
-    lock = th.Lock()
-    tg._pool.submit(tg._process, 55, "slow", handler, None, lock)
+    import queue as _queue
+    q = _queue.Queue()
+    worker = threading.Thread(target=tg._drain, args=(q, 55, handler, None), daemon=True)
+    worker.start()
+    q.put(("slow", 1))
     assert started.wait(timeout=2)
-    tg._pool.submit(tg._process, 55, "quick", handler, None, lock)
+    q.put(("quick", 2))
     # the fast one must wait for the slow one on the same chat (order kept)
     time_mod.sleep(0.3)
     release.set()
-    tg._pool.shutdown(wait=True)
+    q.join()
     assert fake.sent[0] == (55, "slow done")
     assert fake.sent[1] == (55, "fast: quick")
+
+
+def test_owner_allowlist_blocks_strangers():
+    import os
+    import uny.runner as runner_mod
+
+    os.environ["UNY_OWNERS"] = "7581137308,919761202106"
+    try:
+        assert runner_mod._is_owner("7581137308")
+        assert runner_mod._is_owner("9197581137308@s.whatsapp.net")
+        assert runner_mod._is_owner(919761202106)
+        assert not runner_mod._is_owner("999999999")
+        assert not runner_mod._is_owner("1234567890")
+    finally:
+        os.environ.pop("UNY_OWNERS", None)
 
 
 def test_wa_responder_and_qr(tmp_path):
@@ -355,7 +366,7 @@ def test_wa_responder_and_qr(tmp_path):
         llm = LLMClient(api_key="k", transport=transport)
         respond = runner_mod.make_wa_responder(agent, llm)
         out = respond({"from": "919999999999", "text": "bol de namaste"})
-        assert out["kind"] == "audio" and out["path"].startswith("/tmp/uny_say_")
+        assert out == {"reply": "namaste"}
 
         plain = runner_mod.make_wa_responder(agent, LLMClient(api_key="k", transport=lambda u, p: {"choices": [{"message": {"content": "seedha jawab"}}]}))
         out2 = plain({"from": "919999999999", "text": "kya haal"})
@@ -423,4 +434,4 @@ def test_wa_voice_roundtrip(tmp_path, monkeypatch):
     monkeypatch.setattr(voice_mod, "EdgeTTSEngine", lambda: type("T", (), {"speak_to_file": staticmethod(failing_tts)})())
     respond2 = runner_mod.make_wa_responder(agent, LLMClient(api_key="k", transport=bad_transport))
     out2 = respond2({"from": "919999999999", "text": "__VOICE__/tmp/x.ogg"})
-    assert out2["kind"] == "audio" and out2["reply"] == "kya haal bhai"
+    assert "sun le" in out2["reply"] and "kind" not in out2

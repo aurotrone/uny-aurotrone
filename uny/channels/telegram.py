@@ -131,35 +131,50 @@ class TelegramChannel:
             pass
 
     def run_forever(self, handler: Callable[[int, str], str], audit: Any | None = None) -> None:
-        """Loop forever: poll, hand each message to a worker thread, send the reply back.
+        """Loop forever: poll, queue each message per chat, send the reply back.
 
-        Multitasking: messages run concurrently (up to 4 at once); one chat's
-        messages still process in order so replies never interleave.
+        Per-chat FIFO queues: one chat's messages always process strictly in
+        order (no out-of-order or interleaved replies), different chats still
+        run in parallel, and nothing is dropped: every polled message is
+        queued and answered.
         """
         import threading
-        from concurrent.futures import ThreadPoolExecutor
+        import queue as _queue
 
-        self._pool = ThreadPoolExecutor(max_workers=4)
-        self._chat_locks: dict[int, threading.Lock] = {}
+        self._queues: dict[int, _queue.Queue] = {}
+        self._chat_threads: set[int] = set()
         offset: int | None = None
         while True:
             updates = self.poll(offset=offset)
             for chat_id, text, uid in self.extract_messages(updates):
                 offset = uid + 1  # acknowledge everything up to this update
-                lock = self._chat_locks.setdefault(chat_id, threading.Lock())
-                self._pool.submit(self._process, chat_id, text, handler, audit, lock)
+                q = self._queues.setdefault(chat_id, _queue.Queue())
+                if chat_id not in self._chat_threads:
+                    threading.Thread(target=self._drain,
+                                     args=(q, chat_id, handler, audit),
+                                     daemon=True).start()
+                    self._chat_threads.add(chat_id)
+                q.put((text, uid))
+
+    def _drain(self, q: Any, chat_id: int, handler: Callable[[int, str], str],
+               audit: Any | None) -> None:
+        while True:
+            text, _uid = q.get()
+            try:
+                self._process(chat_id, text, handler, audit)
+            finally:
+                q.task_done()
 
     def _process(self, chat_id: int, text: str, handler: Callable[[int, str], str],
-                 audit: Any | None, lock: Any) -> None:
-        with lock:
-            self.typing(chat_id)
-            try:
-                reply = handler(chat_id, text)
-            except Exception as exc:  # noqa: BLE001 - the bot must stay up
-                reply = f"error: {exc}"
-                if audit:
-                    audit.record("telegram.handler_error", {"chat": chat_id, "error": str(exc)})
-            if reply:
-                self.send(chat_id, reply)
-                if audit:
-                    audit.record("telegram.replied", {"chat": chat_id, "chars": len(reply)})
+                 audit: Any | None) -> None:
+        self.typing(chat_id)
+        try:
+            reply = handler(chat_id, text)
+        except Exception as exc:  # noqa: BLE001 - the bot must stay up
+            reply = f"error: {exc}"
+            if audit:
+                audit.record("telegram.handler_error", {"chat": chat_id, "error": str(exc)})
+        if reply:
+            self.send(chat_id, reply)
+            if audit:
+                audit.record("telegram.replied", {"chat": chat_id, "chars": len(reply)})

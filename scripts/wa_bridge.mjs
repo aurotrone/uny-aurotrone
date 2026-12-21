@@ -127,7 +127,9 @@ async function start() {
         try {
           await sock.sendPresenceUpdate(out.kind === "audio" ? "recording" : "composing", msg.key.remoteJid);
         } catch {}
-        await new Promise((r) => setTimeout(r, 2000 + Math.floor(Math.random() * 4000)));
+        const _delayMs = parseInt(process.env.UNY_DELAY_MS || "900", 10);
+        const _jitterMs = parseInt(process.env.UNY_DELAY_JITTER_MS || "700", 10);
+        await new Promise((r) => setTimeout(r, _delayMs + Math.floor(Math.random() * _jitterMs)));
         try { await sock.sendPresenceUpdate("paused", msg.key.remoteJid); } catch {}
         if (out.kind === "audio" && out.path && fs.existsSync(out.path)) {
           await sock.sendMessage(msg.key.remoteJid, {

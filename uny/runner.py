@@ -53,7 +53,28 @@ BLOCKED_FRAGMENTS = (
     "history -c", "passwd", "usermod",
 )
 
-MAX_ROUNDS = 4
+MAX_ROUNDS = 8
+
+
+def _owner_list() -> list[str]:
+    raw = os.environ.get("UNY_OWNERS", "")
+    return [s.strip() for s in raw.split(",") if s.strip()]
+
+
+def _is_owner(chat_id) -> bool:
+    """Allowlist: only owner chats may run server-mutating actions."""
+    owners = _owner_list()
+    if not owners:
+        return True
+    cid = str(chat_id)
+    cdig = re.sub(r"[^0-9]", "", cid)
+    for o in owners:
+        odig = re.sub(r"[^0-9]", "", o)
+        if cid == o or (cdig and cdig == odig):
+            return True
+        if len(cdig) >= 10 and len(odig) >= 10 and cdig[-10:] == odig[-10:]:
+            return True
+    return False
 
 
 def run_shell(cmd: str, timeout: int = 120) -> str:
@@ -159,6 +180,15 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                 f"last_pair_code={wa_state.get('last_pair_code') or 'none'}")})
         except (OSError, ValueError):
             pass
+        context.append({"role": "system", "content": (
+            "Kaam karne ke rules: "
+            "1) Code hamesha UNY_WRITE se file me likho, phir UNY_READ se khud verify karo; "
+            "chat me sirf chhota summary + file path do, poora code chat me paste nahi. "
+            "2) News/summary ya kisi site ka jawab dete waqt source ka URL bhi do "
+            "(UNY_FETCH me URL argument me hota hai). "
+            "3) Ek message me kai kaam hon to SAB karo, ek-ek karke, koi kaam chhod nahi. "
+            "4) Weather jaise live data ke liye UNY_RUN: curl wttr.in/<city>?format=3 . "
+            "5) Final jawab chhota aur seedha rakho.")})
         for turn in history.recent(chat_id, n=8):
             context.append(turn)
         context.append({"role": "user", "content": stripped})
@@ -166,11 +196,17 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
 
         reply = ""
         for _ in range(MAX_ROUNDS):
-            reply = llm.chat(context)
+            reply = llm.chat(context, max_tokens=int(os.environ.get("UNY_MAX_TOKENS", "512")))
             kind, arg = parse_action(reply)
             if kind is None:
                 break
             agent.audit.record("action", {"chat": chat_id, "kind": kind, "arg": arg})
+            if kind in {"UNY_RUN", "UNY_INSTALL", "UNY_WRITE", "UNY_ADDKEY",
+                        "UNY_WACONNECT"} and not _is_owner(chat_id):
+                result = "sorry, ye kaam sirf owner ke liye allowed hai (UNY_OWNERS allowlist)"
+                agent.audit.record("action.blocked", {"chat": chat_id, "kind": kind})
+                context.append({"role": "user", "content": f"ACTION RESULT ({kind}):\n{result}\nAb final jawab do, action dobara mat lo."})
+                continue
             context.append({"role": "assistant", "content": reply})
             if kind == "UNY_RUN":
                 result = run_shell(arg or "")
@@ -266,6 +302,12 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             elif kind == "UNY_SAY":
                 path = agent.voice.say(arg or "", out_dir="/tmp")
                 agent.audit.record("action.result", {"chat": chat_id, "kind": kind, "path": path})
+                if path.endswith(".txt"):
+                    try:
+                        with open(os.path.expanduser(path), "r", encoding="utf-8") as fh:
+                            return fh.read()
+                    except OSError:
+                        pass
                 return "__AUDIO__" + path
             else:  # pragma: no cover - ACTION_RE only matches the four kinds
                 result = "unknown action"
