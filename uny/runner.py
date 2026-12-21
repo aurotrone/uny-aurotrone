@@ -25,7 +25,7 @@ from .channels.telegram import TelegramChannel
 from .browser import browser_dispatch
 from .chat_history import ChatHistory
 from .llm import LLMClient
-from .web import WebToolError, fetch_url, find_urls, record_video
+from .web import WebToolError, fetch_url, find_urls, record_video, search_web
 
 SYSTEM_PROMPT = (
     "You are UNY, Aarav's personal AI agent running on his own server. "
@@ -33,6 +33,7 @@ SYSTEM_PROMPT = (
     "UNY_RUN: <shell command>          run any command on the host\n"
     "UNY_INSTALL: <pip package>        install a python package\n"
     "UNY_FETCH: <url>                  read a web page\n"
+    "UNY_SEARCH: <query>               live web search (real-time news, prices, scores ke liye). Jawab me source ka URL bhi do\n"
     "UNY_SHOT: <url>                   screenshot a web page\n"
     "UNY_REC: <url>                     record a video of a web page (screen recording)\n"
     "UNY_BROWSER: open <url>            real browser (headless Chromium) me page khol: jawab me page ka text aur clickable/input elements numbered list me milte hain\n"
@@ -56,7 +57,7 @@ SYSTEM_PROMPT = (
     "Answer in the language the user writes in. Be brief and direct."
 )
 
-ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL|REC|SAY|WACONNECT|ADDKEY|REMEMBER|WRITE|READ|BROWSER|SENDFILE|SUBTASK|ASK|SCHEDULE|REMIND)):\s*(.+)$", re.MULTILINE)
+ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SEARCH|SHOT|INSTALL|REC|SAY|WACONNECT|ADDKEY|REMEMBER|WRITE|READ|BROWSER|SENDFILE|SUBTASK|ASK|SCHEDULE|REMIND)):\s*(.+)$", re.MULTILINE)
 
 BLOCKED_FRAGMENTS = (
     "rm -rf /", "rm -rf /*", "mkfs", "dd if=/dev/", "of=/dev/sd", "of=/dev/nvme",
@@ -407,6 +408,17 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                     result = f"{page['title']}\n{page['text'][:2500]}"
                 except WebToolError as exc:
                     result = f"fetch failed: {exc}"
+            elif kind == "UNY_SEARCH":
+                try:
+                    hits = search_web(arg or "")
+                    if hits:
+                        result = "\n".join(
+                            f"{i+1}. {h['title']} - {h['snippet']}\n   {h['url']}"
+                            for i, h in enumerate(hits[:6]))
+                    else:
+                        result = "search me koi result nahi mila"
+                except WebToolError as exc:
+                    result = f"search failed: {exc}"
             elif kind == "UNY_SHOT":
                 return "__SCREENSHOT__" + (arg or "")
             elif kind == "UNY_REC":
