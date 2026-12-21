@@ -225,6 +225,8 @@ def start_wa_server(respond, port: int = 8765, env: dict[str, str] | None = None
                 data = {}
             if self.path == "/wa_qr":
                 out = _wa_qr_result(data.get("qr", ""), env)
+            elif self.path == "/wa_pair":
+                out = _wa_pair_result(data.get("code", ""), env)
             elif self.path == "/wa":
                 try:
                     out = respond(data)
@@ -289,6 +291,39 @@ def _wa_qr_result(qr: str, env: dict[str, str] | None = None) -> dict[str, Any]:
         except Exception as exc:  # noqa: BLE001
             out["sent"] = False
             out["error"] = str(exc)
+    return out
+
+
+def _wa_pair_result(code: str, env: dict[str, str] | None = None) -> dict[str, Any]:
+    """Push the WhatsApp phone-number pairing code to the owner's Telegram chat."""
+    import json as _json
+    import os as _os
+    import urllib.request as _ur
+
+    env = env or {}
+    out: dict[str, Any] = {"ok": False}
+    if not code:
+        out["error"] = "no code"
+        return out
+    owner = env.get("UNY_OWNER_CHAT") or _os.environ.get("UNY_OWNER_CHAT", "")
+    token = env.get("TELEGRAM_BOT_TOKEN") or _os.environ.get("TELEGRAM_BOT_TOKEN", "")
+    if not owner or not token:
+        out["error"] = "owner or token missing"
+        return out
+    text = (f"WhatsApp pairing code: {code}\n"
+            "extra WA account me: Settings > Linked devices > Link with phone number > "
+            "ye code daal do (2 minute me expire ho jayega)")
+    try:
+        req = _ur.Request(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            data=_json.dumps({"chat_id": owner, "text": text}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+        resp = _json.loads(_ur.urlopen(req, timeout=30).read())
+        out["ok"] = bool(resp.get("ok"))
+        out["sent"] = out["ok"]
+    except Exception as exc:  # noqa: BLE001
+        out["error"] = str(exc)
     return out
 
 

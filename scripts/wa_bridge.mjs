@@ -13,6 +13,8 @@ import os from "os";
 import path from "path";
 
 const API = "http://127.0.0.1:8765";
+const PAIR_PHONE = (process.env.UNY_WA_PAIR_PHONE || "").replace(/[^0-9]/g, "");
+let pairRequested = false;
 const AUTH_DIR = path.join(os.homedir(), ".uny", "wa-auth");
 
 async function post(endpoint, payload) {
@@ -33,6 +35,20 @@ async function start() {
 
   sock.ev.on("connection.update", async (update) => {
     const { qr, connection, lastDisconnect } = update;
+    if (PAIR_PHONE && !pairRequested && (connection === "connecting" || qr)) {
+      pairRequested = true;
+      setTimeout(async () => {
+        try {
+          const code = await sock.requestPairingCode(PAIR_PHONE);
+          console.log("WA_PAIR code:", code);
+          const out = await post("/wa_pair", { code });
+          console.log("WA_PAIR push:", JSON.stringify(out));
+        } catch (e) {
+          console.log("WA_PAIR failed:", e.message);
+          pairRequested = false;
+        }
+      }, 5000);
+    }
     if (qr) {
       console.log("WA_QR received, pushing to Telegram...");
       try {

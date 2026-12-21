@@ -381,3 +381,12 @@ def test_wa_responder_and_qr(tmp_path):
     finally:
         builtins.__import__ = real_import
         importlib.reload(runner_mod)
+
+
+def test_wa_pair_result_needs_owner():
+    import uny.runner as runner_mod
+
+    out = runner_mod._wa_pair_result("", {})
+    assert out["ok"] is False and out["error"] == "no code"
+    out2 = runner_mod._wa_pair_result("ABCD-1234", {})
+    assert out2["ok"] is False and "owner" in out2.get("error", "")
