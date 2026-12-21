@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import gzip
 import io
+import os
 import re
 from html.parser import HTMLParser
 from urllib import parse as urlparse
