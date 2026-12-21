@@ -33,6 +33,7 @@ SYSTEM_PROMPT = (
     "UNY_SHOT: <url>                   screenshot a web page\n"
     "UNY_REC: <url>                     record a video of a web page (screen recording)\n"
     "UNY_SAY: <text>                    turn text into a voice message\n"
+    "UNY_WACONNECT: <phone>             connect a WhatsApp number: starts the bridge and the pairing code arrives in the Telegram chat\n"
     "Long work must not block you: run it in the background with "
     "UNY_RUN: nohup <command> > /tmp/job.log 2>&1 & then report that it is running. "
     "Emit exactly one action line when you need a tool, then wait for its result "
@@ -42,7 +43,7 @@ SYSTEM_PROMPT = (
     "Answer in the language the user writes in. Be brief and direct."
 )
 
-ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL|REC|SAY)):\s*(.+)$", re.MULTILINE)
+ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL|REC|SAY|WACONNECT)):\s*(.+)$", re.MULTILINE)
 
 BLOCKED_FRAGMENTS = (
     "rm -rf /", "rm -rf /*", "mkfs", "dd if=/dev/", "of=/dev/sd", "of=/dev/nvme",
@@ -165,6 +166,23 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                     return "__VIDEO__" + path
                 except Exception as exc:  # noqa: BLE001
                     result = f"recording failed: {exc}"
+            elif kind == "UNY_WACONNECT":
+                phone = re.sub(r"[^0-9]", "", arg or "")
+                if not phone:
+                    result = "koi phone number nahi mila: UNY_WACONNECT: <phone with country code>"
+                else:
+                    run_shell(
+                        "pkill -f 'wa_bridge[.]mjs' 2>/dev/null; "
+                        "pkill -f 'start_wa[.]sh' 2>/dev/null; sleep 1; "
+                        f"UNY_WA_PAIR_PHONE={phone} setsid nohup $HOME/uny-wa/start_wa.sh "
+                        ">> $HOME/.uny/wa_bridge.log 2>&1 & disown",
+                        timeout=15,
+                    )
+                    result = (
+                        f"WhatsApp bridge number +{phone} ke liye start kar diya. "
+                        "Pairing code 15-30 second me is Telegram chat me aa jayega; "
+                        "us number ke phone me Settings > Linked devices > Link with phone number me daal do."
+                    )
             elif kind == "UNY_SAY":
                 path = agent.voice.say(arg or "", out_dir="/tmp")
                 agent.audit.record("action.result", {"chat": chat_id, "kind": kind, "path": path})
