@@ -1,4 +1,8 @@
-"""Background schedules with self-healing retry: backoff with jitter, then stand down."""
+"""Background schedules with self-healing retry: backoff with jitter, then stand down.
+
+v0.2: duty_state (dated facts a recurring run needs), pause/resume, updates,
+and a listing that shows paused and stood-down schedules too.
+"""
 
 from __future__ import annotations
 
@@ -28,12 +32,15 @@ class Schedule:
     action: str = ""                    # registered action name
     payload: dict[str, Any] = field(default_factory=dict)
     enabled: bool = True
+    paused: bool = False
     attempt: int = 0
     last_error: str | None = None
+    last_ran_at: float | None = None
+    duty_state: str = ""                # dated facts later runs must read first
     next_run: float = field(default_factory=_now)
 
     def to_dict(self) -> dict[str, Any]:
-        return {k: v for k, v in self.__dict__.items()}
+        return dict(self.__dict__)
 
     @staticmethod
     def from_dict(raw: dict[str, Any]) -> "Schedule":
@@ -42,6 +49,15 @@ class Schedule:
             if k not in ("id", "name", "action"):
                 setattr(s, k, v)
         return s
+
+    def status_line(self) -> str:
+        if not self.enabled:
+            return f"stood down: {self.last_error or 'done'}"
+        if self.paused:
+            return "paused"
+        if self.last_error:
+            return f"retrying (attempt {self.attempt}): {self.last_error}"
+        return "scheduled"
 
 
 class Scheduler:
@@ -53,7 +69,6 @@ class Scheduler:
         self._actions: dict[str, Callable[[dict[str, Any]], Any]] = {}
         self._items: dict[str, Schedule] = {}
         self._lock = threading.Lock()
-        self._timer: threading.Timer | None = None
         self._load()
 
     def _load(self) -> None:
@@ -73,22 +88,53 @@ class Scheduler:
     def register(self, name: str, fn: Callable[[dict[str, Any]], Any]) -> None:
         self._actions[name] = fn
 
-    def every(self, name: str, seconds: float, action: str, payload: dict[str, Any] | None = None) -> Schedule:
+    def every(self, name: str, seconds: float, action: str,
+              payload: dict[str, Any] | None = None, duty_state: str = "") -> Schedule:
         with self._lock:
-            # first run happens right away, then every interval after that
             s = Schedule(id=uuid.uuid4().hex[:12], name=name, run_every=seconds, action=action,
-                         payload=dict(payload or {}), next_run=_now())
+                         payload=dict(payload or {}), duty_state=duty_state, next_run=_now())
             self._items[s.id] = s
             self._save()
             return s
 
-    def once(self, name: str, when: float, action: str, payload: dict[str, Any] | None = None) -> Schedule:
+    def once(self, name: str, when: float, action: str,
+             payload: dict[str, Any] | None = None, duty_state: str = "") -> Schedule:
         with self._lock:
             s = Schedule(id=uuid.uuid4().hex[:12], name=name, run_at=when, action=action,
-                         payload=dict(payload or {}), next_run=when)
+                         payload=dict(payload or {}), duty_state=duty_state, next_run=when)
             self._items[s.id] = s
             self._save()
             return s
+
+    def get(self, schedule_id: str) -> Schedule:
+        return self._items[schedule_id]
+
+    def update(self, schedule_id: str, **changes: Any) -> Schedule:
+        """Amend a schedule in place: payload, timing, duty_state, name."""
+        with self._lock:
+            s = self._items[schedule_id]
+            for k, v in changes.items():
+                if hasattr(s, k):
+                    setattr(s, k, v)
+            if "run_at" in changes:
+                s.next_run = changes["run_at"]
+            if "run_every" in changes:
+                s.next_run = _now()
+            self._save()
+            return s
+
+    def set_duty_state(self, schedule_id: str, state: str) -> Schedule:
+        """Record what happened (dated facts), so the next run works from them."""
+        return self.update(schedule_id, duty_state=state)
+
+    def pause(self, schedule_id: str) -> Schedule:
+        return self.update(schedule_id, paused=True)
+
+    def resume(self, schedule_id: str) -> Schedule:
+        s = self.update(schedule_id, paused=False, attempt=0, last_error=None)
+        s.next_run = _now()
+        self._save()
+        return s
 
     def cancel(self, schedule_id: str) -> bool:
         with self._lock:
@@ -115,7 +161,7 @@ class Scheduler:
         results: list[dict[str, Any]] = []
         now = _now()
         with self._lock:
-            due = [s for s in self._items.values() if s.enabled and s.next_run <= now]
+            due = [s for s in self._items.values() if s.enabled and not s.paused and s.next_run <= now]
             for s in due:
                 fn = self._actions.get(s.action)
                 retry_delay: float | None = None
@@ -126,36 +172,46 @@ class Scheduler:
                     results.append({"schedule": s.name, "ok": True})
                     s.attempt = 0
                     s.last_error = None
+                    s.last_ran_at = now
                     if self.audit:
                         self.audit.record("schedule.ran", {"schedule": s.id, "name": s.name})
                 except Exception as exc:  # noqa: BLE001 - background jobs must never crash the loop
-                    retry_delay = self._backoff(s)
                     s.last_error = str(exc)
+                    retry_delay = self._backoff(s)
                     results.append({"schedule": s.name, "ok": False, "retry_in": retry_delay, "error": str(exc)})
                     if self.audit:
                         self.audit.record("schedule.retry", {"schedule": s.id, "error": str(exc),
                                                              "attempt": s.attempt, "retry_in": retry_delay})
                 if retry_delay is not None:
-                    # a failure waits out the backoff before trying again, interval or not
-                    s.next_run = now + (retry_delay if retry_delay else 0)
+                    s.next_run = now + (retry_delay or 0)
                     if not s.enabled:
                         s.next_run = 0
                 elif s.enabled:
-                    if s.run_every:
+                    if s.run_every is not None:
                         s.next_run = now + s.run_every
                     else:
                         s.enabled = False
             self._save()
         return results
 
-    def _loop(self) -> None:
-        while True:
-            self.tick()
-            time.sleep(5)
-
     def start(self) -> None:
-        t = threading.Thread(target=self._loop, daemon=True)
-        t.start()
+        def loop() -> None:
+            while True:
+                self.tick()
+                time.sleep(5)
 
-    def list_enabled(self) -> list[Schedule]:
-        return [s for s in self._items.values() if s.enabled]
+        threading.Thread(target=loop, daemon=True).start()
+
+    def list_all(self) -> list[dict[str, Any]]:
+        """Every schedule with a status line, paused and stood-down included."""
+        now = _now()
+        rows = []
+        for s in self._items.values():
+            rows.append({
+                "id": s.id, "name": s.name, "action": s.action,
+                "recurring": s.run_every is not None,
+                "next_run": s.next_run, "due_now": s.enabled and not s.paused and s.next_run <= now,
+                "status": s.status_line(), "duty_state": s.duty_state,
+                "last_ran_at": s.last_ran_at,
+            })
+        return rows

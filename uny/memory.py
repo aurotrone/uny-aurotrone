@@ -1,4 +1,8 @@
-"""Memory: durable facts with keyword recall."""
+"""Memory: durable facts with keyword recall.
+
+v0.2: importance, private-vs-shared scoping, corrections that retire the
+old fact, and a purge of expired facts.
+"""
 
 from __future__ import annotations
 
@@ -11,6 +15,8 @@ import uuid
 from typing import Any
 
 _STOP = set("the a an of in on for to is are was were and or with at from".split())
+PUBLIC = "public"
+PRIVATE = "private"
 
 
 def _now() -> float:
@@ -22,7 +28,7 @@ def _tokens(text: str) -> set[str]:
 
 
 class Memory:
-    """Facts saved with a category and optional expiry, recalled by search."""
+    """Facts saved with a category, scope and optional expiry, recalled by search."""
 
     def __init__(self, path: str = "uny_memory.json"):
         self.path = path
@@ -42,33 +48,57 @@ class Memory:
             json.dump(self._facts, fh, ensure_ascii=False, indent=1)
         os.replace(tmp, self.path)
 
-    def remember(self, text: str, category: str = "knowledge", ttl: float | None = None) -> dict[str, Any]:
+    def remember(self, text: str, category: str = "knowledge", ttl: float | None = None,
+                 importance: int = 1, scope: str = PRIVATE) -> dict[str, Any]:
         with self._lock:
             fact = {
                 "id": uuid.uuid4().hex[:12],
                 "text": text,
                 "category": category,
+                "importance": max(1, min(5, importance)),
+                "scope": scope,
                 "saved_at": _now(),
                 "expires_at": _now() + ttl if ttl else None,
+                "superseded_by": None,
                 "tokens": sorted(_tokens(text)),
             }
             self._facts.append(fact)
             self._save()
             return fact
 
+    def correct(self, old_fact_id: str, new_text: str, **kwargs: Any) -> dict[str, Any]:
+        """Save the corrected fact and retire the one it replaces."""
+        with self._lock:
+            for f in self._facts:
+                if f["id"] == old_fact_id:
+                    f["superseded_by"] = "pending"
+            self._save()
+        new = self.remember(new_text, **kwargs)
+        with self._lock:
+            for f in self._facts:
+                if f["id"] == old_fact_id:
+                    f["superseded_by"] = new["id"]
+            self._save()
+        return new
+
     def _alive(self, fact: dict[str, Any]) -> bool:
         exp = fact.get("expires_at")
-        return exp is None or exp > _now()
+        if exp is not None and exp <= _now():
+            return False
+        return fact.get("superseded_by") is None
 
-    def recall(self, query: str, limit: int = 10) -> list[dict[str, Any]]:
+    def recall(self, query: str, limit: int = 10, include_public: bool = True) -> list[dict[str, Any]]:
         q = _tokens(query)
         scored: list[tuple[float, dict[str, Any]]] = []
         for fact in self._facts:
             if not self._alive(fact):
                 continue
+            if not include_public and fact.get("scope") != PRIVATE:
+                continue
             overlap = len(q & set(fact["tokens"]))
             if overlap:
-                scored.append((overlap, fact))
+                score = overlap * 2 + fact.get("importance", 1)
+                scored.append((score, fact))
         scored.sort(key=lambda pair: (-pair[0], -pair[1]["saved_at"]))
         return [f for _, f in scored[:limit]]
 
@@ -79,5 +109,23 @@ class Memory:
             self._save()
             return len(self._facts) < before
 
-    def list_all(self, category: str | None = None) -> list[dict[str, Any]]:
-        return [f for f in self._facts if self._alive(f) and (category is None or f["category"] == category)]
+    def purge_expired(self) -> int:
+        with self._lock:
+            alive = [f for f in self._facts if self._alive(f) or f.get("superseded_by")]
+            removed = len(self._facts) - len(alive)
+            self._facts = alive
+            self._save()
+            return removed
+
+    def list_all(self, category: str | None = None, scope: str | None = None) -> list[dict[str, Any]]:
+        return [
+            f for f in self._facts
+            if self._alive(f)
+            and (category is None or f["category"] == category)
+            and (scope is None or f.get("scope", PRIVATE) == scope)
+        ]
+
+    def stats(self) -> dict[str, int]:
+        alive = [f for f in self._facts if self._alive(f)]
+        return {"total": len(self._facts), "alive": len(alive),
+                "expired": len(self._facts) - len(alive)}

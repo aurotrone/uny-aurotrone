@@ -1,8 +1,10 @@
 [project]
 name = "uny"
-version = "0.1.0"
+version = "0.2.0"
 description = "UNY - next phase of Aurotrone: task ledger, background schedules, approval gates, memory, connectors, voice, audit"
 requires-python = ">=3.10"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+[project.scripts]
+uny = "uny.cli:main"

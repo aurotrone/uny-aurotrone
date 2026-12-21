@@ -99,6 +99,20 @@ class AuditLog:
 
     def tail(self, n: int = 20) -> list[AuditEntry]:
         return list(self._entries[-n:])
+    def filter(self, action_prefix: str, limit: int = 50) -> list[AuditEntry]:
+        return [e for e in self._entries if e.action.startswith(action_prefix)][-limit:]
+
+    def export(self, path: str) -> str:
+        """Write the whole chain out as formatted JSON for backup or review."""
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump([e.to_dict() for e in self._entries], fh, ensure_ascii=False, indent=1)
+        return path
+
+    def stats(self) -> dict[str, Any]:
+        from collections import Counter
+        counts = Counter(e.action for e in self._entries)
+        return {"entries": len(self._entries), "by_action": dict(counts.most_common())}
+
 
     def verify(self) -> tuple[bool, int | None]:
         """Return (ok, first_bad_seq). A single broken link means tampering."""

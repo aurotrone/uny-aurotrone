@@ -1,4 +1,8 @@
-"""Approval gates: risky work waits for an explicit yes; money has a hard cap."""
+"""Approval gates: risky work waits for an explicit yes; money has a hard cap.
+
+v0.2: standing preferences and requests persist to JSON across restarts,
+auto-approve of spends under a stated threshold, and a spend-remaining read.
+"""
 
 from __future__ import annotations
 
@@ -9,7 +13,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Callable
+from typing import Any
 
 PENDING = "pending"
 APPROVED = "approved"
@@ -42,20 +46,63 @@ class Request:
             "decided_by": self.decided_by,
         }
 
+    @staticmethod
+    def from_dict(raw: dict[str, Any]) -> "Request":
+        return Request(
+            id=raw["id"], action=raw["action"], detail=raw.get("detail", {}),
+            risk=Risk(raw.get("risk", "high")), amount=raw.get("amount"),
+            status=raw.get("status", PENDING), asked_at=raw.get("asked_at", time.time()),
+            decided_at=raw.get("decided_at"), decided_by=raw.get("decided_by"),
+        )
+
 
 class Gate:
     """One ask per risky action. A yes clears that action only."""
 
-    def __init__(self, audit: Any, spend_limit: float | None = None):
+    def __init__(self, audit: Any, spend_limit: float | None = None,
+                 store_path: str = "uny_gates.json",
+                 auto_approve_under: float | None = None):
         self.audit = audit
         self.spend_limit = spend_limit
+        self.auto_approve_under = auto_approve_under
+        self.store_path = store_path
         self._lock = threading.Lock()
         self._requests: dict[str, Request] = {}
-        self._auto_ok: set[str] = set()   # standing allowlist by action prefix
+        self._auto_ok: set[str] = set()
+        self._load()
+
+    def _load(self) -> None:
+        if not os.path.exists(self.store_path):
+            return
+        with open(self.store_path, "r", encoding="utf-8") as fh:
+            raw = json.load(fh)
+        for item in raw.get("requests", []):
+            r = Request.from_dict(item)
+            self._requests[r.id] = r
+        self._auto_ok = set(raw.get("auto_ok", []))
+
+    def _save(self) -> None:
+        tmp = self.store_path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump({
+                "requests": [r.to_dict() for r in self._requests.values()][-500:],
+                "auto_ok": sorted(self._auto_ok),
+            }, fh, ensure_ascii=False, indent=1)
+        os.replace(tmp, self.store_path)
 
     def allow_always(self, action_prefix: str) -> None:
         """Standing preference the user set: these run without asking."""
-        self._auto_ok.add(action_prefix)
+        with self._lock:
+            self._auto_ok.add(action_prefix)
+            self._save()
+
+    def revoke_always(self, action_prefix: str) -> bool:
+        with self._lock:
+            if action_prefix in self._auto_ok:
+                self._auto_ok.discard(action_prefix)
+                self._save()
+                return True
+            return False
 
     def check(self, action: str, detail: dict[str, Any] | None = None,
               amount: float | None = None, low_risk: bool = False) -> Request:
@@ -81,11 +128,17 @@ class Gate:
                 req.decided_by = "low_risk"
                 req.decided_at = time.time()
             elif risk is Risk.MONEY:
-                if self.spend_limit is not None and amount is not None and amount <= self.spend_limit:
+                cap = None
+                if self.auto_approve_under is not None:
+                    cap = self.auto_approve_under
+                elif self.spend_limit is not None:
+                    cap = self.spend_limit - self.spent_today()
+                if amount is not None and cap is not None and amount <= max(cap, 0):
                     req.status = APPROVED
                     req.decided_by = "spend_limit"
                     req.decided_at = time.time()
             self._requests[req.id] = req
+            self._save()
             self.audit.record("gate.check", {"request": req.to_dict()})
             return req
 
@@ -95,6 +148,7 @@ class Gate:
             req.status = APPROVED
             req.decided_by = by
             req.decided_at = time.time()
+            self._save()
             self.audit.record("gate.approve", {"request_id": request_id, "by": by})
             return req
 
@@ -104,11 +158,15 @@ class Gate:
             req.status = DENIED
             req.decided_by = by
             req.decided_at = time.time()
+            self._save()
             self.audit.record("gate.deny", {"request_id": request_id, "by": by})
             return req
 
     def pending(self) -> list[Request]:
         return [r for r in self._requests.values() if r.status == PENDING]
+
+    def get(self, request_id: str) -> Request:
+        return self._requests[request_id]
 
     def spent_today(self) -> float:
         """Money approved for spending today (approved asks, executed or not)."""
@@ -118,3 +176,11 @@ class Gate:
             if r.status == APPROVED and r.amount is not None
             and time.strftime("%Y-%m-%d", time.localtime(r.decided_at or 0)) == day
         )
+
+    def spend_remaining(self) -> float | None:
+        if self.spend_limit is None:
+            return None
+        return max(self.spend_limit - self.spent_today(), 0.0)
+
+    def preferences(self) -> list[str]:
+        return sorted(self._auto_ok)

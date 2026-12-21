@@ -1,43 +1,37 @@
 # UNY
 
-UNY is the next phase of Aurotrone: a highly advanced agent built on the Aurotrone base, with the best features from other agents (Hermes, Zero, Superbot, Dots and more).
+UNY is the next phase of Aurotrone: a small, self-hostable agent core with the
+parts that make an agent trustworthy. Everything is plain Python 3.10+, stdlib
+only, state in JSON files, restart-safe.
 
-This is the first build: the seven core systems, each small, tested, and ready to grow.
+## Modules (v0.2.0)
 
-## The seven modules
+| Module | What it does | v0.2 additions |
+|---|---|---|
+| `uny/ledger.py` | Durable task ledger across restarts | origin (user vs agent), `waiting_on`, `goal_id`, real `status_line`, duplicate detection (`similar`), `overdue` / `due_within`, counts + export |
+| `uny/schedules.py` | Background jobs with retry | `duty_state` (dated facts each run must read), pause/resume/update/cancel, listing incl. paused + stood-down, stand-down after max attempts |
+| `uny/gates.py` | Approval gates for risky work | persistence across restarts, persisted + revocable standing allowlist, `auto_approve_under` threshold, `spend_remaining` on the daily cap |
+| `uny/memory.py` | Keyword-recall fact store | importance ranking, private/public scope, `correct()` retires the old fact, TTL purge, stats |
+| `uny/connectors.py` | Tool registry the core never imports directly | required-field schema validation, bounded retry with backoff, enable/disable |
+| `uny/voice.py` | Pluggable TTS + call briefs | call lifecycle (draft/dialing/connected/ended/failed), transcript capture, persisted call history, withhold-user-name flag |
+| `uny/audit.py` | Hash-chained append-only log | filter by action, full export, stats; `verify()` still detects tampering |
+| `uny/agent.py` | One small surface wiring it all | `file_task` with near-duplicate flags, `complete_task(evidence)`, schedule↔task linkage, `status()` overview |
+| `uny/cli.py` | Command line (new) | `uny status / task / sched / ask / approve / deny / remember / audit verify` |
 
-| Module | What it does |
-| --- | --- |
-| `uny/ledger.py` | Task ledger: every task with append-only notes, survives restarts |
-| `uny/schedules.py` | Background schedules: runs on time, retries failures with exponential backoff + jitter, stands down after 5 attempts |
-| `uny/gates.py` | Approval gates: risky work waits for a yes, money has a hard cap, standing preferences run without asking |
-| `uny/memory.py` | Memory: durable facts with categories and optional expiry, recalled by keyword search |
-| `uny/connectors.py` | Connector registry: tools join with a schema, without touching the core |
-| `uny/voice.py` | Voice: pluggable speech engine and structured call briefs |
-| `uny/agent.py` | Wires everything together behind one small surface |
-
-Every action flows through a tamper-evident audit log (`uny/audit.py`): entries are hash-chained, so edits or deletions break the chain and `verify()` catches them.
-
-## Quick start
+## Run it
 
 ```bash
-pip install pytest
-pytest tests/
+python3 -m pytest tests/          # 30 tests
+python3 -m uny.cli --workdir . status
+python3 -m uny.cli task add "publish npm package proxyline"
+python3 -m uny.cli ask publish_package name=proxyline
+python3 -m uny.cli approve <request_id>
+python3 -m uny.cli audit verify
 ```
 
-```python
-from uny.agent import UnyAgent
+## Changelog
 
-agent = UnyAgent(spend_limit=50)
-agent.connectors.register("send_email", lambda **kw: "sent")
-out = agent.ask("send_email", detail={"to": "friend@example.com"})
-# {"needs_approval": True, "request_id": "..."} -> wait for the owner's yes
-agent.decide(out["request_id"], approve=True)
-```
-
-## Roadmap
-
-- Real channel adapters (Telegram, WhatsApp, Slack) on top of the connector registry
-- Model backend behind the same registry (OpenAI-compatible APIs)
-- Persistent scheduler daemon (systemd) instead of the in-process loop
-- Web UI for the ledger, gates and audit log
+- v0.1 (9f3dd4272): 7 core modules, 11 tests, first lightning studio run.
+- v0.2: persistence hardening (gates, schedules, calls), duty_state, pause/resume,
+  auto-approve threshold, duplicate detection, schema validation + retries in
+  connectors, corrections in memory, call lifecycle in voice, CLI.
