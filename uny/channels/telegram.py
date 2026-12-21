@@ -63,6 +63,11 @@ class TelegramChannel:
             msg = upd.get("message") or upd.get("edited_message") or {}
             chat_id = (msg.get("chat") or {}).get("id")
             text = msg.get("text") or msg.get("caption") or ""
+            # quoted reply: carry the earlier message so the bot answers it directly
+            qmsg = msg.get("reply_to_message") or {}
+            qtext = qmsg.get("text") or qmsg.get("caption") or ""
+            if qtext and text:
+                text = f'[user replied to this earlier message: "{qtext[:300]}"]\n{text}'
             if chat_id is not None and text:
                 out.append((int(chat_id), text, uid))
         return out

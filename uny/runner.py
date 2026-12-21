@@ -34,7 +34,7 @@ SYSTEM_PROMPT = (
     "UNY_SHOT: <url>                   screenshot a web page\n"
     "UNY_REC: <url>                     record a video of a web page (screen recording)\n"
     "UNY_SAY: <text>                    turn text into a voice message\n"
-    "UNY_WACONNECT: <phone>             connect a WhatsApp number: starts the bridge and the pairing code arrives in the Telegram chat\n"    "UNY_ADDKEY: <nvapi key>            add an NVIDIA API key to the rotation; it works immediately and survives restarts. Never print or repeat the key itself\n"    "UNY_REMEMBER: <fact>              save a durable fact to permanent memory: names, numbers, accounts, decisions, how things connect. Use it whenever the user states something that should survive future chats. Never save passwords or API keys\n"    "Never invent or guess phone numbers, pairing codes, account details or connection states. State a fact only if it appears in this conversation, a system line or an ACTION RESULT; otherwise run the right action first or say you do not know it.\n"
+    "UNY_WACONNECT: <phone>             connect a WhatsApp number: starts the bridge and the pairing code arrives in the Telegram chat\n"    "UNY_ADDKEY: <nvapi key>            add an NVIDIA API key to the rotation; it works immediately and survives restarts. Never print or repeat the key itself\n"    "UNY_REMEMBER: <fact>              save a durable fact to permanent memory: names, numbers, accounts, decisions, how things connect. Use it whenever the user states something that should survive future chats. Never save passwords or API keys\n"    "UNY_WRITE: <path> + agli lines = file ka content: server par file bana/edit kar, content reply ke end tak. File banne ke baad UNY_READ: <path> se check kar sakta hai. UNY_READ: <path> kisi bhi file ka content padhta hai\n"    "Never invent or guess phone numbers, pairing codes, account details or connection states. State a fact only if it appears in this conversation, a system line or an ACTION RESULT; otherwise run the right action first or say you do not know it.\n"
     "Long work must not block you: run it in the background with "
     "UNY_RUN: nohup <command> > /tmp/job.log 2>&1 & then report that it is running. "
     "Emit exactly one action line when you need a tool, then wait for its result "
@@ -44,7 +44,7 @@ SYSTEM_PROMPT = (
     "Answer in the language the user writes in. Be brief and direct."
 )
 
-ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL|REC|SAY|WACONNECT|ADDKEY|REMEMBER)):\s*(.+)$", re.MULTILINE)
+ACTION_RE = re.compile(r"^\s*(UNY_(?:RUN|FETCH|SHOT|INSTALL|REC|SAY|WACONNECT|ADDKEY|REMEMBER|WRITE|READ)):\s*(.+)$", re.MULTILINE)
 
 BLOCKED_FRAGMENTS = (
     "rm -rf /", "rm -rf /*", "mkfs", "dd if=/dev/", "of=/dev/sd", "of=/dev/nvme",
@@ -139,6 +139,16 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             titles = "; ".join(t.title for t in open_tasks[:5])
             context.append({"role": "system", "content": f"Open tasks: {titles}"})
         try:
+            from datetime import datetime
+            from zoneinfo import ZoneInfo
+            now = datetime.now(ZoneInfo("Asia/Calcutta"))
+            now_text = now.strftime("%A, %d %B %Y, %I:%M %p IST")
+        except Exception:  # noqa: BLE001
+            now_text = time.strftime("%A, %d %B %Y, %I:%M %p UTC")
+        context.append({"role": "system", "content": (
+            f"Real-time data: abhi ka exact time hai {now_text}. "
+            "Time/date wale sawaal me isi ka use kar. Chalta-firta web data chahiye to UNY_FETCH ya UNY_RUN (curl) use kar.")})
+        try:
             with open(os.path.expanduser("~/.uny/wa_state.json")) as fh:
                 wa_state = json.load(fh)
             context.append({"role": "system", "content": (
@@ -216,6 +226,25 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                 else:
                     agent.memory.remember(fact, category="knowledge", importance=2)
                     result = "permanent memory me save ho gaya, agli baar yaad rahega"
+            elif kind == "UNY_WRITE":
+                wm = re.search(r"UNY_WRITE:\s*([^\n]+)\n?(.*)$", reply, re.DOTALL)
+                target = os.path.expanduser(((wm.group(1) if wm else arg) or "").strip())
+                content = wm.group(2) if wm else ""
+                try:
+                    os.makedirs(os.path.dirname(target) or ".", exist_ok=True)
+                    with open(target, "w", encoding="utf-8") as fh:
+                        fh.write(content)
+                    result = f"file ban gayi: {target} ({len(content)} chars)"
+                except OSError as exc:
+                    result = f"file nahi ban payi: {exc}"
+            elif kind == "UNY_READ":
+                target = os.path.expanduser((arg or "").strip())
+                try:
+                    with open(target, "r", encoding="utf-8", errors="replace") as fh:
+                        data = fh.read()
+                    result = f"{target} ka content ({len(data)} chars):\n{data[:2500]}"
+                except OSError as exc:
+                    result = f"read fail: {exc}"
             elif kind == "UNY_WACONNECT":
                 phone = re.sub(r"[^0-9]", "", arg or "")
                 if not phone:
