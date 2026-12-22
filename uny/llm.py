@@ -73,6 +73,9 @@ class Provider:
 
 
 
+_STRIP = '.,!?:;()[]{}*#-"\''
+
+
 _COMMON_TOKENS = {
     "hai", "hain", "ka", "ke", "ki", "ko", "me", "mein", "aur", "the", "and",
     "to", "of", "in", "is", "it", "that", "ye", "yeh", "ho", "kar", "karo",
