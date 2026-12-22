@@ -46,7 +46,7 @@ SYSTEM_PROMPT = (
     "UNY_ADDPROVIDER: <naam> <base_url> <model> [key]    naya LLM provider jodo (groq, openai, openrouter sab); ek provider down hua to bot apne aap doosre pe chal padta hai. key kabhi print/repeat mat karo\n"
     "UNY_USAGE: <kuch nahi>                 tokens ka hisaab (aaj + total) aur providers ki live halat\n"    "UNY_SPAWN: <task>                      worker background me chhod do (parallel subtask), turant worker id milega\n"
     "UNY_WORKERS: <kuch nahi>               sab workers ki live board (status + kaun kitna chala)\n"
-    "UNY_WORKER: <id>                        ek worker ka pura result ya halat\n"
+    "UNY_WORKER: <id>                        ek worker ka pura result ya halat\n"    "UNY_PLUGINS: <kuch nahi>               loaded plugin actions ki list + unki madad\n"
     "UNY_SUBTASK: <task>                ek sub-agent ko ye task de: wo alag mini-agent ban ke kaam karega (RUN/FETCH/BROWSER/WRITE/READ chala sakta hai) aur final summary wapas milega. Bade multi-step kaam todne ke liye use karo\n"
     "UNY_ASK: <sawal>                   risky kaam (kuch delete/bhejna/paise/logout/irreversible) se PEHLE user se poochh. Kaam rukenge; haan aane par tumhe user ka original message APPROVED ke saath wapas milega\n"
     "UNY_SCHEDULE: <spec>: <task>       background me recurring job chalu karo. spec: every 10m / every 2h / every 1d / daily 09:30. Result user ke chat me jaata hai\n"
@@ -390,9 +390,11 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
     plugins: dict[str, dict] = {}
     try:
         from .plugins import load_plugins
+        from .sdk import PluginContext
 
+        ctx = PluginContext(agent=agent, llm=llm, state_dir=state_dir)
         plugins = load_plugins(os.environ.get("UNY_PLUGINS",
-                                              os.path.expanduser("~/.uny/plugins")))
+                                              os.path.expanduser("~/.uny/plugins")), ctx=ctx)
     except Exception:  # noqa: BLE001 - plugins are optional
         plugins = {}
     plugin_help = ""
@@ -562,7 +564,8 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                          "UNY_WACONNECT", "UNY_MCP", "UNY_REPO",
                          "UNY_GET", "UNY_LEARN", "UNY_INSTRUCT",
                          "UNY_ADDPROVIDER", "UNY_USAGE",
-                         "UNY_SPAWN", "UNY_WORKERS", "UNY_WORKER"}
+                         "UNY_SPAWN", "UNY_WORKERS", "UNY_WORKER",
+                         "UNY_PLUGINS"}
                     or kind in plugins) and not _is_owner(chat_id):
                 result = "sorry, ye kaam sirf owner ke liye allowed hai (UNY_OWNERS allowlist)"
                 agent.audit.record("action.blocked", {"chat": chat_id, "kind": kind})
@@ -693,6 +696,17 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                 result = workers.report()
             elif kind == "UNY_WORKER":
                 result = workers.result_text((arg or "").strip())
+            elif kind == "UNY_PLUGINS":
+                if not plugins:
+                    result = ("abhi koi plugin load nahi hua. ~/.uny/plugins/ me .py file "
+                              "daalo jisme register(ctx) ho — uny/sdk.py ka contract dekho "
+                              "(repo me docs/plugins.md me poora guide hai)")
+                else:
+                    lines = [f"{len(plugins)} plugin action loaded:"]
+                    for name in sorted(plugins):
+                        hlp = plugins[name]["help"].get(name, "")
+                        lines.append(f"• {name}" + (f" — {hlp}" if hlp else ""))
+                    result = "\n".join(lines)
             elif kind == "UNY_REMEMBER":
                 fact = (arg or "").strip()
                 if not fact:

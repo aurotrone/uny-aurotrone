@@ -11,14 +11,19 @@ Plugins run owner-only (the same allowlist as UNY_RUN/UNY_WRITE).
 from __future__ import annotations
 
 import importlib.util
+import inspect
 import os
 import re
 
 ACTION_NAME_RE = re.compile(r"^UNY_[A-Z][A-Z0-9_]*$")
 
 
-def load_plugins(directory: str) -> dict[str, dict]:
-    """Load every valid plugin from directory; returns name -> info dicts."""
+def load_plugins(directory: str, ctx=None) -> dict[str, dict]:
+    """Load every valid plugin from directory; returns name -> info dicts.
+
+    New-style register(ctx) gets a PluginContext (uny.sdk); old-style
+    register() still works unchanged.
+    """
     out: dict[str, dict] = {}
     if not directory or not os.path.isdir(directory):
         return out
@@ -34,7 +39,10 @@ def load_plugins(directory: str) -> dict[str, dict]:
             reg = getattr(module, "register", None)
             if not callable(reg):
                 continue
-            data = reg() or {}
+            if len(inspect.signature(reg).parameters) >= 1:
+                data = reg(ctx) or {}
+            else:
+                data = reg() or {}
             actions = data.get("actions") or {}
             clean = {name: fn for name, fn in actions.items()
                      if ACTION_NAME_RE.match(str(name)) and callable(fn)}
