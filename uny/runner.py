@@ -39,7 +39,7 @@ SYSTEM_PROMPT = (
     "UNY_SHOT: <url>                   screenshot a web page\n"
     "UNY_REC: <url>                     record a video of a web page (screen recording)\n"
     "UNY_BROWSER: open <url>            real browser (headless Chromium) me page khol: jawab me page ka text aur clickable/input elements numbered list me milte hain\n"
-    "UNY_BROWSER: click <n> / UNY_BROWSER: type <n> <text> / UNY_BROWSER: enter / UNY_BROWSER: back / UNY_BROWSER: shot   usi browser me aage badho: number wale element par click, form bhar, Enter, back, screenshot\n"
+    "UNY_BROWSER: click <n> / type <n> <text> / enter / back / shot / tabs / tab <n> / tabnew <url> / eval <js> / select <n> <value> / scroll down|up [amt] / wait <text> / fullshot / dl <n> / close   browser me aage badho: click, form bhar, naya tab, JS chalao, dropdown chuno, scroll, screenshot, file download\n"
     "UNY_SENDFILE: <path>                koi bhi file user ko bhejo (photo, pdf, code, zip)\n"
     "UNY_SEE: <image-path> <question?>  image ko dekho aur sawal ka jawab do (photo, screenshot, meme sab chalega); question khali ho to poori detail me describe karo\n"
     "UNY_CAPTCHA: <image-path-ya-URL>    captcha image ke characters padh kar do (simple/distorted-text captchas); answer saaf text me milega, galat hone par sure-nahi mark hoga\n"
