@@ -1208,7 +1208,21 @@ def main() -> None:
     me = tg.get_me()
     agent.audit.record("runner.started", {"telegram_user": me.get("username")})
     print(f"UNY runner up: @{me.get('username')}", flush=True)
-    handler = make_send_hook(tg)(make_handler(agent, llm))
+    raw_handler = make_handler(agent, llm)
+    handler = make_send_hook(tg)(raw_handler)
+    if env.get("UNY_PANEL_PORT"):
+        try:
+            from .panel import serve_panel
+
+            panel_token = serve_panel(
+                agent, state_dir=state_dir, env=env, raw_handler=raw_handler,
+                owner_chat=int(env.get("UNY_OWNER_CHAT") or 0),
+                port=int(env["UNY_PANEL_PORT"]))
+            agent.audit.record("panel.started", {"port": int(env["UNY_PANEL_PORT"])})
+            print(f"UNY panel on :{int(env['UNY_PANEL_PORT'])} token={panel_token}",
+                  flush=True)
+        except Exception as exc:  # noqa: BLE001 - panel optional hai
+            print(f"UNY panel start nahi hua: {exc}", flush=True)
 
     def run_chat_job(payload: dict[str, Any]) -> None:
         # job results land in the owner's Telegram chat, whichever channel made the job
