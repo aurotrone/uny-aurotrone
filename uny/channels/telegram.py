@@ -85,6 +85,12 @@ class TelegramChannel:
                 text = "__VOICE_FILE__" + str(voice.get("file_id") or "")
                 if vcap:
                     text += "|" + vcap
+            doc = msg.get("document") or {}
+            if doc and not msg.get("text") and not voice:
+                dname = str(doc.get("file_name") or "file").replace("/", "_")
+                text = "__DOC_FILE__" + str(doc.get("file_id") or "") + "|" + dname
+                if caption:
+                    text += "|" + caption
             # quoted reply: carry the earlier message so the bot answers it directly
             qmsg = msg.get("reply_to_message") or {}
             qtext = qmsg.get("text") or qmsg.get("caption") or ""
@@ -257,6 +263,15 @@ class TelegramChannel:
             finally:
                 q.task_done()
 
+    def _doc_path(self, text: str) -> str:
+        """Download a "__DOC_FILE__<id>|<name>|<caption>" file; returns "__DOC__<path>[ [caption: ...]]"."""
+        fid, _, rest = text[len("__DOC_FILE__"):].partition("|")
+        fname, _, caption = rest.partition("|")
+        fname = fname.strip().replace("/", "_").replace("\\", "_") or "file"
+        dest = f"/tmp/uny_tg_doc_{int(time.time() * 1000)}_{fname}"
+        self.download_file(fid.strip(), dest)
+        return "__DOC__" + dest + (f" [caption: {caption}]" if caption else "")
+
     def _voice_path(self, text: str) -> str:
         """Download a "__VOICE_FILE__<id>|caption" note; returns "__VOICE__<path>[ [caption: ...]]"."""
         fid, _, caption = text[len("__VOICE_FILE__"):].partition("|")
@@ -271,6 +286,11 @@ class TelegramChannel:
                 text = self._voice_path(text)
             except Exception as exc:  # noqa: BLE001 - download can fail; say so
                 text = f"voice note download nahi hui: {exc}"
+        if text.startswith("__DOC_FILE__"):
+            try:
+                text = self._doc_path(text)
+            except Exception as exc:  # noqa: BLE001 - download can fail; say so
+                text = f"file download nahi hui: {exc}"
         self.typing(chat_id)
         box: dict[str, str] = {}
 

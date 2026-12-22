@@ -397,6 +397,30 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             if not heard.strip():
                 return "awaaz clear nahi aayi, dobara bol de"
             stripped = (heard + suffix).strip()
+        doc_note = ""
+        if stripped.startswith("__DOC__"):  # document bheja hai: padh ke context me daalo
+            raw = stripped[len("__DOC__"):].strip()
+            path, _, cap = raw.partition(" [caption:")
+            path = path.strip()
+            cap = cap[:-1] if cap.endswith("]") else cap
+            try:
+                data = open(path, "rb").read()
+            except Exception as exc:  # noqa: BLE001
+                return f"file khol nahi paya: {exc}"
+            low = path.lower()
+            text_exts = (".txt", ".md", ".csv", ".json", ".py", ".js", ".ts", ".sh",
+                         ".html", ".css", ".yaml", ".yml", ".xml", ".log", ".env",
+                         ".ini", ".toml", ".rs", ".go", ".c", ".cpp", ".h", ".java",
+                         ".kt", ".rb", ".php", ".sql", ".conf")
+            content = ""
+            if low.endswith(text_exts) and len(data) <= 400_000:
+                content = data.decode("utf-8", errors="replace")[:15000]
+            doc_note = f"User ne file bheji hai: {path} ({len(data)} bytes)."
+            if content:
+                doc_note += "\nFile ka content:\n" + content
+            else:
+                doc_note += " Ye text file nahi hai ya badi hai: UNY_READ/UNY_RUN se chunks me padho."
+            stripped = cap.strip() or "ye file padho aur short me batao isme kya hai"
         if stripped.startswith("/status"):
             st = agent.status()
             tasks = st["tasks"]
@@ -435,6 +459,8 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                 _pending.pop(chat_id)  # user moved on: approval window closed
 
         context: list[dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
+        if doc_note:
+            context.append({"role": "system", "content": doc_note})
 
         # pre-fetch any links so plain questions get page content without a round-trip
         wants_ss = any(word in stripped.lower() for word in ("ss ", "screenshot", "ss do", "ss bhejo"))
