@@ -79,8 +79,13 @@ def parse_browser_spec(spec: str) -> tuple[str, list[str]]:
         return "dl", [rest]
     if op == "close":
         return "close", []
+    if op == "drag":  # slider captcha ke liye: drag x1 y1 x2 y2
+        m = re.match(r"(\d+)\s+(\d+)\s+(\d+)\s+(\d+)$", rest or "")
+        if not m:
+            raise BrowserError("drag x1 y1 x2 y2 do: UNY_BROWSER: drag 300 400 520 400")
+        return "drag", m.groups()
     raise BrowserError(f"ye op samajh nahi aya: {op} (open/click/type/enter/back/shot/"
-                       "tabs/tab/tabnew/eval/select/scroll/wait/fullshot/dl/close)")
+                       "tabs/tab/tabnew/eval/select/scroll/wait/fullshot/dl/drag/close)")
 
 
 class BrowserSession:
@@ -301,6 +306,25 @@ class BrowserSession:
                 page.wait_for_timeout(700)
             except Exception as exc:  # noqa: BLE001
                 raise BrowserError(f"scroll fail: {exc}") from exc
+            return self._describe()
+
+    def drag(self, x1: int, y1: int, x2: int, y2: int) -> str:
+        """Mouse drag (x1,y1) -> (x2,y2): slider captcha ke liye."""
+        with self._lock:
+            page = self._ensure()
+            try:
+                page.mouse.move(int(x1), int(y1))
+                page.mouse.down()
+                steps = 12
+                for i in range(1, steps + 1):
+                    cx = int(x1 + (int(x2) - int(x1)) * i / steps)
+                    cy = int(y1 + (int(y2) - int(y1)) * i / steps)
+                    page.mouse.move(cx, cy)
+                    page.wait_for_timeout(30)
+                page.mouse.up()
+                page.wait_for_timeout(700)
+            except Exception as exc:  # noqa: BLE001
+                raise BrowserError(f"drag fail: {exc}") from exc
             return self._describe()
 
     def wait_for(self, text: str, timeout_s: int = 10) -> str:

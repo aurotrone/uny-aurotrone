@@ -42,7 +42,7 @@ SYSTEM_PROMPT = (
     "UNY_BROWSER: click <n> / type <n> <text> / enter / back / shot / tabs / tab <n> / tabnew <url> / eval <js> / select <n> <value> / scroll down|up [amt] / wait <text> / fullshot / dl <n> / close   browser me aage badho: click, form bhar, naya tab, JS chalao, dropdown chuno, scroll, screenshot, file download\n"
     "UNY_SENDFILE: <path>                koi bhi file user ko bhejo (photo, pdf, code, zip)\n"
     "UNY_SEE: <image-path> <question?>  image ko dekho aur sawal ka jawab do (photo, screenshot, meme sab chalega); question khali ho to poori detail me describe karo\n"
-    "UNY_CAPTCHA: <image-path-ya-URL>    captcha image ke characters padh kar do (simple/distorted-text captchas); answer saaf text me milega, galat hone par sure-nahi mark hoga\n"
+    "UNY_CAPTCHA: <path-ya-URL>             captcha solve, har tarah: image (vision, 3 baar padh ke), math/arithmetic, audio (bole hue digits); audio file (.mp3/.ogg/.wav) khud pehchan lega\n"
     "UNY_ADDPROVIDER: <naam> <base_url> <model> [key]    naya LLM provider jodo (groq, openai, openrouter sab); ek provider down hua to bot apne aap doosre pe chal padta hai. key kabhi print/repeat mat karo\n"
     "UNY_USAGE: <kuch nahi>                 tokens ka hisaab (aaj + total) aur providers ki live halat\n"    "UNY_SPAWN: <task>                      worker background me chhod do (parallel subtask), turant worker id milega\n"
     "UNY_WORKERS: <kuch nahi>               sab workers ki live board (parallel: kitne chal rahe, cap server ke CPU/RAM se aata hai, UNY_MAX_WORKERS se override/unlimited)\n"
@@ -312,8 +312,7 @@ def _run_subtask(agent: UnyAgent, llm: LLMClient, task: str) -> str:
                 result = f"browser fail: {exc}"
         elif kind == "UNY_CAPTCHA":
             try:
-                sub_img = download_to(arg or "")
-                result = f"CAPTCHA ANSWER: {read_captcha(sub_img, llm)}"
+                result = 'CAPTCHA ANSWER: ' + solve_captcha(arg or '', llm)
             except (CaptchaError, VisionError) as exc:
                 result = f"captcha nahi padha ja saka: {exc}"
             except Exception as exc:  # noqa: BLE001
@@ -617,9 +616,8 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                     result = f"vision failed: {exc}"
             elif kind == "UNY_CAPTCHA":
                 try:
-                    img_path = download_to(arg or "")
-                    answer = read_captcha(img_path, llm)
-                    agent.audit.record("action.result", {"chat": chat_id, "kind": kind, "path": img_path})
+                    answer = solve_captcha(arg or "", llm)
+                    agent.audit.record("action.result", {"chat": chat_id, "kind": kind})
                     result = f"CAPTCHA ANSWER: {answer}"
                 except (CaptchaError, VisionError) as exc:
                     result = f"captcha nahi padha ja saka: {exc}"
@@ -902,6 +900,40 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
     return handler
 
 
+_VOICE_ASK_RE = re.compile(
+    r"voice[\s-]*(?:me|msg|message|note|ma|mein)|awaaz[\s-]*me|audio[\s-]*me|"
+    r"bol[\s-]*(?:kar|ke|kr)|awaz[\s-]*me", re.IGNORECASE)
+
+
+def wants_voice(text: str) -> bool:
+    """User ne text me voice reply maanga? ('voice me baat kro' jaisa)."""
+    return bool(_VOICE_ASK_RE.search(text or ""))
+
+
+_IDENTITY_FIXES = [
+    (re.compile(r"\bmain\s+aarav\s+(hoon|hu|hai)\b", re.IGNORECASE), "main UNY hoon"),
+    (re.compile(r"\bi\s+am\s+aarav\b", re.IGNORECASE), "I am UNY"),
+    (re.compile(r"\bmai\s+aarav\s+(hoon|hu)\b", re.IGNORECASE), "main UNY hoon"),
+]
+
+
+def fix_identity(text: str) -> str:
+    """Bot kabhi Aarav ban ke baat na kare: naam ki galti UNY me badlo."""
+    out = text or ""
+    for rx, repl in _IDENTITY_FIXES:
+        out = rx.sub(repl, out)
+    return out
+
+
+_MD_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+_MD_STRIP = re.compile(r"[*_#`]")
+
+def _speech_text(text: str) -> str:
+    """TTS ke liye markdown hatao."""
+    out = _MD_LINK.sub(lambda m: m.group(1), text or "")
+    return re.sub(r"\s+", " ", _MD_STRIP.sub(" ", out)).strip()
+
+
 def make_wa_responder(agent: UnyAgent, llm: LLMClient):
     """WhatsApp bridge brain: same handler, results returned as JSON file specs."""
     from .web import screenshot
@@ -943,12 +975,15 @@ def make_wa_responder(agent: UnyAgent, llm: LLMClient):
             fpath = result[len("__FILE__"):].strip()
             return {"reply": "", "kind": "file", "path": fpath,
                     "name": os.path.basename(fpath)}
-        if voice_in and isinstance(result, str):
+        if isinstance(result, str):
+            result = fix_identity(result)
+        voice_out = voice_in or wants_voice(text)
+        if voice_out and isinstance(result, str) and result.strip():
             from .voice import EdgeTTSEngine
 
             path = f"/tmp/uny_wa_say_{int(time.time())}.mp3"
             try:
-                EdgeTTSEngine().speak_to_file(result, path)
+                EdgeTTSEngine().speak_to_file(_speech_text(result), path)
                 return {"reply": result, "kind": "audio", "path": path}
             except Exception as exc:  # noqa: BLE001
                 return {"reply": f"{result} (voice banane me dikkat: {exc})"}
@@ -1149,7 +1184,7 @@ def make_send_hook(tg: TelegramChannel):
                     return ""
                 except Exception as exc:  # noqa: BLE001
                     return f"file bhejne me dikkat: {exc}"
-            return result
+            return fix_identity(result) if isinstance(result, str) else result
         return hooked
     return wrap
 

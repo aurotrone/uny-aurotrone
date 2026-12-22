@@ -11,6 +11,22 @@ import makeWASocket, {
   useMultiFileAuthState,
 } from "@whiskeysockets/baileys";
 import pino from "pino";
+import { execFile } from "child_process";
+import { promisify } from "util";
+
+const runCmd = promisify(execFile);
+
+// Voice note WhatsApp ka apna format hai (ogg opus). EdgeTTS mp3 deta hai,
+// ffmpeg se convert karo; ffmpeg na ho to raw mp3 audio ki tarah jayega.
+async function toVoiceNote(p) {
+  const out = p.replace(/\.[^.]+$/, "") + ".ogg";
+  try {
+    await runCmd("ffmpeg", ["-y", "-i", p, "-c:a", "libopus", "-b:a", "24k", "-ar", "16000", out], { timeout: 30000 });
+    return { path: out, mime: "audio/ogg; codecs=opus", ptt: true };
+  } catch {
+    return { path: p, mime: "audio/mpeg", ptt: false };
+  }
+}
 
 const API = process.env.UNY_API || "http://127.0.0.1:8765";
 const PAIR_PHONE = (process.env.UNY_WA_PAIR_PHONE || readState().pair_phone || "").replace(/[^0-9]/g, "");
@@ -103,7 +119,8 @@ async function sendResponse(sock, jid, resp, quoted) {
     } else if (kind === "video" && resp.path) {
       await sock.sendMessage(jid, { video: { url: resp.path }, caption: resp.caption || "" }, opts);
     } else if (kind === "audio" && resp.path) {
-      await sock.sendMessage(jid, { audio: { url: resp.path }, mimetype: "audio/mpeg", ptt: false }, opts);
+      const v = await toVoiceNote(resp.path);
+      await sock.sendMessage(jid, { audio: { url: v.path }, mimetype: v.mime, ptt: v.ptt }, opts);
     } else if (kind === "file" && resp.path) {
       await sock.sendMessage(jid, {
         document: { url: resp.path },
@@ -223,8 +240,11 @@ async function start(retries = 0) {
         if (quotedText) full = `[replying to: ${quotedText.slice(0, 300)}] ${full}`.trim();
         if (!full) continue;
         console.log(`msg ${jid}: ${full.slice(0, 80)}`);
+        try { await sock.readMessages([m.key]); } catch { /* best effort */ }
+        try { await sock.sendPresenceUpdate("composing", jid); } catch { /* best effort */ }
         const resp = await postJson("/wa", { from: jid, text: full, sender: m.pushName || "" });
         await sendResponse(sock, jid, resp || {}, m);
+        try { await sock.sendPresenceUpdate("paused", jid); } catch { /* best effort */ }
       } catch (exc) {
         console.log(`message fail: ${exc.message}`);
       }

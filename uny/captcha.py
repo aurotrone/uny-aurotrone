@@ -159,3 +159,106 @@ def read_captcha(path: str, llm: Any, attempts: int = 3, model: str | None = Non
     if answers:
         return answers[0] + " (sure nahi hu, verify karke bhejo)"
     raise CaptchaError("captcha padh nahi paya, image saaf nahi ya challenge bahut mushkil hai")
+
+
+_WORD_NUM = {
+    "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4",
+    "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9",
+    "ten": "10", "eleven": "11", "twelve": "12", "thirteen": "13",
+    "fourteen": "14", "fifteen": "15", "sixteen": "16", "seventeen": "17",
+    "eighteen": "18", "nineteen": "19", "twenty": "20", "thirty": "30",
+    "forty": "40", "fifty": "50", "sixty": "60", "seventy": "70",
+    "eighty": "80", "ninety": "90", "hundred": "00",
+}
+
+
+def words_to_digits(text: str) -> str:
+    """Spoken digits ko numbers me badlo: 'seven three one' -> '731'."""
+    out = []
+    for tok in re.findall(r"[A-Za-z0-9]+", (text or "").lower()):
+        if tok.isdigit():
+            out.append(tok)
+        elif tok in _WORD_NUM:
+            out.append(_WORD_NUM[tok])
+    return "".join(out)
+
+
+_MATH_RE = re.compile(r"^[\d\s+\-*/().xX×÷^%=]+$")
+
+
+def solve_math(expr: str) -> str:
+    """Captcha me chhota arithmetic ('12 + 5 = ?') solve karo. Safe eval."""
+    expr = (expr or "").replace("×", "*").replace("x", "*").replace("X", "*")
+    expr = expr.replace("÷", "/").replace("^", "**")
+    expr = expr.replace("=", "").replace("?", "").strip()
+    if not expr or not _MATH_RE.match(expr):
+        raise CaptchaError(f"arithmetic samajh nahi aaya: {expr!r}")
+    try:
+        val = eval(expr, {"__builtins__": {}}, {})  # noqa: S307 - regex-whitelisted only
+    except Exception as exc:  # noqa: BLE001
+        raise CaptchaError(f"arithmetic solve nahi hua: {expr!r} ({exc})") from exc
+    if isinstance(val, float) and val.is_integer():
+        val = int(val)
+    return str(val)
+
+
+_MATH_HINT = re.compile(r"\d+\s*[+\-*/xX×÷^]\s*\d+")
+
+
+_SPEAK_OPS = {
+    "plus": "+", "add": "+", "minus": "-", "less": "-",
+    "times": "*", "multiplied": "*", "into": "*", "divided": "/",
+    "by": "/", "equals": "=", "is": "=", "power": "^",
+}
+
+
+def spoken_to_expr(text: str) -> str:
+    """'twelve plus five' jaisa bola hua arithmetic '12+5' bana do."""
+    out = []
+    for tok in re.findall(r"[A-Za-z0-9]+", (text or "").lower()):
+        if tok.isdigit():
+            out.append(tok)
+        elif tok in _WORD_NUM:
+            out.append(_WORD_NUM[tok])
+        elif tok in _SPEAK_OPS:
+            out.append(_SPEAK_OPS[tok])
+    return " ".join(out)
+
+
+def read_captcha_audio(path: str, llm: Any = None) -> str:
+    """Audio captcha (spoken digits) ko STT se padho, digits nikaalo."""
+    try:
+        from uny.voice import transcribe_audio
+    except Exception as exc:  # noqa: BLE001
+        raise CaptchaError(f"audio captcha ke liye STT nahi mili: {exc}") from exc
+    heard = transcribe_audio(path)
+    expr = spoken_to_expr(heard)
+    if _MATH_HINT.search(expr.replace(" ", "")):
+        try:
+            return solve_math(expr)
+        except CaptchaError:
+            pass
+    digits = words_to_digits(heard)
+    if not digits:
+        raise CaptchaError(f"audio captcha se digits nahi mile (suna: {heard[:120]!r})")
+    return digits
+
+
+def solve_captcha(source: str, llm: Any, attempts: int = 3, model: str | None = None) -> str:
+    """Har tarah ki captcha try karo: image (vision), math (solve), audio (STT).
+
+    Type khud detect hota hai: audio file (.mp3/.ogg/.wav/.m4a/.opus) ho to
+    STT, warna image + majority vote; image me arithmetic dikhe to solve.
+    """
+    local = download_to(source)
+    audio_exts = (".mp3", ".ogg", ".oga", ".wav", ".m4a", ".opus", ".webm")
+    if local.lower().endswith(audio_exts):
+        return read_captcha_audio(local)
+    answer = read_captcha(local, llm, attempts=attempts, model=model)
+    base = answer.split("(")[0].strip()  # "(sure nahi hu...)" note hatado
+    if _MATH_HINT.search(base):
+        try:
+            return solve_math(_MATH_HINT.search(base).group(0))
+        except CaptchaError:
+            pass
+    return answer
