@@ -1,0 +1,41 @@
+"""Speech helpers: voice-out detection, identity guard, TTS text cleanup.
+
+Runner (WhatsApp) aur Telegram channel dono ye use karte hain, taaki bot
+voice mangne par voice hi de aur kabhi user ban ke baat na kare.
+"""
+
+from __future__ import annotations
+
+import re
+
+_VOICE_ASK_RE = re.compile(
+    r"voice[\s-]*(?:me|msg|message|note|ma|mein)|awaaz[\s-]*me|audio[\s-]*me|"
+    r"bol[\s-]*(?:kar|ke|kr)|awaz[\s-]*me", re.IGNORECASE)
+
+_IDENTITY_FIXES = [
+    (re.compile(r"\bmain\s+aarav\s+(hoon|hu|hai)\b", re.IGNORECASE), "main UNY hoon"),
+    (re.compile(r"\bi\s+am\s+aarav\b", re.IGNORECASE), "I am UNY"),
+    (re.compile(r"\bmai\s+aarav\s+(hoon|hu)\b", re.IGNORECASE), "main UNY hoon"),
+]
+
+_MD_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+_MD_STRIP = re.compile(r"[*_#`]")
+
+
+def wants_voice(text: str) -> bool:
+    """User ne text me voice reply maanga? ('voice me baat kro' jaisa)."""
+    return bool(_VOICE_ASK_RE.search(text or ""))
+
+
+def fix_identity(text: str) -> str:
+    """Bot kabhi Aarav ban ke baat na kare: naam ki galti UNY me badlo."""
+    out = text or ""
+    for rx, repl in _IDENTITY_FIXES:
+        out = rx.sub(repl, out)
+    return out
+
+
+def speech_text(text: str) -> str:
+    """TTS ke liye markdown hatao."""
+    out = _MD_LINK.sub(lambda m: m.group(1), text or "")
+    return re.sub(r"\s+", " ", _MD_STRIP.sub(" ", out)).strip()

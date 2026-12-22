@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from ..speech import speech_text, wants_voice
+
 import threading
 import time
 
@@ -281,7 +283,8 @@ class TelegramChannel:
 
     def _process(self, chat_id: int, text: str, mid: Any,
                  handler: Callable[[int, str], str], audit: Any | None) -> None:
-        if text.startswith("__VOICE_FILE__"):
+        voice_in = text.startswith("__VOICE_FILE__")
+        if voice_in:
             try:
                 text = self._voice_path(text)
             except Exception as exc:  # noqa: BLE001 - download can fail; say so
@@ -292,6 +295,15 @@ class TelegramChannel:
             except Exception as exc:  # noqa: BLE001 - download can fail; say so
                 text = f"file download nahi hui: {exc}"
         self.typing(chat_id)
+        stop = threading.Event()
+
+        def keep_typing() -> None:
+            # Telegram typing 4-5 sec me gayab ho jata hai; refresh karte raho
+            while not stop.wait(4.5):
+                self.typing(chat_id)
+
+        typing_thread = threading.Thread(target=keep_typing, daemon=True)
+        typing_thread.start()
         box: dict[str, str] = {}
 
         def run() -> None:
@@ -300,12 +312,31 @@ class TelegramChannel:
         worker = threading.Thread(target=run, daemon=True)
         worker.start()
         worker.join(timeout=JOB_TIMEOUT_SECONDS)
+        stop.set()
         if worker.is_alive():
             if audit:
                 audit.record("telegram.job_timeout", {"chat": chat_id, "timeout": JOB_TIMEOUT_SECONDS})
-            box["reply"] = "iska jawab 60 second me nahi aaya, aage badh gaya — dobara bhejo to phir try karta hu"
+            box["reply"] = "iska jawab 60 second me nahi aaya, aage badh gaya - dobara bhejo to phir try karta hu"
         reply = box.get("reply") or ""
-        if reply:
+        if reply and isinstance(reply, str) and not reply.startswith("__"):
+            # voice aayi thi ya user ne voice maanga: jawab bhi voice me do
+            if voice_in or wants_voice(text):
+                try:
+                    from ..voice import EdgeTTSEngine
+
+                    path = f"/tmp/uny_tg_say_{int(time.time() * 1000)}.mp3"
+                    EdgeTTSEngine().speak_to_file(speech_text(reply), path)
+                    self.send_audio(chat_id, path)
+                    if audit:
+                        audit.record("telegram.replied", {"chat": chat_id, "kind": "audio"})
+                    return
+                except Exception as exc:  # noqa: BLE001 - TTS down ho to text hi bhejo
+                    if audit:
+                        audit.record("telegram.tts_fail", {"error": str(exc)})
+            self.send(chat_id, reply, reply_to=mid)
+            if audit:
+                audit.record("telegram.replied", {"chat": chat_id, "chars": len(reply)})
+        elif reply:
             self.send(chat_id, reply, reply_to=mid)
             if audit:
                 audit.record("telegram.replied", {"chat": chat_id, "chars": len(reply)})
