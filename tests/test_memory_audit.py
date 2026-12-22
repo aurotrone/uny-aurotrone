@@ -65,3 +65,18 @@ def test_audit_filter_export_stats(tmp_path):
     out = log.export(str(tmp_path / "export.json"))
     assert out.endswith("export.json")
     assert log.stats()["by_action"]["gate.check"] == 1
+
+
+def test_compact_chat_folds_old_entries(tmp_path):
+    m = Memory(str(tmp_path / "m.json"))
+    for i in range(30):
+        m.remember(f"chat tg:111 (111): message {i} about project {i}",
+                   category="chat", ttl=60 * 60 * 24 * 7)
+    removed = m.compact_chat(keep_per_key=10)
+    assert removed == 20
+    alive = m.list_all(category="chat")
+    assert len(alive) == 11  # 10 recent raw entries + 1 summary
+    assert any("earlier summary" in f["text"] for f in alive)
+    # recall still reaches folded history through the summary fact
+    hits = m.recall("project 5 chat")
+    assert hits

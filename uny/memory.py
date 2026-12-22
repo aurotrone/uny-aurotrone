@@ -67,7 +67,7 @@ class Memory:
 
     def __init__(self, path: str = "uny_memory.json", embedder: Any | None = None):
         self.path = path
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         self._facts: list[dict[str, Any]] = []
         self.embedder = embedder or (lambda texts: [_hash_vec(t) for t in texts])
         self._load()
@@ -165,6 +165,38 @@ class Memory:
             scored.append((score, fact))
         scored.sort(key=lambda pair: (-pair[0], -pair[1]["saved_at"]))
         return [f for _, f in scored[:limit]]
+
+    def compact_chat(self, keep_per_key: int = 20, ttl_days: int = 30) -> int:
+        """Fold old per-chat chat-log entries into one summary fact per chat key.
+
+        Chats grow forever; this keeps recall useful and the file small: only the
+        newest `keep_per_key` raw entries stay, everything older merges into a
+        single summary fact that keeps the chat key in its tokens.
+        """
+        with self._lock:
+            groups: dict[str, list[dict[str, Any]]] = {}
+            for f in self._facts:
+                if f["category"] != "chat" or not self._alive(f):
+                    continue
+                m = re.match(r"^chat (\S+?) \(", f["text"])
+                if m:
+                    groups.setdefault(m.group(1), []).append(f)
+            retired = 0
+            for key, facts in groups.items():
+                if len(facts) <= keep_per_key:
+                    continue
+                facts.sort(key=lambda f: f["saved_at"])
+                old = facts[:-keep_per_key]
+                summary = " | ".join(f["text"][:160] for f in old)[-4000:]
+                new = self.remember(f"chat {key} earlier summary: {summary}",
+                                    category="chat", importance=2,
+                                    ttl=60 * 60 * 24 * ttl_days)
+                for f in old:
+                    f["superseded_by"] = new["id"]
+                retired += len(old)
+            if retired:
+                self._save()
+            return retired
 
     def forget(self, fact_id: str) -> bool:
         with self._lock:

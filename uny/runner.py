@@ -327,6 +327,40 @@ def _run_subtask(agent: UnyAgent, llm: LLMClient, task: str) -> str:
     return "sub-agent 4 rounds me kaam poora nahi kar paya; jo ho gaya wo upar ke rounds me ho sakta hai"
 
 
+_EXTRACT_SYSTEM = (
+    "Tum ek chhota fact-extractor ho. User ke message se sirf PERMANENT durable facts nikalo: "
+    "naam, phone numbers, accounts, IDs, decisions, preferences, plans, kaun kya hai. "
+    "Har fact apni alag line me, bina numbering ya prefix. Temporary ya chhoti baat chhodo. "
+    "Koi durable fact nahi ho to sirf NONE likho."
+)
+
+_EXTRACT_TS: dict[Any, float] = {}
+
+
+def _auto_extract(agent: Any, llm: Any, text: str) -> None:
+    """Background: durable facts ko permanent memory me khud save karta hai."""
+
+    def run() -> None:
+        try:
+            raw = llm.chat([
+                {"role": "system", "content": _EXTRACT_SYSTEM},
+                {"role": "user", "content": text[:2000]},
+            ], temperature=0.1, max_tokens=250)
+            lines = [ln.strip(" -\u2022*0123456789.").strip() for ln in raw.splitlines()]
+            facts = [ln for ln in lines if len(ln) > 3 and ln.upper() != "NONE"][:5]
+            if not facts:
+                return
+            known = {f["text"] for f in agent.memory.list_all(category="auto")}
+            for fact in facts:
+                card = f"fact: {fact}"
+                if card not in known:
+                    agent.memory.remember(card, category="auto", importance=2)
+        except Exception:  # noqa: BLE001 - extraction is best-effort
+            pass
+
+    threading.Thread(target=run, daemon=True).start()
+
+
 def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
     """One message in, one reply out. Tool actions loop until a final answer."""
     state_dir = os.path.expanduser(os.environ.get("UNY_STATE", "~/.uny/state"))
@@ -402,7 +436,7 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             except WebToolError as exc:
                 context.append({"role": "system", "content": f"Webpage {url} could not be fetched: {exc}"})
 
-        recalled = agent.memory.recall(stripped, limit=3)
+        recalled = agent.memory.recall(stripped, limit=5)
         if recalled:
             facts = "; ".join(f["text"] for f in recalled)
             context.append({"role": "system", "content": f"Known facts: {facts}"})
@@ -718,6 +752,11 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
         history.add(_hist_key(chat_id), stripped, reply)
         agent.memory.remember(f"chat {_hist_key(chat_id)} ({chat_id}): {stripped[:120]}", category="chat",
                               ttl=60 * 60 * 24 * 7)
+        if len(stripped) >= 15 and not stripped.startswith(("APPROVED", "UNY_")):
+            now_s = time.time()
+            if now_s - _EXTRACT_TS.get(chat_id, 0.0) > 30:
+                _EXTRACT_TS[chat_id] = now_s
+                _auto_extract(agent, llm, stripped)
         agent.audit.record("chat.replied", {"chat": chat_id, "chars": len(reply)})
         return reply
 
@@ -1009,6 +1048,16 @@ def main() -> None:
             time.sleep(30)
 
     threading.Thread(target=jobs_loop, daemon=True).start()
+
+    def compact_loop() -> None:
+        while True:
+            time.sleep(3600)
+            try:
+                agent.memory.compact_chat()
+            except Exception:  # noqa: BLE001 - compaction is best-effort
+                pass
+
+    threading.Thread(target=compact_loop, daemon=True).start()
     if env.get("UNY_WA_PORT"):
         start_wa_server(make_wa_responder(agent, llm), port=int(env["UNY_WA_PORT"]), env=env)
     tg = TelegramChannel(token)
