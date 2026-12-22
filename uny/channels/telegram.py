@@ -27,6 +27,7 @@ class TelegramChannel:
         self.token = token
         self.api_base = api_base.rstrip("/")
         self._transport = transport  # injectable for tests: (url, payload) -> dict
+        self._stop_event = threading.Event()  # standby monitor isko set karke polling rokta hai
 
     def _call(self, method: str, payload: dict[str, Any]) -> dict[str, Any]:
         url = f"{self.api_base}/bot{self.token}/{method}"
@@ -187,6 +188,24 @@ class TelegramChannel:
             fh.write(data)
         return dest
 
+    def skip_backlog(self) -> int | None:
+        """Boot par purane updates skip karo: offset ko sabse naye update ke aage.
+
+        Tez restart / takeover ke baad bot purani messages ka jawab dobara nahi
+        deta (wahi 'bar bar kuchh bhi bhej deta hai' wala bug), aur do runner
+        ek hi token pe ladh rahe hon to bhi duplicate processing nahi hoti.
+        """
+        try:
+            updates = self.poll(offset=-1, timeout=0)
+            if isinstance(updates, dict):
+                updates = updates.get("result") or []
+            uids = [int(u.get("update_id", 0)) for u in updates if u.get("update_id")]
+            if uids:
+                return max(uids) + 1
+        except Exception:  # noqa: BLE001 - best-effort: fail hua to purani polling hi
+            pass
+        return None
+
     def run_forever(self, handler: Callable[[int, str], str], audit: Any | None = None) -> None:
         """Loop forever: poll, queue each message per chat, send the reply back.
 
@@ -199,11 +218,13 @@ class TelegramChannel:
 
         self._queues = {}
         self._chat_threads = {}
-        offset: int | None = None
+        offset: int | None = self.skip_backlog()
         if not getattr(self, "_watchdog_started", False):
             self._watchdog_started = True
             threading.Thread(target=self._watchdog, args=(handler, audit), daemon=True).start()
         while True:
+            if self._stop_event.is_set():
+                break
             try:
                 updates = self.poll(offset=offset)
             except Exception as exc:  # noqa: BLE001 - never stop polling
@@ -322,13 +343,19 @@ class TelegramChannel:
             # voice aayi thi ya user ne voice maanga: jawab bhi voice me do
             if voice_in or wants_voice(text):
                 try:
+                    from ..speech import cap_speech
                     from ..voice import EdgeTTSEngine
 
+                    spoken, rest = cap_speech(reply)
                     path = f"/tmp/uny_tg_say_{int(time.time() * 1000)}.mp3"
-                    EdgeTTSEngine().speak_to_file(speech_text(reply), path)
+                    EdgeTTSEngine().speak_to_file(speech_text(spoken), path)
                     self.send_audio(chat_id, path)
                     if audit:
                         audit.record("telegram.replied", {"chat": chat_id, "kind": "audio"})
+                    if rest:
+                        self.send(chat_id, rest, reply_to=mid)
+                        if audit:
+                            audit.record("telegram.replied", {"chat": chat_id, "chars": len(rest)})
                     return
                 except Exception as exc:  # noqa: BLE001 - TTS down ho to text hi bhejo
                     if audit:

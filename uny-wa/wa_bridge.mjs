@@ -30,6 +30,20 @@ async function toVoiceNote(p) {
 
 const API = process.env.UNY_API || "http://127.0.0.1:8765";
 const PAIR_PHONE = (process.env.UNY_WA_PAIR_PHONE || readState().pair_phone || "").replace(/[^0-9]/g, "");
+
+// Pairing/QR sirf tab jab owner ne khud manga ho (UNY_WACONNECT ne flag likha).
+// Bina mange QR/pair code ka spam band: bridge apne aap kuch nahi bhejta.
+const PAIR_REQUEST_FILE = process.env.UNY_WA_PAIR_REQUEST_FILE
+  || path.join(os.homedir(), ".uny", "state", "wa_pair_request");
+
+const pairRequested = () => {
+  try {
+    const ts = parseInt(fs.readFileSync(PAIR_REQUEST_FILE, "utf8").trim(), 10);
+    return Number.isFinite(ts) && Date.now() / 1000 - ts < 15 * 60;
+  } catch {
+    return false;
+  }
+};
 const AUTH_DIR = process.env.UNY_WA_AUTH_DIR ||
   path.join(os.homedir(), ".uny", "wa_session");
 const STATE_FILE = path.join(os.homedir(), ".uny", "wa_state.json");
@@ -169,9 +183,10 @@ async function start(retries = 0) {
     }, 3000);
   };
 
-  if (!state.creds.registered && PAIR_PHONE) {
+  if (!state.creds.registered && PAIR_PHONE && pairRequested()) {
     writeState({ pair_phone: PAIR_PHONE });
     askPair(PAIR_PHONE);
+    try { fs.rmSync(PAIR_REQUEST_FILE, { force: true }); } catch {}
   }
 
   sock.ev.on("creds.update", saveCreds);
@@ -179,11 +194,23 @@ async function start(retries = 0) {
   sock.ev.on("connection.update", async (upd) => {
     const { connection, lastDisconnect, qr } = upd;
     if (qr && !state.creds.registered) {
-      try {
-        await postJson("/wa_qr", { qr });
-        console.log("QR sent to python API");
-      } catch (exc) {
-        console.log(`qr push fail: ${exc.message}`);
+      if (pairRequested()) {
+        try {
+          await postJson("/wa_qr", { qr });
+          console.log("QR sent to python API");
+          try { fs.rmSync(PAIR_REQUEST_FILE, { force: true }); } catch {}
+        } catch (exc) {
+          console.log(`qr push fail: ${exc.message}`);
+        }
+      } else {
+        try {
+          await postJson("/wa_notify", {
+            text: "WhatsApp bridge chalu hai par session abhi juda nahi hai (pairing nahi hui). Pair karne ke liye: UNY_WACONNECT: <phone with country code> bhejo.",
+          });
+          console.log("pair notice sent (QR skip: owner ne nahi manga)");
+        } catch (exc) {
+          console.log(`notify push fail: ${exc.message}`);
+        }
       }
     }
     if (connection === "open") {
@@ -195,23 +222,16 @@ async function start(retries = 0) {
       const reason = lastDisconnect?.error?.message || String(code);
       console.log(`WA closed (${reason})`);
       if (code === DisconnectReason.loggedOut || code === 401) {
-        writeState({ connected_as: "", session_kicked: reason });
+        writeState({ connected_as: "", session_kicked: reason, pairing_for: "", last_pair_code: "" });
         fs.rmSync(AUTH_DIR, { recursive: true, force: true });
         console.log("logged out: auth cleared");
-        const st = readState();
-        const phone = st.pair_phone || PAIR_PHONE;
-        const now = Date.now();
-        const recent = (st.auto_repairs || []).filter((t) => now - t < 30 * 60 * 1000);
-        if (phone && recent.length < 3) {
-          recent.push(now);
-          writeState({ auto_repairs: recent });
-          console.log(`auto re-pair: 60s baad ${phone} ka naya pair code maang raha hu (window me ${3 - recent.length} attempt baaki)`);
-          setTimeout(() => askPair(phone, true), 60 * 1000);
-        } else if (phone) {
-          writeState({ pair_error: "auto re-pair limit: 30 min me 3 attempt, UNY_WACONNECT bhejo" });
-          console.log("auto re-pair limit hit (30 min me 3)");
-        } else {
-          console.log("pair phone store nahi hai, auto re-pair nahi ho sakta");
+        // pair code khud se NAHI: owner ne manga tabhi (spam band)
+        try {
+          await postJson("/wa_notify", {
+            text: "WhatsApp session khatam ho gaya (bot logout ho gaya). Jab dobara pair karna ho: UNY_WACONNECT: <phone with country code> bhejo.",
+          });
+        } catch (exc) {
+          console.log(`notify push fail: ${exc.message}`);
         }
       } else if (retries < 8) {
         setTimeout(() => start(retries + 1).catch((e) => console.log(`restart fail: ${e.message}`)), 5000);

@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
+from collections import Counter
 from typing import Any
 
 DEFAULT_BASE = "https://integrate.api.nvidia.com/v1"
@@ -69,6 +71,53 @@ class Provider:
         return (f"{self.name}: {self.model} keys={len(self.api_keys)} "
                 f"{state} fails={self.fail_count}")
 
+
+
+_COMMON_TOKENS = {
+    "hai", "hain", "ka", "ke", "ki", "ko", "me", "mein", "aur", "the", "and",
+    "to", "of", "in", "is", "it", "that", "ye", "yeh", "ho", "kar", "karo",
+    "se", "par", "bhi", "nahi", "na", "ka", "aap", "main", "mai",
+}
+
+
+def is_degenerate(text: str) -> bool:
+    """Model ka loop pakdo: ek hi token baar-baar repeat hota hai ('ID ID ID...')."""
+    if not text:
+        return False
+    tokens = re.findall(r"\S+", text)
+    if len(tokens) >= 12:
+        counts = Counter(t.lower().strip(".,!?:;()[]{}*#\-\"\'") for t in tokens)
+        for tok, n in counts.items():
+            if len(tok) >= 2 and n >= 12 and tok not in _COMMON_TOKENS:
+                return True
+    if len(tokens) >= 24:
+        for size in (6, 10):
+            grams = Counter(
+                tuple(tokens[i:i + size]) for i in range(0, len(tokens) - size + 1, size)
+            )
+            if grams and grams.most_common(1)[0][1] >= 4:
+                return True
+    return False
+
+
+def trim_degenerate(text: str) -> str:
+    """Degenerate reply ko loop shuru hone se pehle kaato (honest note ke saath)."""
+    tokens = text.split()
+    counts = Counter(t.lower().strip(".,!?:;()[]{}*#\-\"\'") for t in tokens)
+    bad = None
+    for tok, n in counts.items():
+        if len(tok) >= 2 and n >= 12 and tok not in _COMMON_TOKENS:
+            bad = tok
+            break
+    if not bad:
+        return text
+    seen = 0
+    for i, t in enumerate(tokens):
+        if t.lower().strip(".,!?:;()[]{}*#\-\"\'") == bad:
+            seen += 1
+            if seen >= 3:
+                return " ".join(tokens[:i]).rstrip() + " (jawab thoda loop ho gaya tha, wahin kaat diya)"
+    return text
 
 class LLMClient:
     def __init__(self, api_key: str = "", model: str = DEFAULT_MODEL,
@@ -136,6 +185,16 @@ class LLMClient:
                 continue  # nothing to try on a keyless provider
             try:
                 text = self._chat_via(prov, messages, temperature, max_tokens, model)
+                if is_degenerate(text):
+                    # model loop me ghussa: ek dobara try karo, warna kat ke bhejo
+                    try:
+                        again = self._chat_via(prov, messages, temperature, max_tokens, model)
+                        if not is_degenerate(again):
+                            text = again
+                        else:
+                            text = trim_degenerate(text)
+                    except LLMError:
+                        text = trim_degenerate(text)
                 prov.note_ok()
                 self.provider = prov
                 return text

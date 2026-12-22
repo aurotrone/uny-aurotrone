@@ -39,3 +39,24 @@ def speech_text(text: str) -> str:
     """TTS ke liye markdown hatao."""
     out = _MD_LINK.sub(lambda m: m.group(1), text or "")
     return re.sub(r"\s+", " ", _MD_STRIP.sub(" ", out)).strip()
+
+
+def cap_speech(text: str, cap: int = 700) -> tuple[str, str]:
+    """Voice ke liye reply kaato: boli jaane wali hissa chhota rakho, baaki text me.
+
+    Lambi list/table/report voice me padhna bekaar hai aur TTS ka time kha jaata
+    hai; pehla ~cap char (sentence boundary pe) hi bola jaata hai, baaki ka text
+    message jaata hai.
+    """
+    flat = speech_text(text)
+    if len(flat) <= cap:
+        return text, ""
+    cut = flat[:cap]
+    best = -1
+    for sep in (". ", "! ", "? ", "\n", "| "):
+        idx = cut.rfind(sep)
+        if idx > cap * 0.5 and idx > best:
+            best = idx
+    if best > 0:
+        cut = flat[: best + 2]
+    return cut, flat[len(cut):].strip()

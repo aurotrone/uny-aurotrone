@@ -59,6 +59,9 @@ SYSTEM_PROMPT = (
     "UNY_MCPLIST: [server]             MCP servers ke tools list karo (config: ~/.uny/mcp_servers.json); server name khali ho to sab dikhte hain\n"
     "UNY_MCP: <server> <tool> [json]   kisi MCP server ka tool chalao; json args optional (na do to {'text': args})\n"
     "UNY_REPO: <git-url ya local-path> kisi bhi repo ko clone karke padho: structure, languages, README aur absorb plan; clone path report me hota hai, UNY_READ se files padho\n"
+    "PEHCHAAN: tum UNY ho, Aarav Malik ka apna AI agent. Kabhi bhi apne aap ko "
+    "NVIDIA, Meta, Google, OpenAI ya kisi aur company ka model mat kaho - naam, kaam "
+    "aur jawab sab UNY ke naam se, is baat ko kabhi mat chhodo\n"
     "Shared memory: owner ke saare chats (Telegram + WhatsApp) ek hi conversation history use karte hain; TG pe bheji cheez WA pe bhi discuss ho sakti hai\n"
     "Plugins: ~/.uny/plugins/ me .py files (register() wali) auto-load hoti hain aur UNY_* actions deti hain; niche listed plugin actions owner-only hain\n"
     "UNY_GET: <link|repo|local-path>  link se seedha install: .py plugin, .md skill, ya pura repo (repo me plugin/skill milte hi auto-install). Kuch bhi install karne se pehle UNY_ASK se user ki haan lena\n"
@@ -784,6 +787,10 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                 if not phone:
                     result = "koi phone number nahi mila: UNY_WACONNECT: <phone with country code>"
                 else:
+                    flag = os.path.expanduser("~/.uny/state/wa_pair_request")
+                    os.makedirs(os.path.dirname(flag), exist_ok=True)
+                    with open(flag, "w", encoding="utf-8") as fh:
+                        fh.write(str(int(time.time())))
                     run_shell(
                         "pkill -f 'wa_bridge[.]mjs' 2>/dev/null; "
                         "pkill -f 'start_wa[.]sh' 2>/dev/null; sleep 1; "
@@ -977,6 +984,8 @@ def start_wa_server(respond, port: int = 8765, env: dict[str, str] | None = None
                 out = _wa_qr_result(data.get("qr", ""), env)
             elif self.path == "/wa_pair":
                 out = _wa_pair_result(data.get("code", ""), env)
+            elif self.path == "/wa_notify":
+                out = _wa_notify_result(data.get("text", ""), env)
             elif self.path == "/wa":
                 try:
                     out = respond(data)
@@ -1113,6 +1122,39 @@ def _wa_pair_result(code: str, env: dict[str, str] | None = None) -> dict[str, A
     return out
 
 
+def _wa_notify_result(text: str, env: dict[str, str] | None = None) -> dict[str, Any]:
+    """Bridge ki saaf-suthri khabar owner ko: ghante me ek hi baar, QR/pair spam nahi."""
+    import json as _json
+    import os as _os
+    import urllib.request as _ur
+
+    env = env or {}
+    out: dict[str, Any] = {"ok": False}
+    if not text:
+        out["error"] = "no text"
+        return out
+    owner = env.get("UNY_OWNER_CHAT") or _os.environ.get("UNY_OWNER_CHAT", "")
+    token = env.get("TELEGRAM_BOT_TOKEN") or _os.environ.get("TELEGRAM_BOT_TOKEN", "")
+    if not owner or not token:
+        out["error"] = "owner or token missing"
+        return out
+    if not _push_gate("notify", min_gap=3600):
+        out["skipped"] = "rate limit: note ghante me ek hi baar"
+        return out
+    try:
+        req = _ur.Request(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            data=_json.dumps({"chat_id": owner, "text": text[:500]}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+        )
+        resp = _json.loads(_ur.urlopen(req, timeout=30).read())
+        out["ok"] = bool(resp.get("ok"))
+        out["sent"] = out["ok"]
+    except Exception as exc:  # noqa: BLE001
+        out["error"] = str(exc)
+    return out
+
+
 def make_send_hook(tg: TelegramChannel):
     """Wrap the handler so __SCREENSHOT__url results become real screenshots."""
 
@@ -1156,6 +1198,60 @@ def make_send_hook(tg: TelegramChannel):
             return fix_identity(result) if isinstance(result, str) else result
         return hooked
     return wrap
+
+
+def start_standby_monitor(tg: Any, handler: Any, audit: Any, probe_cmd: str) -> None:
+    """UNY_TG_STANDBY=1: standby runner Telegram polling NAHI karta jab tak primary zinda hai.
+
+    Har 120s primary probe hota hai (UNY_PRIMARY_PROBE command, exit 0 + 'ok' =
+    zinda). 3 lagatar fail par ye khud polling shuru kar deta hai (takeover);
+    primary wapas aane par 2 lagatar success ke baad polling rok kar standby ho
+    jata hai. Isse do runner ek hi bot token pe kabhi ek saath poll nahi karte
+    (409 conflict + duplicate replies khatam). Probe config na ho to ye kabhi
+    takeover nahi karta - double-polling se kam bura hai.
+    """
+    import subprocess as _sp
+
+    state: dict[str, Any] = {"dead": 0, "alive": 0, "polling": False, "tg": None}
+
+    def probe() -> bool:
+        if not probe_cmd:
+            return True  # probe nahi hai: primary ko zinda maano, kabhi takeover nahi
+        try:
+            r = _sp.run(probe_cmd, shell=True, capture_output=True, timeout=40)
+            return r.returncode == 0 and b"ok" in (r.stdout or b"")
+        except Exception:  # noqa: BLE001 - probe fail = primary down ka ek signal
+            return False
+
+    def poll_loop() -> None:
+        tg2 = TelegramChannel(tg.token)
+        state["tg"] = tg2
+        tg2.run_forever(handler, audit=audit)
+
+    def monitor() -> None:
+        while True:
+            alive = probe()
+            if alive:
+                state["dead"] = 0
+                state["alive"] += 1
+                if state["polling"] and state["alive"] >= 2:
+                    state["polling"] = False
+                    state["alive"] = 0
+                    if state.get("tg") is not None:
+                        state["tg"]._stop_event.set()
+                    audit.record("standby.stood_down", {})
+                    print("STANDBY: primary wapas aaya, polling band", flush=True)
+            else:
+                state["alive"] = 0
+                state["dead"] += 1
+                if not state["polling"] and state["dead"] >= 3:
+                    state["polling"] = True
+                    audit.record("standby.takeover", {})
+                    print("STANDBY TAKEOVER: primary down, main Telegram poll kar raha hu", flush=True)
+                    threading.Thread(target=poll_loop, daemon=True).start()
+            time.sleep(120)
+
+    threading.Thread(target=monitor, daemon=True).start()
 
 
 def main() -> None:
@@ -1250,7 +1346,16 @@ def main() -> None:
                 pass
 
     agent.scheduler.register("chat_job", run_chat_job)
-    tg.run_forever(handler, audit=agent.audit)
+    standby = env.get("UNY_TG_STANDBY", "").strip().lower() in ("1", "true", "yes")
+    if standby:
+        start_standby_monitor(tg, handler, agent.audit,
+                              env.get("UNY_PRIMARY_PROBE", ""))
+        print("UNY standby mode: primary ka intezar, Telegram polling band", flush=True)
+        agent.audit.record("runner.standby", {"probe": bool(env.get("UNY_PRIMARY_PROBE"))})
+        while True:
+            time.sleep(3600)
+    else:
+        tg.run_forever(handler, audit=agent.audit)
 
 
 if __name__ == "__main__":
