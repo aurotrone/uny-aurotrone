@@ -9,6 +9,7 @@ audio track ko whisper se transcribe karke jawab me jodte hain.
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import time
 from typing import Any
@@ -154,3 +155,73 @@ def analyze_audio(path: str, llm: Any) -> str:
         return answer or f"{base}\nTranscript: {heard[:3000]}"
     except Exception:  # noqa: BLE001
         return f"{base}\nTranscript: {heard[:3000]}"
+
+
+# ---------------- video creation / editing (ffmpeg based) ----------------
+
+def _ffmpeg(args: list[str], timeout: int = 300) -> str:
+    """ffmpeg chalao; output/returncode ki cleaning. Raises on failure."""
+    import subprocess
+
+    exe = shutil.which("ffmpeg") or "ffmpeg"
+    try:
+        proc = subprocess.run([exe, "-hide_banner", "-loglevel", "error", "-y", *args],
+                              capture_output=True, text=True, timeout=timeout)
+    except FileNotFoundError as exc:
+        raise RuntimeError(f"ffmpeg nahi mila: {exc}") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"ffmpeg timeout ({timeout}s)") from exc
+    if proc.returncode != 0:
+        raise RuntimeError(f"ffmpeg fail: {(proc.stderr or '')[-400:]}")
+    return proc.stderr or "ok"
+
+
+def make_video(image_paths: list[str], out_path: str, fps: float = 1.0,
+               seconds_per_image: float = 2.0) -> str:
+    """Images ki slideshow se video banao (mp4). out_path return karta hai."""
+    frames = [p for p in (image_paths or []) if p and os.path.isfile(p)]
+    if not frames:
+        raise RuntimeError("koi image nahi mili")
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+    args: list[str] = []
+    for i, p in enumerate(frames):
+        if i == 0:
+            args += ["-loop", "1", "-t", str(seconds_per_image), "-i", p]
+        else:
+            args += ["-loop", "1", "-t", str(seconds_per_image), "-i", p]
+    args += ["-filter_complex",
+             f"concat=n={len(frames)}:v=1:a=0,fps={fps},format=yuv420p",
+             "-c:v", "libx264", "-preset", "veryfast", out_path]
+    _ffmpeg(args)
+    return out_path
+
+
+def edit_video(src: str, out_path: str, start: float | None = None,
+               end: float | None = None, mute: bool = False,
+               speed: float = 1.0, text: str = "") -> str:
+    """Video edit: cut (start/end), mute, speed, aur optional text overlay."""
+    if not os.path.isfile(src):
+        raise RuntimeError(f"video file nahi mili: {src}")
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+    args = []
+    if start is not None:
+        args += ["-ss", str(max(0.0, float(start)))]
+    if end is not None:
+        args += ["-to", str(max(0.0, float(end)))]
+    args += ["-i", src]
+    filters = []
+    if speed and speed != 1.0:
+        filters.append(f"setpts={1.0 / float(speed):.4f}*PTS")
+    if text:
+        safe = text.replace(":", "\\:").replace("'", "")
+        filters.append(f"drawtext=text='{safe}':fontcolor=white:fontsize=36:"
+                       "box=1:boxcolor=black@0.5:x=20:y=H-th-20")
+    if filters:
+        args += ["-vf", ",".join(filters)]
+    if mute:
+        args += ["-an"]
+    else:
+        args += ["-c:a", "copy"]
+    args += ["-c:v", "libx264", "-preset", "veryfast", out_path]
+    _ffmpeg(args)
+    return out_path

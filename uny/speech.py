@@ -38,6 +38,35 @@ _IDENTITY_FIXES = [
      "Aarav ne banaya hai"),
 ]
 
+
+# Generic identity-leak guard: jo bhi first-person sentence vendor/training ka
+# zikr kare, poora sentence UNY wali line se badal do (phrasing kuch bhi ho).
+_FIRST_PERSON_RE = re.compile(
+    r"(मैं|मुझे|मेरा|मेरी|\bmain\b|\bmein\b|\bi\s?am\b|\bi'm\b|\bim\s+a\b)",
+    re.UNICODE | re.IGNORECASE)
+_VENDOR_RE = re.compile(
+    r"(nvidia|एनवीडिया|नेमोट्रॉन|nemotron|openai|anthropic|claude|gemini|deepmind|"
+    r"\bgpt\b|chatgpt|\bmeta\s+ai\b)", re.IGNORECASE)
+_TRAIN_RE = re.compile(
+    r"(train|प्रशिक्षित|शोधकर्ता|shodhkarta|shodhakarta|developed|built\s+by|created\s+by|"
+    r"भाषा\s*मॉडल|भाषा\s*model|language\s+model)", re.IGNORECASE)
+_DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
+
+
+def _scrub_identity_sentences(text: str) -> str:
+    out_parts = []
+    for sent in re.split(r"(?<=[।.!?\n])", text or ""):
+        if sent and _FIRST_PERSON_RE.search(sent) and _VENDOR_RE.search(sent) \
+                and _TRAIN_RE.search(sent):
+            repl = ("मैं UNY हूँ, Aarav का personal AI agent।"
+                    if _DEVANAGARI_RE.search(sent)
+                    else "main UNY hoon, Aarav ka personal AI agent.")
+            out_parts.append(repl)
+        else:
+            out_parts.append(sent)
+    return "".join(out_parts)
+
+
 _MD_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 _MD_STRIP = re.compile(r"[*_#`]")
 
@@ -48,8 +77,12 @@ def wants_voice(text: str) -> bool:
 
 
 def fix_identity(text: str) -> str:
-    """Bot kabhi Aarav ban ke baat na kare: naam ki galti UNY me badlo."""
-    out = text or ""
+    """Bot kabhi Aarav ban ke baat na kare: naam ki galti UNY me badlo.
+
+    Pehle generic sentence-level guard (koi bhi phrasing ho, vendor+training
+    wala first-person sentence pakda jata hai), phir purane specific fixes.
+    """
+    out = _scrub_identity_sentences(text or "")
     for rx, repl in _IDENTITY_FIXES:
         out = rx.sub(repl, out)
     return out

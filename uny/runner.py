@@ -58,6 +58,15 @@ SYSTEM_PROMPT = (
     "UNY_SCHEDULE: <spec>: <task>       background me recurring job chalu karo. spec: every 10m / every 2h / every 1d / daily 09:30. Result user ke chat me jaata hai\n"
     "UNY_REMIND: <spec>: <task>         one-shot reminder ya job: after 30m / at 21:30\n"
     "Skills: ~/.uny/skills/ me .md files auto-load hoti hain tumhare context me. Nayi seekhi hui ability wahan UNY_WRITE se .md bana do (pehli line: ye skill kya karti hai)\n"
+    "UNY_GOAL: <goal>                 autonomy loop chalu karo: khud steps me todega, chalayega, verify karega, fail par alag tarika se retry (max 3 baar), risky step (payment/delete/send) par approval maang ke rukega. UNY_GOALS: open goals ki status. Approval user 'haan/nahi' se deta hai\n"
+    "UNY_SANDBOX: run <lang>: <code> | file <path> | lint <path> | map <dir>  alag sandbox me code chalao (network band, limits ke sath), lint diagnostics, repo ka repomap\n"
+    "UNY_VAULT: set <name> <value> | get <name> | del <name> | list  secrets encrypted vault me rakho; values kabhi reply me repeat mat karo\n"
+    "UNY_EGRESS: allow <domain> | deny <domain> | on | off | status  egress guard: kaun se domain bahar ja sakte hain; on par allowlist enforce hoti hai\n"
+    "UNY_NODE: pair <name> | confirm <code> | list | remove <id>  doosri machine ko pair karo (node host), token + heartbeat registry\n"
+    "UNY_DEPLOY: queue <target> <command> | tick | list | cancel <id>  deploy queue: colab/kaggle/gpu/local target par job lagao, ek-ek karke chalte hain\n"
+    "UNY_VEDIT: make <out.mp4> <img...> | cut <src> <start> <end> <out> | mute <src> <out> | speed <src> <x> <out> | text <src> <out> <caption>  video banao aur edit karo\n"
+    "UNY_SKILL: <naam>: <kya seekhi>   khud nayi skill seekho; ~/.uny/skills/<naam>.md me save hoti hai aur agli baar auto-load hoti hai\n"
+    "UNY_CHANNELS: slack <text> | discord <text> | notion <text> | mail <to> | <subject> | <body> | status  doosre channels pe message bhejo (env config chahiye: SLACK_WEBHOOK_URL, DISCORD_WEBHOOK_URL, SMTP_*, NOTION_TOKEN)\n"
     "ZAROORI: reminder, alarm ya background job ka naam lekar kabhi sirf baat se 'set ho gaya' mat bolna. Hamesha pehle UNY_REMIND ya UNY_SCHEDULE action lo, warna kuch set nahi hota. Sirf batane se kaam nahi hota\n"
     "Example - user: '5 min baad chai yaad dilana' -> tumhara POORA reply sirf ye hona chahiye: UNY_REMIND: after 5m: chai yaad dilana (action ke alawa koi aur text nahi)\n"
     "UNY_SAY: <text>                    turn text into a voice message\n"
@@ -386,6 +395,11 @@ def _auto_extract(agent: Any, llm: Any, text: str) -> None:
 def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
     """One message in, one reply out. Tool actions loop until a final answer."""
     state_dir = os.path.expanduser(os.environ.get("UNY_STATE", "~/.uny/state"))
+    from .autonomy import Autonomy
+    from .extras import (channels_action, deploy_action, egress_action,
+                         node_action, sandbox_action, skill_action,
+                         vedit_action, vault_action)
+    autonomy = Autonomy(llm, run_shell, os.path.join(state_dir, "uny_goals.json"))
     history = ChatHistory(os.path.join(state_dir, "uny_chat_history.json"))
     from .usage import UsageTracker
     tracker = UsageTracker(os.path.join(state_dir, "uny_usage.json"))
@@ -481,6 +495,16 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                 return f"video dekhne me dikkat: {exc}"
 
         # owner-approval flow: UNY_ASK pauses a job; the owner's haan/nahi releases it
+        _goal_wait = autonomy.store.pending_for_chat(chat_id)
+        if _goal_wait is not None:
+            _low = stripped.lower()
+            if _low.startswith(("haan", "han ", "han,", "yes", "ha,", "theek",
+                                "approve", "karo", "kr do", "ok karo")):
+                return (f"[goal {_goal_wait['id']}] "
+                        + autonomy.approve(_goal_wait["id"], True, chat_id))
+            if _low.startswith(("nahi", "nahin", "no", "cancel", "mat karo", "ruko")):
+                return (f"[goal {_goal_wait['id']}] "
+                        + autonomy.approve(_goal_wait["id"], False, chat_id))
         if chat_id in _pending:
             low = stripped.lower()
             if low.startswith(("haan", "han ", "yes", "ok", "theek", "approve", "kar do", "kr do")):
@@ -582,7 +606,10 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                          "UNY_GET", "UNY_LEARN", "UNY_INSTRUCT",
                          "UNY_ADDPROVIDER", "UNY_USAGE",
                          "UNY_SPAWN", "UNY_WORKERS", "UNY_WORKER",
-                         "UNY_PLUGINS"}
+                         "UNY_PLUGINS",
+                         "UNY_GOAL", "UNY_SANDBOX", "UNY_VAULT", "UNY_EGRESS",
+                         "UNY_NODE", "UNY_DEPLOY", "UNY_VEDIT", "UNY_SKILL",
+                         "UNY_CHANNELS"}
                     or kind in plugins) and not _is_owner(chat_id):
                 result = "sorry, ye kaam sirf owner ke liye allowed hai (UNY_OWNERS allowlist)"
                 agent.audit.record("action.blocked", {"chat": chat_id, "kind": kind})
@@ -784,6 +811,29 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                               f"audit chain {'ok' if st['audit_ok'] else 'BROKEN'}")
                 except Exception as exc:  # noqa: BLE001
                     result = f"status nahi mila: {exc}"
+            elif kind == "UNY_GOAL":
+                result = (autonomy.start_goal(arg.strip(), chat_id)
+                          if (arg or "").strip()
+                          else "goal likho: UNY_GOAL: <kya karna hai>")
+            elif kind == "UNY_GOALS":
+                result = autonomy.status_line()
+            elif kind == "UNY_SANDBOX":
+                result = sandbox_action(arg or "")
+            elif kind == "UNY_VAULT":
+                result = vault_action(os.path.join(state_dir, "uny_vault.json"), arg or "")
+            elif kind == "UNY_EGRESS":
+                result = egress_action(os.path.join(state_dir, "uny_egress.json"), arg or "")
+            elif kind == "UNY_NODE":
+                result = node_action(os.path.join(state_dir, "uny_nodes.json"), arg or "")
+            elif kind == "UNY_DEPLOY":
+                result = deploy_action(os.path.join(state_dir, "uny_deploy.json"),
+                                       arg or "", run_shell)
+            elif kind == "UNY_CHANNELS":
+                result = channels_action(arg or "")
+            elif kind == "UNY_VEDIT":
+                result = vedit_action(arg or "")
+            elif kind == "UNY_SKILL":
+                result = skill_action(arg or "")
             elif kind == "UNY_SCHEDULE":
                 parsed = _parse_when(arg or "")
                 if parsed is None:
@@ -1393,6 +1443,26 @@ def main() -> None:
                 pass
 
     agent.scheduler.register("chat_job", run_chat_job)
+    from .autonomy import Autonomy as _Autonomy
+    _auto = _Autonomy(llm, run_shell, os.path.join(
+        os.path.expanduser(os.environ.get("UNY_STATE", "~/.uny/state")),
+        "uny_goals.json"))
+
+    def _autonomy_loop() -> None:
+        """Heartbeat: har 30s me running goals aage badhao."""
+        while True:
+            try:
+                for _cid, _msg in _auto.tick():
+                    if isinstance(_cid, int):
+                        try:
+                            tg.send(_cid, _msg)
+                        except Exception:  # noqa: BLE001 - TG down ho to skip
+                            pass
+            except Exception:  # noqa: BLE001 - tick kabhi runner na giraye
+                pass
+            time.sleep(30)
+
+    threading.Thread(target=_autonomy_loop, daemon=True, name="autonomy").start()
     standby = env.get("UNY_TG_STANDBY", "").strip().lower() in ("1", "true", "yes")
     if standby:
         start_standby_monitor(tg, handler, agent.audit,
