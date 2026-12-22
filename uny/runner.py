@@ -42,6 +42,7 @@ SYSTEM_PROMPT = (
     "UNY_BROWSER: click <n> / type <n> <text> / enter / back / shot / tabs / tab <n> / tabnew <url> / eval <js> / select <n> <value> / scroll down|up [amt] / wait <text> / fullshot / dl <n> / close   browser me aage badho: click, form bhar, naya tab, JS chalao, dropdown chuno, scroll, screenshot, file download\n"
     "UNY_SENDFILE: <path>                koi bhi file user ko bhejo (photo, pdf, code, zip)\n"
     "UNY_SEE: <image-path> <question?>  image ko dekho aur sawal ka jawab do (photo, screenshot, meme sab chalega); question khali ho to poori detail me describe karo\n"
+    "UNY_VSEE: <video-path> <question?>  video dekho: frames nikaal ke dekhta hu, audio bhi sunta hu; TG/WA pe aayi video khud-ba-khud is pipeline se aati hai\n"
     "UNY_CAPTCHA: <path-ya-URL>             captcha solve, har tarah: image (vision, 3 baar padh ke), math/arithmetic, audio (bole hue digits); audio file (.mp3/.ogg/.wav) khud pehchan lega\n"
     "UNY_ADDPROVIDER: <naam> <base_url> <model> [key]    naya LLM provider jodo (groq, openai, openrouter sab); ek provider down hua to bot apne aap doosre pe chal padta hai. key kabhi print/repeat mat karo\n"
     "UNY_USAGE: <kuch nahi>                 tokens ka hisaab (aaj + total) aur providers ki live halat\n"    "UNY_SPAWN: <task>                      worker background me chhod do (parallel subtask), turant worker id milega\n"
@@ -469,6 +470,21 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                 return answer
             except Exception as exc:  # noqa: BLE001 - vision is best-effort
                 return f"image dekhne me dikkat: {exc}"
+
+        # incoming video: frames dekho + audio suno, phir jawab do
+        if stripped.startswith("__VIDEO__"):
+            raw = stripped[len("__VIDEO__"):].strip()
+            vpath, _, cap = raw.partition(" [caption:")
+            cap = cap[:-1] if cap.endswith("]") else cap
+            question = cap.strip() or "is video me kya ho raha hai? short me batao"
+            try:
+                from .media import analyze_video
+
+                answer = analyze_video(vpath.strip(), question, llm)
+                agent.audit.record("chat.video_seen", {"chat": chat_id, "path": vpath.strip()})
+                return answer
+            except Exception as exc:  # noqa: BLE001 - video analysis is best-effort
+                return f"video dekhne me dikkat: {exc}"
 
         # owner-approval flow: UNY_ASK pauses a job; the owner's haan/nahi releases it
         if chat_id in _pending:
@@ -921,6 +937,16 @@ def make_wa_responder(agent: UnyAgent, llm: LLMClient):
         text = str(payload.get("text", ""))
         voice_in = text.startswith("__VOICE__")
         heard = ""
+        vid_m = re.search(r"\[video received, saved at ([^\],]+)[^\]]*\]", text)
+        if vid_m and not voice_in:
+            vpath = vid_m.group(1).strip()
+            rest = text[vid_m.end():].strip() or "is video me kya ho raha hai? short me batao"
+            from .media import analyze_video
+
+            try:
+                return {"reply": fix_identity(analyze_video(vpath, rest))}
+            except Exception as exc:  # noqa: BLE001 - video analysis is best-effort
+                return {"reply": f"video dekhne me dikkat: {exc}"}
         if voice_in:
             from .voice import transcribe_audio
 

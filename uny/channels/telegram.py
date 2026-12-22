@@ -94,6 +94,12 @@ class TelegramChannel:
                 text = "__DOC_FILE__" + str(doc.get("file_id") or "") + "|" + dname
                 if caption:
                     text += "|" + caption
+            vid = msg.get("video") or msg.get("video_note") or msg.get("animation") or {}
+            if vid and not msg.get("text") and not voice and not doc:
+                vcap = caption or vid.get("title") or ""
+                text = "__VID_FILE__" + str(vid.get("file_id") or "")
+                if vcap:
+                    text += "|" + vcap
             # quoted reply: carry the earlier message so the bot answers it directly
             qmsg = msg.get("reply_to_message") or {}
             qtext = qmsg.get("text") or qmsg.get("caption") or ""
@@ -302,6 +308,13 @@ class TelegramChannel:
         self.download_file(fid.strip(), dest)
         return "__VOICE__" + dest + (f" [caption: {caption}]" if caption else "")
 
+    def _vid_path(self, text: str) -> str:
+        """Download a "__VID_FILE__<id>|<caption>" video; returns "__VIDEO__<path>[ [caption: ...]]"."""
+        fid, _, caption = text[len("__VID_FILE__"):].partition("|")
+        dest = f"/tmp/uny_tg_vid_{int(time.time() * 1000)}.mp4"
+        self.download_file(fid.strip(), dest)
+        return "__VIDEO__" + dest + (f" [caption: {caption}]" if caption else "")
+
     def _process(self, chat_id: int, text: str, mid: Any,
                  handler: Callable[[int, str], str], audit: Any | None) -> None:
         voice_in = text.startswith("__VOICE_FILE__")
@@ -310,6 +323,12 @@ class TelegramChannel:
                 text = self._voice_path(text)
             except Exception as exc:  # noqa: BLE001 - download can fail; say so
                 text = f"voice note download nahi hui: {exc}"
+        vid_job = text.startswith("__VID_FILE__")
+        if vid_job:
+            try:
+                text = self._vid_path(text)
+            except Exception as exc:  # noqa: BLE001 - download can fail; say so
+                text = f"video download nahi hui: {exc}"
         if text.startswith("__DOC_FILE__"):
             try:
                 text = self._doc_path(text)
@@ -332,12 +351,13 @@ class TelegramChannel:
 
         worker = threading.Thread(target=run, daemon=True)
         worker.start()
-        worker.join(timeout=JOB_TIMEOUT_SECONDS)
+        job_timeout = JOB_TIMEOUT_SECONDS + (140 if text.startswith("__VIDEO__") else 0)
+        worker.join(timeout=job_timeout)
         stop.set()
         if worker.is_alive():
             if audit:
-                audit.record("telegram.job_timeout", {"chat": chat_id, "timeout": JOB_TIMEOUT_SECONDS})
-            box["reply"] = "iska jawab 60 second me nahi aaya, aage badh gaya - dobara bhejo to phir try karta hu"
+                audit.record("telegram.job_timeout", {"chat": chat_id, "timeout": job_timeout})
+            box["reply"] = f"iska jawab {job_timeout} second me nahi aaya, aage badh gaya - dobara bhejo to phir try karta hu"
         reply = box.get("reply") or ""
         if reply and isinstance(reply, str) and not reply.startswith("__"):
             # voice aayi thi ya user ne voice maanga: jawab bhi voice me do
