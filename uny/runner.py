@@ -26,6 +26,7 @@ from .browser import browser_dispatch
 from .chat_history import ChatHistory
 from .llm import LLMClient
 from .web import WebToolError, fetch_url, find_urls, record_video, search_web
+from .captcha import CaptchaError, download_to, read_captcha
 from .vision import VisionError, describe_image
 
 SYSTEM_PROMPT = (
@@ -41,6 +42,7 @@ SYSTEM_PROMPT = (
     "UNY_BROWSER: click <n> / UNY_BROWSER: type <n> <text> / UNY_BROWSER: enter / UNY_BROWSER: back / UNY_BROWSER: shot   usi browser me aage badho: number wale element par click, form bhar, Enter, back, screenshot\n"
     "UNY_SENDFILE: <path>                koi bhi file user ko bhejo (photo, pdf, code, zip)\n"
     "UNY_SEE: <image-path> <question?>  image ko dekho aur sawal ka jawab do (photo, screenshot, meme sab chalega); question khali ho to poori detail me describe karo\n"
+    "UNY_CAPTCHA: <image-path-ya-URL>    captcha image ke characters padh kar do (simple/distorted-text captchas); answer saaf text me milega, galat hone par sure-nahi mark hoga\n"
     "UNY_SUBTASK: <task>                ek sub-agent ko ye task de: wo alag mini-agent ban ke kaam karega (RUN/FETCH/BROWSER/WRITE/READ chala sakta hai) aur final summary wapas milega. Bade multi-step kaam todne ke liye use karo\n"
     "UNY_ASK: <sawal>                   risky kaam (kuch delete/bhejna/paise/logout/irreversible) se PEHLE user se poochh. Kaam rukenge; haan aane par tumhe user ka original message APPROVED ke saath wapas milega\n"
     "UNY_SCHEDULE: <spec>: <task>       background me recurring job chalu karo. spec: every 10m / every 2h / every 1d / daily 09:30. Result user ke chat me jaata hai\n"
@@ -276,7 +278,7 @@ def _load_skills(cap_total: int = 4000, cap_each: int = 900) -> str:
 
 def _run_subtask(agent: UnyAgent, llm: LLMClient, task: str) -> str:
     """Agent Zero-style delegation: a fresh mini-agent loop for one bounded task."""
-    sub_allowed = {"UNY_RUN", "UNY_FETCH", "UNY_WRITE", "UNY_READ", "UNY_BROWSER"}
+    sub_allowed = {"UNY_RUN", "UNY_FETCH", "UNY_WRITE", "UNY_READ", "UNY_BROWSER", "UNY_CAPTCHA"}
     context: list[dict[str, str]] = [{
         "role": "system",
         "content": SYSTEM_PROMPT + "\nTum UNY ka sub-agent ho: sirf ye ek task poora karo, "
@@ -304,6 +306,14 @@ def _run_subtask(agent: UnyAgent, llm: LLMClient, task: str) -> str:
                 result = browser_dispatch(arg or "")
             except Exception as exc:  # noqa: BLE001
                 result = f"browser fail: {exc}"
+        elif kind == "UNY_CAPTCHA":
+            try:
+                sub_img = download_to(arg or "")
+                result = f"CAPTCHA ANSWER: {read_captcha(sub_img, llm)}"
+            except (CaptchaError, VisionError) as exc:
+                result = f"captcha nahi padha ja saka: {exc}"
+            except Exception as exc:  # noqa: BLE001
+                result = f"captcha failed: {exc}"
         elif kind == "UNY_WRITE":
             wm = re.search(r"UNY_WRITE:\s*([^\n]+)\n?(.*)$", reply, re.DOTALL)
             target = os.path.expanduser(((wm.group(1) if wm else arg) or "").strip())
@@ -585,6 +595,16 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                     result = f"image nahi padhi ja saki: {exc}"
                 except Exception as exc:  # noqa: BLE001
                     result = f"vision failed: {exc}"
+            elif kind == "UNY_CAPTCHA":
+                try:
+                    img_path = download_to(arg or "")
+                    answer = read_captcha(img_path, llm)
+                    agent.audit.record("action.result", {"chat": chat_id, "kind": kind, "path": img_path})
+                    result = f"CAPTCHA ANSWER: {answer}"
+                except (CaptchaError, VisionError) as exc:
+                    result = f"captcha nahi padha ja saka: {exc}"
+                except Exception as exc:  # noqa: BLE001
+                    result = f"captcha failed: {exc}"
             elif kind == "UNY_ADDKEY":
                 key = (arg or "").strip()
                 if not key.startswith("nvapi-"):
