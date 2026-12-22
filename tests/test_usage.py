@@ -22,14 +22,26 @@ def test_record_and_report(tmp_path=""):
 
 
 def test_bad_values_clamped():
-    t = UsageTracker("/tmp/uny_usage_clamp.json")
+    import os
+    path = "/tmp/uny_usage_clamp.json"
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+    t = UsageTracker(path)
     t.record(-5, None if False else 10)       # negative prompt clamps to 0
     assert t._data["total"]["prompt_tokens"] == 0
     assert t._data["total"]["completion_tokens"] == 10
 
 
 def test_report_shape():
-    t = UsageTracker("/tmp/uny_usage_shape.json")
+    import os
+    path = "/tmp/uny_usage_shape.json"
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+    t = UsageTracker(path)
     t.record(12, 8)
     lines = t.report().splitlines()
     assert len(lines) == 3

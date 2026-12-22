@@ -17,6 +17,8 @@ class ChatHistory:
     def __init__(self, path: str, keep: int = 12):
         self.path = path
         self.keep = keep
+        self.summary_path = os.path.join(
+            os.path.dirname(path) or ".", "uny_chat_summary.json")
         self._lock = threading.Lock()
 
     def _load(self) -> dict[str, list[dict[str, str]]]:
@@ -42,6 +44,63 @@ class ChatHistory:
                 turns.append({"role": "user", "content": entry["u"]})
                 turns.append({"role": "assistant", "content": entry["a"]})
             return turns
+
+    def count(self, chat_id: Any) -> int:
+        with self._lock:
+            return len(self._load().get(str(chat_id), []))
+
+    def _load_summary(self) -> dict[str, str]:
+        try:
+            with open(self.summary_path, "r", encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, ValueError):
+            data = {}
+        return data if isinstance(data, dict) else {}
+
+    def get_summary(self, chat_id: Any) -> str:
+        return (self._load_summary().get(str(chat_id)) or "").strip()
+
+    def maybe_compact(self, chat_id: Any, llm: Any, keep: int = 8,
+                      max_tokens: int = 300) -> bool:
+        """Purani turns LLM se summarize karke sidecar me rakho, history chhoti rakho.
+
+        False when under keep or the summary call fails (history phir waisi hi).
+        """
+        key = str(chat_id)
+        with self._lock:
+            hist = self._load().get(key, [])
+            if len(hist) <= keep:
+                return False
+            drop = hist[:len(hist) - keep]
+            script = "\n".join(f"User: {e['u']}\nUNY: {e['a']}" for e in drop)
+            old_summary = (self._load_summary().get(key) or "").strip()
+        prompt = [{"role": "system", "content": (
+            "Tum chat ka compact saaraansh banate ho: purani summary aur nayi baatein "
+            "merge karke 6-10 line ka ek saaraansh do. Facts, naam, decisions, numbers "
+            "aur pending kaam saaf rakho. Seedha summary do, koi greeting/vichar nahi.")},
+            {"role": "user", "content": (
+                f"Purani summary:\n{old_summary or '(koi nahi)'}\n\n"
+                f"Nayi purani baatein (merge karo):\n{script}\n\nMerged saaraansh:")}]
+        try:
+            merged = (llm.chat(prompt, max_tokens=max_tokens) or "").strip()
+        except Exception:  # noqa: BLE001 - compaction failure never breaks chat
+            return False
+        if not merged:
+            return False
+        with self._lock:
+            chats = self._load()
+            hist = chats.get(key, [])
+            n = max(0, len(hist) - keep)
+            chats[key] = hist[n:]
+            self._save(chats)
+            summaries = self._load_summary()
+            summaries[key] = merged[:4000]
+            os.makedirs(os.path.dirname(self.summary_path) or ".", exist_ok=True)
+            tmp = self.summary_path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(summaries, fh, ensure_ascii=False)
+            os.replace(tmp, self.summary_path)
+        return True
 
     def add(self, chat_id: Any, user: str, assistant: str) -> None:
         with self._lock:

@@ -537,6 +537,11 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
         instructions_text = _load_instructions()
         if instructions_text:
             context.append({"role": "system", "content": f"Owner ki custom instructions (chat me di gayi, HAMESHA follow karo):\n{instructions_text}"})
+        summary = history.get_summary(_hist_key(chat_id))
+        if summary:
+            context.append({"role": "system", "content": (
+                "Purani baat-cheet ka saaraansh (isko dhyan me rakho, context nahi tootega):\n"
+                + summary)})
         for turn in history.recent(_hist_key(chat_id), n=8):
             context.append(turn)
         context.append({"role": "user", "content": stripped})
@@ -844,6 +849,11 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             reply = ACTION_RE.sub("", reply).strip() or "main thoda atak gaya, ek aur try karta hu — message dobara bhejo"
 
         history.add(_hist_key(chat_id), stripped, reply)
+        try:
+            if history.maybe_compact(_hist_key(chat_id), llm):
+                agent.audit.record("history.compacted", {"chat": chat_id})
+        except Exception:  # noqa: BLE001 - compaction never breaks the reply
+            pass
         agent.memory.remember(f"chat {_hist_key(chat_id)} ({chat_id}): {stripped[:120]}", category="chat",
                               ttl=60 * 60 * 24 * 7)
         if len(stripped) >= 15 and not stripped.startswith(("APPROVED", "UNY_")):
