@@ -73,5 +73,12 @@ def describe_image(path: str, question: str, llm: Any,
             {"type": "image_url", "image_url": {"url": data_url}},
         ],
     }]
-    return llm.chat(messages, temperature=0.2, max_tokens=max_tokens,
-                    model=model or DEFAULT_VISION_MODEL)
+    try:
+        return llm.chat(messages, temperature=0.2, max_tokens=max_tokens,
+                        model=model or DEFAULT_VISION_MODEL)
+    except Exception:
+        # API vision down (503, key, rate limit) ho to local fallback
+        from . import vision_local
+        if not vision_local.enabled():
+            raise
+        return vision_local.describe_image_local(path, question)

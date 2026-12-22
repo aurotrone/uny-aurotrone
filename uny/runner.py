@@ -45,7 +45,7 @@ SYSTEM_PROMPT = (
     "UNY_CAPTCHA: <image-path-ya-URL>    captcha image ke characters padh kar do (simple/distorted-text captchas); answer saaf text me milega, galat hone par sure-nahi mark hoga\n"
     "UNY_ADDPROVIDER: <naam> <base_url> <model> [key]    naya LLM provider jodo (groq, openai, openrouter sab); ek provider down hua to bot apne aap doosre pe chal padta hai. key kabhi print/repeat mat karo\n"
     "UNY_USAGE: <kuch nahi>                 tokens ka hisaab (aaj + total) aur providers ki live halat\n"    "UNY_SPAWN: <task>                      worker background me chhod do (parallel subtask), turant worker id milega\n"
-    "UNY_WORKERS: <kuch nahi>               sab workers ki live board (status + kaun kitna chala)\n"
+    "UNY_WORKERS: <kuch nahi>               sab workers ki live board (parallel: kitne chal rahe, cap server ke CPU/RAM se aata hai, UNY_MAX_WORKERS se override/unlimited)\n"
     "UNY_WORKER: <id>                        ek worker ka pura result ya halat\n"    "UNY_PLUGINS: <kuch nahi>               loaded plugin actions ki list + unki madad\n"
     "UNY_SUBTASK: <task>                ek sub-agent ko ye task de: wo alag mini-agent ban ke kaam karega (RUN/FETCH/BROWSER/WRITE/READ chala sakta hai) aur final summary wapas milega. Bade multi-step kaam todne ke liye use karo\n"
     "UNY_ASK: <sawal>                   risky kaam (kuch delete/bhejna/paise/logout/irreversible) se PEHLE user se poochh. Kaam rukenge; haan aane par tumhe user ka original message APPROVED ke saath wapas milega\n"
