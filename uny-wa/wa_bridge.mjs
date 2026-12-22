@@ -13,7 +13,7 @@ import makeWASocket, {
 import pino from "pino";
 
 const API = process.env.UNY_API || "http://127.0.0.1:8765";
-const PAIR_PHONE = (process.env.UNY_WA_PAIR_PHONE || "").replace(/[^0-9]/g, "");
+const PAIR_PHONE = (process.env.UNY_WA_PAIR_PHONE || readState().pair_phone || "").replace(/[^0-9]/g, "");
 const AUTH_DIR = process.env.UNY_WA_AUTH_DIR ||
   path.join(os.homedir(), ".uny", "wa_session");
 const STATE_FILE = path.join(os.homedir(), ".uny", "wa_state.json");
@@ -136,19 +136,25 @@ async function start(retries = 0) {
     syncFullHistory: false,
   });
 
-  if (!state.creds.registered && PAIR_PHONE) {
+  const askPair = (phone, isAuto = false) => {
+    if (!phone) return;
     setTimeout(async () => {
       try {
-        const raw = await sock.requestPairingCode(PAIR_PHONE);
+        const raw = await sock.requestPairingCode(phone);
         const code = raw?.match(/.{1,4}/g)?.join("-") || String(raw || "");
-        writeState({ pairing_for: PAIR_PHONE, last_pair_code: code });
+        writeState({ pairing_for: phone, last_pair_code: code, pair_phone: phone, pair_error: "" });
         await postJson("/wa_pair", { code });
-        console.log(`pairing code for +${PAIR_PHONE}: ${code}`);
+        console.log(`pairing code for +${phone}: ${code}${isAuto ? " (auto re-pair)" : ""}`);
       } catch (exc) {
         console.log(`pair request fail: ${exc.message}`);
-        writeState({ pairing_for: PAIR_PHONE, last_pair_code: "", pair_error: exc.message });
+        writeState({ pairing_for: phone, last_pair_code: "", pair_error: exc.message });
       }
     }, 3000);
+  };
+
+  if (!state.creds.registered && PAIR_PHONE) {
+    writeState({ pair_phone: PAIR_PHONE });
+    askPair(PAIR_PHONE);
   }
 
   sock.ev.on("creds.update", saveCreds);
@@ -174,7 +180,22 @@ async function start(retries = 0) {
       if (code === DisconnectReason.loggedOut || code === 401) {
         writeState({ connected_as: "", session_kicked: reason });
         fs.rmSync(AUTH_DIR, { recursive: true, force: true });
-        console.log("logged out: auth cleared, re-pair chahiye");
+        console.log("logged out: auth cleared");
+        const st = readState();
+        const phone = st.pair_phone || PAIR_PHONE;
+        const now = Date.now();
+        const recent = (st.auto_repairs || []).filter((t) => now - t < 30 * 60 * 1000);
+        if (phone && recent.length < 3) {
+          recent.push(now);
+          writeState({ auto_repairs: recent });
+          console.log(`auto re-pair: 60s baad ${phone} ka naya pair code maang raha hu (window me ${3 - recent.length} attempt baaki)`);
+          setTimeout(() => askPair(phone, true), 60 * 1000);
+        } else if (phone) {
+          writeState({ pair_error: "auto re-pair limit: 30 min me 3 attempt, UNY_WACONNECT bhejo" });
+          console.log("auto re-pair limit hit (30 min me 3)");
+        } else {
+          console.log("pair phone store nahi hai, auto re-pair nahi ho sakta");
+        }
       } else if (retries < 8) {
         setTimeout(() => start(retries + 1).catch((e) => console.log(`restart fail: ${e.message}`)), 5000);
       } else {
