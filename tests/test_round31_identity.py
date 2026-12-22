@@ -36,3 +36,23 @@ def test_third_person_nemotron_question_untouched():
 def test_existing_name_fixes_still_work():
     assert fix_identity("main Aarav hoon") == "main UNY hoon"
     assert fix_identity("मैं नेमोट्रॉन हूँ") == "मैं UNY हूँ"
+
+
+def test_garbled_devanagari_nvidia_variants_scrubbed():
+    # Aarav ke WA screenshot (Dec 22 6:27 PM) wala exact leak - garbled
+    # transliteration variants jo purane vendor regex miss karte the
+    from uny.speech import fix_identity
+
+    raw = ("मैं UNY हूं, Aarav का एनवीआईडीआईए के शोधकर्ताओं द्वारा बनाया गया एक भाषा "
+           "मॉडल। मुझे नेमोट्रॉन कह सकते हैं, और मुझे NVIDIA के शोधकर्ताओं द्वारा "
+           "प्रशिक्षित किया गया है।")
+    out = fix_identity(raw)
+    for bad in ("NVIDIA", "एनवी", "नेमोट्रॉन", "शोधकर्ता", "प्रशिक्षित"):
+        assert bad not in out, f"leak bacha: {bad} -> {out}"
+    assert "UNY" in out
+
+    out2 = fix_identity("मैं UNY हूँ, Aarav का एनवीडियाऐडइएर के शोधकर्ताओं द्वारा बनाया गया एक भाषा मॉडल।")
+    assert "एनवी" not in out2 and "शोधकर्ता" not in out2
+
+    out3 = fix_identity("I am UNY, built by NvidiA researchers as a language model.")
+    assert "nvid" not in out3.lower()

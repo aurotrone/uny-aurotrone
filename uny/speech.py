@@ -45,7 +45,7 @@ _FIRST_PERSON_RE = re.compile(
     r"(मैं|मुझे|मेरा|मेरी|\bmain\b|\bmein\b|\bi\s?am\b|\bi'm\b|\bim\s+a\b)",
     re.UNICODE | re.IGNORECASE)
 _VENDOR_RE = re.compile(
-    r"(nvidia|एनवीडिया|नेमोट्रॉन|nemotron|openai|anthropic|claude|gemini|deepmind|"
+    r"(nvid|एनवी|नेमोट्रॉन|nemotron|openai|anthropic|claude|gemini|deepmind|"
     r"\bgpt\b|chatgpt|\bmeta\s+ai\b)", re.IGNORECASE)
 _TRAIN_RE = re.compile(
     r"(train|प्रशिक्षित|शोधकर्ता|shodhkarta|shodhakarta|developed|built\s+by|created\s+by|"

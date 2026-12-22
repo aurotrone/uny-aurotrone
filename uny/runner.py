@@ -975,6 +975,7 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             if not reply:
                 reply = "jawab abhi generate nahi hua, ek baar dobara bhejo"
 
+        reply = fix_identity(reply)
         history.add(_hist_key(chat_id), stripped, reply)
         try:
             if history.maybe_compact(_hist_key(chat_id), llm):
