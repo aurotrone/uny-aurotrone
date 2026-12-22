@@ -526,3 +526,15 @@ def test_push_gate_rate_limit(tmp_path, monkeypatch):
     assert runner_mod._push_gate("qr", min_gap=300) is True
     assert runner_mod._push_gate("qr", min_gap=300) is False
     assert runner_mod._push_gate("pair", min_gap=300) is True
+
+def test_extract_messages_voice_note():
+    upd = {"update_id": 7, "message": {"chat": {"id": 5}, "message_id": 2,
+            "voice": {"file_id": "v123"}, "caption": "ye suno"}}
+    out = TelegramChannel.extract_messages([upd])
+    assert out == [(5, "__VOICE_FILE__v123|ye suno", 7, 2, "")]
+    # no caption -> bare id, no pipe
+    upd2 = {"update_id": 8, "message": {"chat": {"id": 5}, "message_id": 3,
+             "voice": {"file_id": "v9"}}}
+    out2 = TelegramChannel.extract_messages([upd2])
+    assert out2 == [(5, "__VOICE_FILE__v9", 8, 3, "")]
+

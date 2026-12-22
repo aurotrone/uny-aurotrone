@@ -66,6 +66,9 @@ class TelegramChannel:
 
         photo_file_id is set when the message carries a photo (the largest
         size wins); text then holds the photo's caption (may be empty).
+        A voice note or audio message becomes "__VOICE_FILE__<file_id>",
+        with its caption (if any) after a "|" — _process downloads it and
+        hands the handler "__VOICE__<path>".
         """
         out: list[tuple[int, str, int, Any, str]] = []
         for upd in updates:
@@ -76,6 +79,12 @@ class TelegramChannel:
             photo_file_id = str(photos[-1]["file_id"]) if photos else ""
             caption = msg.get("caption") or ""
             text = msg.get("text") or caption
+            voice = msg.get("voice") or msg.get("audio") or {}
+            if voice and not msg.get("text"):
+                vcap = caption or voice.get("title") or ""
+                text = "__VOICE_FILE__" + str(voice.get("file_id") or "")
+                if vcap:
+                    text += "|" + vcap
             # quoted reply: carry the earlier message so the bot answers it directly
             qmsg = msg.get("reply_to_message") or {}
             qtext = qmsg.get("text") or qmsg.get("caption") or ""
@@ -248,8 +257,20 @@ class TelegramChannel:
             finally:
                 q.task_done()
 
+    def _voice_path(self, text: str) -> str:
+        """Download a "__VOICE_FILE__<id>|caption" note; returns "__VOICE__<path>[ [caption: ...]]"."""
+        fid, _, caption = text[len("__VOICE_FILE__"):].partition("|")
+        dest = f"/tmp/uny_tg_voice_{int(time.time() * 1000)}.oga"
+        self.download_file(fid.strip(), dest)
+        return "__VOICE__" + dest + (f" [caption: {caption}]" if caption else "")
+
     def _process(self, chat_id: int, text: str, mid: Any,
                  handler: Callable[[int, str], str], audit: Any | None) -> None:
+        if text.startswith("__VOICE_FILE__"):
+            try:
+                text = self._voice_path(text)
+            except Exception as exc:  # noqa: BLE001 - download can fail; say so
+                text = f"voice note download nahi hui: {exc}"
         self.typing(chat_id)
         box: dict[str, str] = {}
 

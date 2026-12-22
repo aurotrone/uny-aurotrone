@@ -383,6 +383,20 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
 
     def handler(chat_id: int, text: str) -> str:
         stripped = text.strip()
+        if stripped.startswith("__VOICE__"):  # voice note: transcribe, then act on the words
+            from .voice import transcribe_audio
+
+            path = stripped[len("__VOICE__"):].split(" [caption:", 1)[0].strip()
+            suffix = ""
+            if " [caption:" in stripped:
+                suffix = " [caption:" + stripped.split(" [caption:", 1)[1]
+            try:
+                heard = transcribe_audio(path)
+            except Exception as exc:  # noqa: BLE001 - stt missing or failed
+                return f"voice note samajh nahi paya: {exc}"
+            if not heard.strip():
+                return "awaaz clear nahi aayi, dobara bol de"
+            stripped = (heard + suffix).strip()
         if stripped.startswith("/status"):
             st = agent.status()
             tasks = st["tasks"]
