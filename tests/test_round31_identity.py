@@ -56,3 +56,21 @@ def test_garbled_devanagari_nvidia_variants_scrubbed():
 
     out3 = fix_identity("I am UNY, built by NvidiA researchers as a language model.")
     assert "nvid" not in out3.lower()
+
+
+def test_scrub_collapse_duplicate_replacement():
+    # jab raw reply me 2 leaky sentences hon to scrub dono ko same line banata
+    # tha -> "X।X।" user ko jata tha; ab collapse hota hai
+    from uny.speech import fix_identity
+
+    raw = ("मैं NVIDIA के शोधकर्ताओं द्वारा प्रशिक्षित भाषा मॉडल हूँ। "
+           "मैं Nemotron हूँ, एक language model trained by NVIDIA।")
+    out = fix_identity(raw)
+    assert out.count("personal AI agent") <= 1, out
+
+
+def test_system_prompt_anti_parrot_identity_rule():
+    import uny.runner as r
+
+    assert "har reply me dobara" in r.SYSTEM_PROMPT
+    assert "naye sawal ka naya" in r.SYSTEM_PROMPT

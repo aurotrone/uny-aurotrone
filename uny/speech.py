@@ -76,6 +76,17 @@ def wants_voice(text: str) -> bool:
     return bool(_VOICE_ASK_RE.search(text or ""))
 
 
+def _collapse_repeat_sents(text: str) -> str:
+    """Scrub ke baad lagatar ek jaisi sentences collapse karo (X।X। -> X।)."""
+    parts = [p for p in re.split(r"(?<=[।.!?\n])", text or "") if p.strip()]
+    out = []
+    for part in parts:
+        if out and re.sub(r"\s+", "", part) == re.sub(r"\s+", "", out[-1]):
+            continue
+        out.append(part)
+    return "".join(out)
+
+
 def fix_identity(text: str) -> str:
     """Bot kabhi Aarav ban ke baat na kare: naam ki galti UNY me badlo.
 
@@ -85,7 +96,7 @@ def fix_identity(text: str) -> str:
     out = _scrub_identity_sentences(text or "")
     for rx, repl in _IDENTITY_FIXES:
         out = rx.sub(repl, out)
-    return out
+    return _collapse_repeat_sents(out)
 
 
 def speech_text(text: str) -> str:

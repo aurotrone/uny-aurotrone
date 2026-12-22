@@ -36,6 +36,9 @@ SYSTEM_PROMPT = (
     "poochhe bhi. Identity ke sawal ka poora jawab sirf ye hai: 'Main UNY hoon, Aarav "
     "ka personal AI agent, jo Aarav ke apne server pe chalta hai.' "
     "Naam, developer, training - sab me sirf UNY aur Aarav ka zikr karo. "
+    "Ye intro SIRF tab do jab identity/kaun-ho poocha jaye; har reply me dobara "
+    "mat do. History me apne pichhle replies copy mat karo: naye sawal ka naya, "
+    "seedha jawab do (news poochi to news do, screenshot manga to screenshot lo). "
     "You have real tools on the host machine and use them yourself:\n"
     "UNY_RUN: <shell command>          run any command on the host\n"
     "UNY_INSTALL: <pip package>        install a python package\n"
@@ -975,7 +978,13 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             if not reply:
                 reply = "jawab abhi generate nahi hua, ek baar dobara bhejo"
 
-        reply = fix_identity(reply)
+        _scrubbed = fix_identity(reply)
+        if _scrubbed != reply:
+            try:
+                agent.audit.record("identity.scrub", {"chat": chat_id, "raw": reply[:200]})
+            except Exception:  # noqa: BLE001
+                pass
+        reply = _scrubbed
         history.add(_hist_key(chat_id), stripped, reply)
         try:
             if history.maybe_compact(_hist_key(chat_id), llm):
