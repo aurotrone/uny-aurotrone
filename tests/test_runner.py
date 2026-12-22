@@ -64,7 +64,7 @@ def test_handler_chat_and_status(tmp_path):
     handler = make_handler(agent, llm)
     assert handler(55, "hello uny") == "short answer"
     status = handler(55, "/status")
-    assert "UNY v" in status and "audit chain: ok" in status
+    assert status == "short answer"  # /status ab canned nahi, AI ke through
     assert agent.audit.verify()[0] is True
 
 

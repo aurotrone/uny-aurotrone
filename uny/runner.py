@@ -451,17 +451,6 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             else:
                 doc_note += " Ye text file nahi hai ya badi hai: UNY_READ/UNY_RUN se chunks me padho."
             stripped = cap.strip() or "ye file padho aur short me batao isme kya hai"
-        if stripped.startswith("/status"):
-            st = agent.status()
-            tasks = st["tasks"]
-            return "\n".join([
-                f"UNY v{st['version']}",
-                f"tasks: {tasks['open']} open, {tasks['done']} done",
-                f"schedules: {len(st['schedules'])}",
-                f"pending approvals: {len(st['pending_approvals'])}",
-                f"audit chain: {'ok' if st['audit_ok'] else 'BROKEN'}",
-            ])
-
         # incoming photo: auto-see it (UNY_SEE pipeline), caption is the question
         if stripped.startswith("__IMAGE__"):
             raw = stripped[len("__IMAGE__"):].strip()
@@ -539,16 +528,19 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
         context.append({"role": "system", "content": (
             f"Real-time data: abhi ka exact time hai {now_text}. "
             "Time/date wale sawaal me isi ka use kar. Chalta-firta web data chahiye to UNY_FETCH ya UNY_RUN (curl) use kar.")})
-        try:
-            with open(os.path.expanduser("~/.uny/wa_state.json")) as fh:
-                wa_state = json.load(fh)
-            context.append({"role": "system", "content": (
-                "Live WhatsApp bridge state (true facts; never guess): "
-                f"connected_as={wa_state.get('connected_as') or 'not connected'}, "
-                f"pairing_for={wa_state.get('pairing_for') or 'none'}, "
-                f"last_pair_code={wa_state.get('last_pair_code') or 'none'}")})
-        except (OSError, ValueError):
-            pass
+        _wa_words = ("whatsapp", "wa pr", "wa pe", "wa se", "wa me", "wa par", "pair",
+                     "qr", "phone", "number", "linked")
+        if any(w in stripped.lower() for w in _wa_words):
+            try:
+                with open(os.path.expanduser("~/.uny/wa_state.json")) as fh:
+                    wa_state = json.load(fh)
+                context.append({"role": "system", "content": (
+                    "Live WhatsApp bridge state (true facts; never guess): "
+                    f"connected_as={wa_state.get('connected_as') or 'not connected'}, "
+                    f"pairing_for={wa_state.get('pairing_for') or 'none'}, "
+                    f"last_pair_code={wa_state.get('last_pair_code') or 'none'}")})
+            except (OSError, ValueError):
+                pass
         context.append({"role": "system", "content": (
             "Kaam karne ke rules: "
             "1) Code hamesha UNY_WRITE se file me likho, phir UNY_READ se khud verify karo; "
@@ -557,7 +549,9 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             "(UNY_FETCH me URL argument me hota hai). "
             "3) Ek message me kai kaam hon to SAB karo, ek-ek karke, koi kaam chhod nahi. "
             "4) Weather jaise live data ke liye UNY_RUN: curl wttr.in/<city>?format=3 . "
-            "5) Final jawab chhota aur seedha rakho.")})
+            "5) User ka LATEST message hi jawab ka subject hai: usi ko dhyan se padho aur usi ka seedha jawab do; "
+            "purani summary, open tasks ya WhatsApp ki purani baat ghusa ke reply mat banao. "
+            "6) Final jawab chhota aur seedha rakho.")})
         skills_text = _load_skills()
         if skills_text:
             context.append({"role": "system", "content": f"Tumhari saved skills (auto-loaded):\n{skills_text}"})
@@ -780,6 +774,16 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                 else:
                     _pending[chat_id] = {"orig": stripped}
                     return f"❓ {arg}\n(haan / nahi me jawab do — kaam isi par depend karta hai, jab tak jawab nahi aata main rukenge)"
+            elif kind == "UNY_STATUS":
+                try:
+                    st = agent.status()
+                    _t = st["tasks"]
+                    result = (f"STATUS: version {st['version']}; tasks {_t['open']} open, "
+                              f"{_t['done']} done; schedules {len(st['schedules'])}; "
+                              f"pending approvals {len(st['pending_approvals'])}; "
+                              f"audit chain {'ok' if st['audit_ok'] else 'BROKEN'}")
+                except Exception as exc:  # noqa: BLE001
+                    result = f"status nahi mila: {exc}"
             elif kind == "UNY_SCHEDULE":
                 parsed = _parse_when(arg or "")
                 if parsed is None:
@@ -906,8 +910,20 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             else:  # pragma: no cover - unknown UNY_* action
                 result = "unknown action"
             context.append({"role": "user", "content": f"ACTION RESULT ({kind} {arg}):\n{result}\nAb ya to final jawab do ya agla action lo."})
-        else:
-            reply = ACTION_RE.sub("", reply).strip() or "main thoda atak gaya, ek aur try karta hu — message dobara bhejo"
+        # final jawab ki safai: action lines hata do; khali bacha to AI se ek aur try,
+        # canned line nahi (sab jawab AI ke through)
+        reply = ACTION_RE.sub("", reply or "").strip()
+        if not reply:
+            try:
+                context.append({"role": "user", "content": (
+                    "Pichla jawab sirf action tha ya khali aaya. Ab sirf final jawab do, "
+                    "koi UNY_ action nahi: user ke aakhri message ka seedha Hinglish jawab, chhota.")})
+                _retry = llm.chat(context, max_tokens=int(os.environ.get("UNY_MAX_TOKENS", "512")))
+                reply = ACTION_RE.sub("", _retry or "").strip()
+            except Exception:  # noqa: BLE001 - retry bhi fail: honest chhoti line
+                reply = ""
+            if not reply:
+                reply = "jawab abhi generate nahi hua, ek baar dobara bhejo"
 
         history.add(_hist_key(chat_id), stripped, reply)
         try:
