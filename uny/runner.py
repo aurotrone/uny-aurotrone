@@ -99,6 +99,9 @@ SYSTEM_PROMPT = (
 )
 
 ACTION_RE = re.compile(r"^\s*(UNY_[A-Z][A-Z0-9_]*):\s*(.+)$", re.MULTILINE)
+# kuch models kabhi tool-call syntax (<function=NAME>...</function>) text me hi
+# chhap dete hain - wo reply nahi hai, scrub karo taaki user ko kabhi na jaye
+FUNCTION_CALL_RE = re.compile(r"<function=[^>]*>.*?(?:</function>|$)", re.DOTALL)
 
 BLOCKED_FRAGMENTS = (
     "rm -rf /", "rm -rf /*", "mkfs", "dd if=/dev/", "of=/dev/sd", "of=/dev/nvme",
@@ -965,14 +968,14 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             context.append({"role": "user", "content": f"ACTION RESULT ({kind} {arg}):\n{result}\nAb ya to final jawab do ya agla action lo."})
         # final jawab ki safai: action lines hata do; khali bacha to AI se ek aur try,
         # canned line nahi (sab jawab AI ke through)
-        reply = ACTION_RE.sub("", reply or "").strip()
+        reply = ACTION_RE.sub("", FUNCTION_CALL_RE.sub("", reply or "")).strip()
         if not reply:
             try:
                 context.append({"role": "user", "content": (
                     "Pichla jawab sirf action tha ya khali aaya. Ab sirf final jawab do, "
                     "koi UNY_ action nahi: user ke aakhri message ka seedha Hinglish jawab, chhota.")})
                 _retry = llm.chat(context, max_tokens=int(os.environ.get("UNY_MAX_TOKENS", "512")))
-                reply = ACTION_RE.sub("", _retry or "").strip()
+                reply = ACTION_RE.sub("", FUNCTION_CALL_RE.sub("", _retry or "")).strip()
             except Exception:  # noqa: BLE001 - retry bhi fail: honest chhoti line
                 reply = ""
             if not reply:

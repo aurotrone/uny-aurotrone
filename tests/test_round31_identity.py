@@ -74,3 +74,14 @@ def test_system_prompt_anti_parrot_identity_rule():
 
     assert "har reply me dobara" in r.SYSTEM_PROMPT
     assert "naye sawal ka naya" in r.SYSTEM_PROMPT
+
+
+def test_function_call_garbage_never_reaches_user():
+    # WA history me dikha tha: model ne "<function=UNY_SEARCH>..." text me
+    # chhap diya tha; ab wo block scrub hota hai
+    import uny.runner as r
+
+    reply = "\n<function=UNY_SEARCH>\n<parameter=query>\nIPL 2026 top news today\n</parameter>\n</function>\n"
+    out = r.ACTION_RE.sub("", r.FUNCTION_CALL_RE.sub("", reply)).strip()
+    assert "function=" not in out and "UNY_SEARCH" not in out
+    assert not out  # khali bacha to existing AI-retry path chalega
