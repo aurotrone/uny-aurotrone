@@ -29,7 +29,7 @@ async function toVoiceNote(p) {
 }
 
 const API = process.env.UNY_API || "http://127.0.0.1:8765";
-const PAIR_PHONE = (process.env.UNY_WA_PAIR_PHONE || readState().pair_phone || "").replace(/[^0-9]/g, "");
+const PAIR_PHONE = (process.env.UNY_WA_PAIR_PHONE || "").replace(/[^0-9]/g, "");
 
 // Pairing/QR sirf tab jab owner ne khud manga ho (UNY_WACONNECT ne flag likha).
 // Bina mange QR/pair code ka spam band: bridge apne aap kuch nahi bhejta.
@@ -203,13 +203,19 @@ async function start(retries = 0) {
           console.log(`qr push fail: ${exc.message}`);
         }
       } else {
-        try {
-          await postJson("/wa_notify", {
-            text: "WhatsApp bridge chalu hai par session abhi juda nahi hai (pairing nahi hui). Pair karne ke liye: UNY_WACONNECT: <phone with country code> bhejo.",
-          });
-          console.log("pair notice sent (QR skip: owner ne nahi manga)");
-        } catch (exc) {
-          console.log(`notify push fail: ${exc.message}`);
+        const now = Date.now();
+        if (now - (globalThis.__lastPairNotice || 0) < 60 * 60 * 1000) {
+          console.log("pair notice skipped (rate limit: ghante me ek baar)");
+        } else {
+          globalThis.__lastPairNotice = now;
+          try {
+            await postJson("/wa_notify", {
+              text: "WhatsApp bridge chalu hai par session abhi juda nahi hai (pairing nahi hui). Pair karne ke liye: UNY_WACONNECT: <phone with country code> bhejo.",
+            });
+            console.log("pair notice sent (QR skip: owner ne nahi manga)");
+          } catch (exc) {
+            console.log(`notify push fail: ${exc.message}`);
+          }
         }
       }
     }
