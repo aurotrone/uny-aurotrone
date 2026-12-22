@@ -9,8 +9,22 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 from typing import Any
+
+
+# Model-loop poison guard: degenerate bot replies history me na jaayein, na replay
+_LOOP_LONG = re.compile(r"(.{3,16}?)\1{5,}", re.DOTALL)
+_LOOP_SHORT = re.compile(r"(.{1,2})\1{9,}", re.DOTALL)
+
+
+def _poison(text: str):
+    for rx in (_LOOP_LONG, _LOOP_SHORT):
+        m = rx.search(text or "")
+        if m and re.search(r"\w", m.group(1)):
+            return m
+    return None
 
 
 class ChatHistory:
@@ -41,6 +55,8 @@ class ChatHistory:
             hist = self._load().get(str(chat_id), [])[-n:]
             turns: list[dict[str, str]] = []
             for entry in hist:
+                if _poison(entry.get("a", "")):
+                    continue  # purana poisoned jawab context me kabhi na jaaye
                 turns.append({"role": "user", "content": entry["u"]})
                 turns.append({"role": "assistant", "content": entry["a"]})
             return turns
@@ -106,6 +122,10 @@ class ChatHistory:
         with self._lock:
             chats = self._load()
             hist = chats.setdefault(str(chat_id), [])
-            hist.append({"u": (user or "")[:2000], "a": (assistant or "")[:2000]})
+            a = (assistant or "")[:2000]
+            m = _poison(a)
+            if m:
+                a = a[:m.start()].rstrip() or "(jawab loop me fas gaya tha)"
+            hist.append({"u": (user or "")[:2000], "a": a})
             chats[str(chat_id)] = hist[-self.keep:]
             self._save(chats)

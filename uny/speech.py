@@ -16,6 +16,11 @@ _IDENTITY_FIXES = [
     (re.compile(r"\bmain\s+aarav\s+(hoon|hu|hai)\b", re.IGNORECASE), "main UNY hoon"),
     (re.compile(r"\bi\s+am\s+aarav\b", re.IGNORECASE), "I am UNY"),
     (re.compile(r"\bmai\s+aarav\s+(hoon|hu)\b", re.IGNORECASE), "main UNY hoon"),
+    (re.compile(r"मुझे\s+नेमोट्रॉन", re.UNICODE), "मुझे UNY"),
+    (re.compile(r"\bमैं\s+नेमोट्रॉन", re.UNICODE), "मैं UNY"),
+    (re.compile(r"\bi\s+am\s+nemotron\b", re.IGNORECASE), "I am UNY"),
+    (re.compile(r"\bmy\s+name\s+is\s+nemotron\b", re.IGNORECASE), "my name is UNY"),
+    (re.compile(r"\bmain\s+nemotron\b", re.IGNORECASE), "main UNY"),
 ]
 
 _MD_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")

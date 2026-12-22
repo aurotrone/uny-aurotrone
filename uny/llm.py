@@ -83,10 +83,25 @@ _COMMON_TOKENS = {
 }
 
 
+_LOOP_LONG = re.compile(r"(.{3,16}?)\1{5,}", re.DOTALL)
+_LOOP_SHORT = re.compile(r"(.{1,2})\1{9,}", re.DOTALL)
+
+
+def _loop_match(text: str):
+    """Bina space ke chalte loop pakdo ('IDIDID...', 'इडीआईडीआईडी...')."""
+    for rx in (_LOOP_LONG, _LOOP_SHORT):
+        m = rx.search(text or "")
+        if m and re.search(r"\w", m.group(1)):
+            return m
+    return None
+
+
 def is_degenerate(text: str) -> bool:
-    """Model ka loop pakdo: ek hi token baar-baar repeat hota hai ('ID ID ID...')."""
+    """Model ka loop pakdo: token repeat ya continuous string loop, dono."""
     if not text:
         return False
+    if _loop_match(text):
+        return True
     tokens = re.findall(r"\S+", text)
     if len(tokens) >= 12:
         counts = Counter(t.lower().strip(".,!?:;()[]{}*#\-\"\'") for t in tokens)
@@ -105,6 +120,10 @@ def is_degenerate(text: str) -> bool:
 
 def trim_degenerate(text: str) -> str:
     """Degenerate reply ko loop shuru hone se pehle kaato (honest note ke saath)."""
+    m = _loop_match(text)
+    if m:
+        cut = text[:m.start()].rstrip()
+        return (cut + " (jawab thoda loop ho gaya tha, wahin kaat diya)") if cut else "(jawab loop me fas gaya tha, dobara poochh lo)"
     tokens = text.split()
     counts = Counter(t.lower().strip(".,!?:;()[]{}*#\-\"\'") for t in tokens)
     bad = None
