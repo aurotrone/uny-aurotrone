@@ -24,7 +24,7 @@ from .agent import UnyAgent
 from .channels.telegram import TelegramChannel
 from .browser import browser_dispatch
 from .chat_history import ChatHistory
-from .llm import LLMClient
+from .llm import LLMClient, providers_from_config, save_providers
 from .web import WebToolError, fetch_url, find_urls, record_video, search_web
 from .captcha import CaptchaError, download_to, read_captcha
 from .vision import VisionError, describe_image
@@ -43,6 +43,8 @@ SYSTEM_PROMPT = (
     "UNY_SENDFILE: <path>                koi bhi file user ko bhejo (photo, pdf, code, zip)\n"
     "UNY_SEE: <image-path> <question?>  image ko dekho aur sawal ka jawab do (photo, screenshot, meme sab chalega); question khali ho to poori detail me describe karo\n"
     "UNY_CAPTCHA: <image-path-ya-URL>    captcha image ke characters padh kar do (simple/distorted-text captchas); answer saaf text me milega, galat hone par sure-nahi mark hoga\n"
+    "UNY_ADDPROVIDER: <naam> <base_url> <model> [key]    naya LLM provider jodo (groq, openai, openrouter sab); ek provider down hua to bot apne aap doosre pe chal padta hai. key kabhi print/repeat mat karo\n"
+    "UNY_USAGE: <kuch nahi>                 tokens ka hisaab (aaj + total) aur providers ki live halat\n"
     "UNY_SUBTASK: <task>                ek sub-agent ko ye task de: wo alag mini-agent ban ke kaam karega (RUN/FETCH/BROWSER/WRITE/READ chala sakta hai) aur final summary wapas milega. Bade multi-step kaam todne ke liye use karo\n"
     "UNY_ASK: <sawal>                   risky kaam (kuch delete/bhejna/paise/logout/irreversible) se PEHLE user se poochh. Kaam rukenge; haan aane par tumhe user ka original message APPROVED ke saath wapas milega\n"
     "UNY_SCHEDULE: <spec>: <task>       background me recurring job chalu karo. spec: every 10m / every 2h / every 1d / daily 09:30. Result user ke chat me jaata hai\n"
@@ -375,6 +377,10 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
     """One message in, one reply out. Tool actions loop until a final answer."""
     state_dir = os.path.expanduser(os.environ.get("UNY_STATE", "~/.uny/state"))
     history = ChatHistory(os.path.join(state_dir, "uny_chat_history.json"))
+    from .usage import UsageTracker
+    tracker = UsageTracker(os.path.join(state_dir, "uny_usage.json"))
+    if hasattr(llm, "on_usage"):  # test fakes may pass a plain object
+        llm.on_usage = tracker.record  # every LLM call logs its tokens
     _pending: dict[int, dict[str, str]] = {}  # chat_id -> {"orig": <the paused request>}
 
     plugins: dict[str, dict] = {}
@@ -545,7 +551,8 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
             agent.audit.record("action", {"chat": chat_id, "kind": kind, "arg": arg})
             if (kind in {"UNY_RUN", "UNY_INSTALL", "UNY_WRITE", "UNY_ADDKEY",
                          "UNY_WACONNECT", "UNY_MCP", "UNY_REPO",
-                         "UNY_GET", "UNY_LEARN", "UNY_INSTRUCT"}
+                         "UNY_GET", "UNY_LEARN", "UNY_INSTRUCT",
+                         "UNY_ADDPROVIDER", "UNY_USAGE"}
                     or kind in plugins) and not _is_owner(chat_id):
                 result = "sorry, ye kaam sirf owner ke liye allowed hai (UNY_OWNERS allowlist)"
                 agent.audit.record("action.blocked", {"chat": chat_id, "kind": kind})
@@ -633,6 +640,33 @@ def make_handler(agent: UnyAgent, llm: LLMClient) -> Any:
                         result = f"key add ho gayi. ab total {len(llm.api_keys)} keys hain jo rate-limit/quota par apne aap rotate hoti hain, restart ke baad bhi yaad rahengi"
                     except OSError as exc:
                         result = f"key live add ho gayi par file me save nahi hui: {exc}"
+            elif kind == "UNY_ADDPROVIDER":
+                parts = shlex.split(arg or "")
+                if len(parts) < 3:
+                    result = ("format: UNY_ADDPROVIDER: <naam> <base_url> <model> [api-key] "
+                              "(jaise: groq https://api.groq.com/openai/v1 llama-3.3-70b-versatile gsk_...)")
+                elif not str(parts[1]).startswith("http"):
+                    result = "base_url http/https se start hona chahiye, add nahi kiya"
+                else:
+                    name, base_url, model = parts[0], parts[1], parts[2]
+                    key = parts[3] if len(parts) > 3 else ""
+                    dup = any(p.base_url.rstrip("/") == base_url.rstrip("/") and p.model == model
+                              for p in llm.providers)
+                    if dup:
+                        result = "ye provider (base_url + model) pehle se hai, kuch nahi badla"
+                    else:
+                        llm.add_provider(base_url, model, [key] if key else [], name=name)
+                        prov_path = os.environ.get("UNY_PROVIDERS", os.path.expanduser("~/.uny/providers.json"))
+                        ok = save_providers(prov_path, llm.providers)
+                        extra = "" if ok else " (live chal raha hai par restart ke baad yaad nahi rahega)"
+                        result = (f"provider '{name}' add ho gaya: {model} @ {base_url}, "
+                                  f"down hua to apne aap agle provider pe chalega{extra}\n"
+                                  f"abhi ke providers:\n{llm.provider_status()}")
+            elif kind == "UNY_USAGE":
+                try:
+                    result = tracker.report() + "\n\nproviders ki halat:\n" + llm.provider_status()
+                except Exception as exc:  # noqa: BLE001
+                    result = f"usage nahi dikh paya: {exc}"
             elif kind == "UNY_REMEMBER":
                 fact = (arg or "").strip()
                 if not fact:
@@ -1086,9 +1120,14 @@ def main() -> None:
         agent.voice.engine = EdgeTTSEngine()
     except ImportError:
         pass
-    keys = [k.strip() for k in env.get("NVIDIA_API_KEYS", "").split(",") if k.strip()]
-    llm = LLMClient(api_key=env.get("NVIDIA_API_KEY", ""), api_keys=keys,
-                    model=env.get("UNY_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b"))
+    providers = providers_from_config(
+        env.get("UNY_PROVIDERS", os.path.expanduser("~/.uny/providers.json")))
+    if providers:
+        llm = LLMClient(providers=providers)
+    else:
+        keys = [k.strip() for k in env.get("NVIDIA_API_KEYS", "").split(",") if k.strip()]
+        llm = LLMClient(api_key=env.get("NVIDIA_API_KEY", ""), api_keys=keys,
+                        model=env.get("UNY_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b"))
     token = env.get("TELEGRAM_BOT_TOKEN", "")
     if not token:
         raise SystemExit("TELEGRAM_BOT_TOKEN missing (set it in ~/.uny/env)")
