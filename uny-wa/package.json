@@ -1,0 +1,12 @@
+{
+  "name": "uny-wa-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "UNY WhatsApp bridge: baileys session <-> UNY runner HTTP API",
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.0",
+    "pino": "^9.4.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
