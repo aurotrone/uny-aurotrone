@@ -204,39 +204,64 @@ def search_web(query: str, count: int = 6, timeout: int = 25) -> list[dict[str, 
     return parse_ddg_results(_ddg_html(query, timeout), count)
 
 
+def _run_off_loop(fn):
+    """Sync playwright ko event-loop ke andar chalana crash karta hai.
+
+    Agar is thread me pehle se koi asyncio loop chal raha hai to fn ko fresh
+    thread me chalao, warna seedha.
+    """
+    import asyncio
+
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return fn()
+    import concurrent.futures
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as _ex:
+        return _ex.submit(fn).result()
+
+
 def screenshot(url: str, out_path: str, width: int = 1280, height: int = 900,
                wait_ms: int = 2500) -> str:
     """Screenshot a URL with playwright's chromium; returns the file path."""
-    try:
-        from playwright.sync_api import sync_playwright  # type: ignore
-    except ImportError as exc:
-        raise WebToolError("browser not installed on this machine") from exc
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(args=["--no-sandbox"])
-        page = browser.new_page(viewport={"width": width, "height": height})
-        page.goto(url, timeout=45000, wait_until="domcontentloaded")
-        page.wait_for_timeout(wait_ms)
-        page.screenshot(path=out_path, full_page=False)
-        browser.close()
-    return out_path
+
+    def _do() -> str:
+        try:
+            from playwright.sync_api import sync_playwright  # type: ignore
+        except ImportError as exc:
+            raise WebToolError("browser not installed on this machine") from exc
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(args=["--no-sandbox"])
+            page = browser.new_page(viewport={"width": width, "height": height})
+            page.goto(url, timeout=45000, wait_until="domcontentloaded")
+            page.wait_for_timeout(wait_ms)
+            page.screenshot(path=out_path, full_page=False)
+            browser.close()
+        return out_path
+
+    return _run_off_loop(_do)
 
 
 def record_video(url: str, out_path: str, seconds: int = 6) -> str:
     """Record browsing a page as a webm video (real screen recording via headless browser)."""
-    from playwright.sync_api import sync_playwright
+    def _do() -> str:
+        from playwright.sync_api import sync_playwright
 
-    out_dir = os.path.dirname(out_path) or "."
-    os.makedirs(out_dir, exist_ok=True)
-    with sync_playwright() as p:
-        browser = p.chromium.launch(args=["--no-sandbox"])
-        context = browser.new_context(record_video_dir=out_dir,
-                                      viewport={"width": 1280, "height": 800})
-        page = context.new_page()
-        page.goto(url, timeout=30000, wait_until="domcontentloaded")
-        page.wait_for_timeout(seconds * 1000)
-        raw = page.video.path()
-        context.close()
-        browser.close()
-    import shutil
-    shutil.move(raw, out_path)
-    return out_path
+        out_dir = os.path.dirname(out_path) or "."
+        os.makedirs(out_dir, exist_ok=True)
+        with sync_playwright() as p:
+            browser = p.chromium.launch(args=["--no-sandbox"])
+            context = browser.new_context(record_video_dir=out_dir,
+                                          viewport={"width": 1280, "height": 800})
+            page = context.new_page()
+            page.goto(url, timeout=30000, wait_until="domcontentloaded")
+            page.wait_for_timeout(seconds * 1000)
+            raw = page.video.path()
+            context.close()
+            browser.close()
+        import shutil
+        shutil.move(raw, out_path)
+        return out_path
+
+    return _run_off_loop(_do)

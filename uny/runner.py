@@ -1031,6 +1031,26 @@ def make_wa_responder(agent: UnyAgent, llm: LLMClient):
                 return {"reply": fix_identity(analyze_video(vpath, rest))}
             except Exception as exc:  # noqa: BLE001 - video analysis is best-effort
                 return {"reply": f"video dekhne me dikkat: {exc}"}
+        img_m = re.search(r"\[image received, saved at ([^\],]+)[^\]]*\]", text)
+        if img_m and not voice_in:
+            ipath = img_m.group(1).strip()
+            question = (text[:img_m.start()] + text[img_m.end():]).strip()
+            if not question:
+                question = "Is image me kya hai? do chhota sa Hinglish description."
+            try:
+                from .vision import describe_image
+
+                answer = describe_image(ipath, question, llm)
+                agent.audit.record("chat.image_seen", {"chat": chat_id, "path": ipath})
+                return {"reply": fix_identity(answer)}
+            except Exception as exc:  # noqa: BLE001 - vision is best-effort
+                return {"reply": f"image dekhne me dikkat: {exc}"}
+        doc_m = re.search(r"\[document received, saved at ([^\],]+)[^\]]*\]", text)
+        if doc_m and not voice_in:
+            dpath = doc_m.group(1).strip()
+            question = (text[:doc_m.start()] + text[doc_m.end():]).strip()
+            text = f"__DOC__{dpath} [caption:{question}]" if question else f"__DOC__{dpath}"
+            # fall through: make_handler ka __DOC__ branch file padh ke jawab dega
         if voice_in:
             from .voice import transcribe_audio
 
@@ -1114,8 +1134,54 @@ def start_wa_server(respond, port: int = 8765, env: dict[str, str] | None = None
             pass
 
     # threaded so one slow request (LLM rounds) never blocks the bridge API
-    server = ThreadingHTTPServer(("127.0.0.1", port), WaHandler)
+    # restart ke waqt purana runner port roke rakhta hai: pehle usko hatao (pidfile
+    # sirf uny runner pid ko hi touch karta hai), phir bind, warna crash "Address already in use".
+    pidfile = os.path.expanduser((env or {}).get("UNY_RUNNER_PID", "~/.uny/runner.pid"))
+
+    def _pid_alive(pid: int) -> bool:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            return True
+        except OSError:
+            return False
+        return True
+
+    def _is_uny(pid: int) -> bool:
+        try:
+            with open(f"/proc/{pid}/cmdline", "rb") as fh:
+                return "uny" in fh.read().decode("utf-8", errors="replace")
+        except OSError:
+            return False
+
+    server = None
+    for _ in range(12):
+        try:
+            server = ThreadingHTTPServer(("127.0.0.1", port), WaHandler)
+            break
+        except OSError:
+            try:
+                stale = int(open(pidfile, encoding="utf-8").read().strip())
+            except (OSError, ValueError):
+                stale = None
+            if stale and stale != os.getpid() and _pid_alive(stale) and _is_uny(stale):
+                import signal as _signal
+
+                try:
+                    os.kill(stale, _signal.SIGTERM)
+                except OSError:
+                    pass
+            time.sleep(1)
+    if server is None:
+        raise OSError(f"port {port} free nahi hua: purana runner hai, khud band karo")
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with open(pidfile, "w", encoding="utf-8") as fh:
+            fh.write(str(os.getpid()))
+    except OSError:
+        pass
     print(f"WA bridge API on 127.0.0.1:{port}", flush=True)
 
 
