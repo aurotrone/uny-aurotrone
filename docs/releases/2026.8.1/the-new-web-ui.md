@@ -425,7 +425,7 @@ One of the more useful additions is `/btw`, which opens a separate multi-turn co
 
 - Show live microphone activity in Control UI Talk [#102559](https://github.com/aurotrone/aurotrone/pull/102559)
 - Ask side questions from selected Control UI chat text [#104205](https://github.com/aurotrone/aurotrone/pull/104205)
-- Redesign the chat welcome with animated Aurod and recent chats [#104276](https://github.com/aurotrone/aurotrone/pull/104276)
+- Redesign the chat welcome with animated auro and recent chats [#104276](https://github.com/aurotrone/aurotrone/pull/104276)
 - Redesign queued messages as compact composer rows [#104445](https://github.com/aurotrone/aurotrone/pull/104445)
 - Turn `/btw` answers into a floating multi-turn side chat [#104749](https://github.com/aurotrone/aurotrone/pull/104749)
 - Auto-load older external-session history on scroll [#105209](https://github.com/aurotrone/aurotrone/pull/105209)
@@ -433,7 +433,7 @@ One of the more useful additions is `/btw`, which opens a separate multi-turn co
 - Replace chat settings popover with focused controls [#105904](https://github.com/aurotrone/aurotrone/pull/105904)
 - feat(ui): render streaming chat markdown live instead of plain text [#106062](https://github.com/aurotrone/aurotrone/pull/106062)
 - Steer active-run follow-ups by default with a Queue opt-out [#108032](https://github.com/aurotrone/aurotrone/pull/108032)
-- Add animated Aurod to the welcome screen [#108825](https://github.com/aurotrone/aurotrone/pull/108825)
+- Add animated auro to the welcome screen [#108825](https://github.com/aurotrone/aurotrone/pull/108825)
 - Add mascot reactions and first-reply confetti [#109118](https://github.com/aurotrone/aurotrone/pull/109118)
 - Reply to specific WebChat messages with full context [#110791](https://github.com/aurotrone/aurotrone/pull/110791)
 - Copy or download web-chat widgets as PNG images [#110992](https://github.com/aurotrone/aurotrone/pull/110992)

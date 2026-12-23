@@ -14,7 +14,7 @@ import ai.aurotrone.app.bindNodeRuntimeTestFixture
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
 import ai.aurotrone.app.i18n.NativeStringResources
 import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTypography
 import android.content.Context
@@ -566,7 +566,7 @@ class ScreenTypographyLayoutTest {
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
           AurotroneTheme(textScale = scale) {
-            AuroDesignTheme {
+            AuroTheme {
               type = AuroTheme.type
               content()
             }
@@ -586,7 +586,7 @@ class ScreenTypographyLayoutTest {
       if (mounted.value) {
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-          AuroDesignTheme(dark = dark) {
+          AuroTheme(dark = dark) {
             type = AuroTheme.type
             content()
           }

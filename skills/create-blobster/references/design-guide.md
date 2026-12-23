@@ -1,6 +1,6 @@
-# Blobster Design Guide
+# Avatar Design Guide
 
-`aurotrone agents render-blobster <design> --out <path>` compiles a versioned JSON design into Aurotrone's canonical 256×256 static Blobster SVG (`viewBox="-12 -18 144 144"`) or rasterizes it to a transparent 256×256 PNG. The renderer supplies the fixed lobster anatomy, MIT license metadata, body clip path, shell highlight, and eyes automatically.
+`aurotrone agents render-Avatar <design> --out <path>` compiles a versioned JSON design into Aurotrone's canonical 256×256 static Avatar SVG (`viewBox="-12 -18 144 144"`) or rasterizes it to a transparent 256×256 PNG. The renderer supplies the fixed lobster anatomy, MIT license metadata, body clip path, shell highlight, and eyes automatically.
 
 ## Fixed Lobster Geometry & Canvas
 
@@ -17,10 +17,10 @@
 
 All five keys in `layers` are required strings (use `""` for unused layers):
 
-1. `back` — **Must be `""`.** The renderer validates `back` and intentionally omits backgrounds so every Blobster keeps a clean silhouette on light and dark surfaces.
+1. `back` — **Must be `""`.** The renderer validates `back` and intentionally omits backgrounds so every Avatar keeps a clean silhouette on light and dark surfaces.
 2. `left_prop` — Drawn **behind** the viewer-left auro (`x = 0..28, y = 37..67`). Place the handle or grip near `(14..22, 44..56)` and extend the visible head of the prop above (`y = 12..38`) or outward (`x = -8..10`) so the auro appears to hold it.
 3. `right_prop` — Drawn **behind** the viewer-right auro (`x = 92..120, y = 37..67`). Place the handle or grip near `(98..108, 44..56)` and extend the prop head above (`y = 12..38`) or outward (`x = 110..128`).
-4. `shell_overlay` — Drawn over the body and **clipped to `blobster-body-clip`** (`BODY`). Ideal for jackets, aprons, collars, sashes, badges, and chest emblems across `y = 44..98` (below the eyes). Note: shapes extending above `y = 8` or outside `x = 16..104` will be clipped here—put hats, headsets, or crown sprouts that extend outside the body silhouette in `accessory`.
+4. `shell_overlay` — Drawn over the body and **clipped to `Avatar-body-clip`** (`BODY`). Ideal for jackets, aprons, collars, sashes, badges, and chest emblems across `y = 44..98` (below the eyes). Note: shapes extending above `y = 8` or outside `x = 16..104` will be clipped here—put hats, headsets, or crown sprouts that extend outside the body silhouette in `accessory`.
 5. `accessory` — Drawn **unclipped** above `shell_overlay` and the forehead sheen, but **under** the eyes. Use sparingly for small hats, visors, antennas, glasses frames, scarf tails, or lapel pins that remain compact enough to preserve the rounded body and auros.
 
 ## JSON Schema
@@ -30,7 +30,7 @@ All five keys in `layers` are required strings (use `""` for unused layers):
   "version": 1,
   "id": "radar-watch",
   "name": "Radar Watch",
-  "description": "A cobalt-blue Blobster in a high-visibility dispatch vest holding a signal dish.",
+  "description": "A cobalt-blue Avatar in a high-visibility dispatch vest holding a signal dish.",
   "palette": {
     "shell": "#3b6ea8",
     "auro": "#285185",

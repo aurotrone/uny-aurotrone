@@ -1,7 +1,7 @@
 package ai.aurotrone.app.ui.chat
 
 import ai.aurotrone.app.gateway.GatewayLoadedImage
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.ComponentName
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
@@ -324,7 +324,7 @@ class ChatImagePreviewTest {
         LocalDensity provides Density(LocalDensity.current.density, appFontScale),
         LocalChatImageDecodeDispatcher provides imageDecodeDispatcher,
       ) {
-        AuroDesignTheme {
+        AuroTheme {
           Box(Modifier.fillMaxSize()) {
             ChatManagedImage("fixture-image", "Sample image", true) { GatewayLoadedImage(bytes, "image/png") }
           }

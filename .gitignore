@@ -39,7 +39,6 @@ apps/android/benchmark/results/
 *.bun-build
 apps/macos/.build/
 apps/macos-mlx-tts/.build/
-apps/shared/MoltbotKit/.build/
 apps/shared/AurotroneKit/.build/
 apps/shared/*/.build/
 packages/*/dist/
@@ -53,7 +52,6 @@ bin/
 bin/aurotrone-mac
 apps/macos/.build-local/
 apps/macos/.swiftpm/
-apps/shared/MoltbotKit/.swiftpm/
 apps/shared/AurotroneKit/.swiftpm/
 apps/shared/*/.swiftpm/
 Core/

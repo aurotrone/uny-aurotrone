@@ -606,7 +606,7 @@ describe("Barnacle unified lifecycle", () => {
         const receipt = h.state.comments[0];
         if (mutation.startsWith("legacy-support-")) {
           receipt.body =
-            "Please use [our support server](https://discord.gg/aurod) and ask in #help or #users-helping-users to resolve this, or follow the stuck FAQ at https://docs.aurotrone.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck.\n\n" +
+            "Please use [our support server](https://discord.gg/auro) and ask in #help or #users-helping-users to resolve this, or follow the stuck FAQ at https://docs.aurotrone.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck.\n\n" +
             "<!-- barnacle-response:v1 item=10 kind=issue head=none episode=initial rule=c889f01529d282b2a0193e96488bb308b182f0279d12720bdc45d2306010bdc7 -->\n";
         }
         if (mutation === "missing") {

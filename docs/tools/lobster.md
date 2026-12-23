@@ -203,7 +203,7 @@ Use the example below only when running the **standalone Lobster CLI** in an
 environment where `aurotrone.invoke` is already configured with the correct
 gateway/auth context.
 
-For `aurotrone.invoke` and `aurod.invoke`, ambient `AUROTRONE_TOKEN` or
+For `aurotrone.invoke` and `auro.invoke`, ambient `AUROTRONE_TOKEN` or
 `AUROD_TOKEN` credentials are accepted only for `localhost`, `127.0.0.1`, or
 `[::1]` destinations. To send credentials to another HTTP(S) endpoint, pass
 `--token` explicitly. This rule also applies to embedded workflows that

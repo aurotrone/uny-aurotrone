@@ -54,7 +54,7 @@ suite.define(() => {
             ownership: "legacy",
             selectionRequired: false,
             agents: [
-              { id: "main", name: "Aurod", model: { primary: "openai/gpt-5.5-mini" } },
+              { id: "main", name: "Auro", model: { primary: "openai/gpt-5.5-mini" } },
               { id: "writer", name: "Writer", model: { primary: "openai/gpt-5.5" } },
             ],
           },

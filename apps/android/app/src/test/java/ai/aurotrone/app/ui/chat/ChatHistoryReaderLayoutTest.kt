@@ -3,7 +3,7 @@ package ai.aurotrone.app.ui.chat
 import ai.aurotrone.app.chat.ChatHistoryPaging
 import ai.aurotrone.app.chat.ChatMessage
 import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.app.Application
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
@@ -42,7 +42,7 @@ class ChatHistoryReaderLayoutTest {
   fun snapshotOnlyAndCachedHistoryCannotClaimBeginningOfConversation() {
     var paging by mutableStateOf(ChatHistoryPaging())
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         ChatHistoryOlderBoundary(paging, enabled = true, showBoundary = true, onLoad = {})
       }
     }
@@ -64,7 +64,7 @@ class ChatHistoryReaderLayoutTest {
     lateinit var readerScope: CoroutineScope
     val restoration = StateRestorationTester(composeRule)
     restoration.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         val timeline = prepareChatHistory(messages, "session", "session").buildTimeline(0, emptyList(), null)
         reader = rememberChatReaderScrollController("gateway|agent|session", timeline, false)
         readerScope = rememberCoroutineScope()

@@ -28,7 +28,7 @@ with current evidence rather than starting another release.
 
 [Install the maintainer skills](https://github.com/aurotrone/maintainers/blob/main/.agents/skills/AGENTS.md#install-before-use)
 for the selected task. For Discord posts, also install `discord-user-post`.
-Use `discord-aurod` only for the Discord-backed agent relay.
+Use `discord-auro` only for the Discord-backed agent relay.
 
 Read only the references needed for the selected phase:
 

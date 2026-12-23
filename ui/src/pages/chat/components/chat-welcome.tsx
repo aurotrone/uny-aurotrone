@@ -53,7 +53,7 @@ export function ChatWelcome(
       when={!props.modelSetupRequired}
       fallback={
         <div ref={welcomeRef} class="agent-chat__welcome agent-chat__welcome--setup" role="alert">
-          <div class="agent-chat__welcome-aurod" aria-hidden="true">
+          <div class="agent-chat__welcome-auro" aria-hidden="true">
             <aurotrone-mascot mood="idle" prop:size={112} />
           </div>
           <h2>{t("modelSetup.required.title")}</h2>

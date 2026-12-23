@@ -10,7 +10,7 @@ import ai.aurotrone.app.gateway.GatewayEndpoint
 import ai.aurotrone.app.gateway.GatewayRegistryEntry
 import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
 import ai.aurotrone.app.gateway.GatewayTlsProbeFailure
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ContentResolver
@@ -418,7 +418,7 @@ class FoldAwareDialogTest {
     fun show(owner: ComponentActivity) {
       owner.setContent {
         CompositionLocalProvider(LocalDensity provides Density(1f, fontScale)) {
-          AuroDesignTheme { TrustPrompt() }
+          AuroTheme { TrustPrompt() }
         }
       }
     }
@@ -604,7 +604,7 @@ class FoldAwareDialogTest {
       CompositionLocalProvider(
         LocalLayoutDirection provides direction,
       ) {
-        AuroDesignTheme {
+        AuroTheme {
           FoldAwareContent(rememberWindowDisplayFeatures()) {
             TextButton(onClick = { underlyingClicks++ }, modifier = Modifier.fillMaxWidth()) { Text("Underlying activity") }
             content()

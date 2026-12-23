@@ -4,7 +4,7 @@ import ai.aurotrone.app.chat.OUTBOX_MAX_VIDEO_COMMAND_ATTACHMENT_BYTES
 import ai.aurotrone.app.i18n.nativeString
 import ai.aurotrone.app.node.CameraCaptureManager
 import ai.aurotrone.app.ui.AurotroneTheme
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import android.Manifest
 import android.annotation.SuppressLint
@@ -125,7 +125,7 @@ class ChatCameraActivity : ComponentActivity() {
     WindowCompat.setDecorFitsSystemWindows(window, false)
     setContent {
       AurotroneTheme {
-        AuroDesignTheme {
+        AuroTheme {
           CameraScreen()
         }
       }

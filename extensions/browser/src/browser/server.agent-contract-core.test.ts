@@ -850,8 +850,8 @@ describe("profile CRUD endpoints", () => {
       cdpUrl: "http://10.0.0.42:9222",
       isRemote: true,
     });
-    await create({ name: "legacyaurod", driver: "aurod" }, 200, {
-      profile: "legacyaurod",
+    await create({ name: "legacy-driver", driver: "aurotrone" }, 200, {
+      profile: "legacy-driver",
       transport: "cdp",
       cdpPort: expect.any(Number),
       userDataDir: null,

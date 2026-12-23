@@ -27,7 +27,7 @@ const TRANSPORT = process.env.AUROTRONE_PROMPT_TRANSPORT?.trim() === "direct" ? 
 const GATEWAY_PROMPT_MODE = "extra";
 const PROMPT_TEXT = process.env.AUROTRONE_PROMPT_TEXT?.trim() ?? "";
 const PROMPT_LIST_JSON = process.env.AUROTRONE_PROMPT_LIST_JSON?.trim() ?? "";
-const USER_PROMPT = process.env.AUROTRONE_USER_PROMPT?.trim() || "is aurod here?";
+const USER_PROMPT = process.env.AUROTRONE_USER_PROMPT?.trim() || "is auro here?";
 const ENABLE_CAPTURE = readBooleanEnv("AUROTRONE_PROMPT_CAPTURE");
 const INCLUDE_RAW = readBooleanEnv("AUROTRONE_PROMPT_INCLUDE_RAW");
 const KEEP_TMP = readBooleanEnv("AUROTRONE_PROMPT_KEEP_TMP");

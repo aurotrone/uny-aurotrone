@@ -42,71 +42,71 @@ final class WakeWordGateTests: XCTestCase {
     }
 
     func testMatchRequiresGapAfterTrigger() {
-        let transcript = "hey aurod do thing"
+        let transcript = "hey auro do thing"
         let segments = makeSegments(
             transcript: transcript,
             words: [
                 ("hey", 0.0, 0.1),
-                ("aurod", 0.2, 0.1),
+                ("auro", 0.2, 0.1),
                 ("do", 0.35, 0.1),
                 ("thing", 0.5, 0.1),
             ])
-        let config = WakeWordGateConfig(triggers: ["aurod"], minPostTriggerGap: 0.3)
+        let config = WakeWordGateConfig(triggers: ["auro"], minPostTriggerGap: 0.3)
         XCTAssertNil(WakeWordGate.match(transcript: transcript, segments: segments, config: config))
     }
 
     func testMatchAllowsGapAndExtractsCommand() {
-        let transcript = "hey aurod do thing"
+        let transcript = "hey auro do thing"
         let segments = makeSegments(
             transcript: transcript,
             words: [
                 ("hey", 0.0, 0.1),
-                ("aurod", 0.2, 0.1),
+                ("auro", 0.2, 0.1),
                 ("do", 0.9, 0.1),
                 ("thing", 1.1, 0.1),
             ])
-        let config = WakeWordGateConfig(triggers: ["aurod"], minPostTriggerGap: 0.3)
+        let config = WakeWordGateConfig(triggers: ["auro"], minPostTriggerGap: 0.3)
         let match = WakeWordGate.match(transcript: transcript, segments: segments, config: config)
         XCTAssertEqual(match?.command, "do thing")
     }
 
     func testMatchHandlesMultiWordTriggers() {
-        let transcript = "hey aurod do it"
+        let transcript = "hey auro do it"
         let segments = makeSegments(
             transcript: transcript,
             words: [
                 ("hey", 0.0, 0.1),
-                ("aurod", 0.2, 0.1),
+                ("auro", 0.2, 0.1),
                 ("do", 0.8, 0.1),
                 ("it", 1.0, 0.1),
             ])
-        let config = WakeWordGateConfig(triggers: ["hey aurod"], minPostTriggerGap: 0.3)
+        let config = WakeWordGateConfig(triggers: ["hey auro"], minPostTriggerGap: 0.3)
         let match = WakeWordGate.match(transcript: transcript, segments: segments, config: config)
         XCTAssertEqual(match?.command, "do it")
     }
 
     func testMatchPrefersMostSpecificTriggerWhenOverlapping() {
-        let transcript = "hey aurod do it"
+        let transcript = "hey auro do it"
         let segments = makeSegments(
             transcript: transcript,
             words: [
                 ("hey", 0.0, 0.1),
-                ("aurod", 0.2, 0.1),
+                ("auro", 0.2, 0.1),
                 ("do", 0.8, 0.1),
                 ("it", 1.0, 0.1),
             ])
-        let config = WakeWordGateConfig(triggers: ["aurod", "hey aurod"], minPostTriggerGap: 0.3)
+        let config = WakeWordGateConfig(triggers: ["auro", "hey auro"], minPostTriggerGap: 0.3)
         let match = WakeWordGate.match(transcript: transcript, segments: segments, config: config)
-        XCTAssertEqual(match?.trigger, "hey aurod")
+        XCTAssertEqual(match?.trigger, "hey auro")
     }
 
     func testCommandTextHandlesForeignRangeIndices() {
-        let transcript = "hey aurod do thing"
+        let transcript = "hey auro do thing"
         let other = "do thing"
         let foreignRange = other.range(of: "do")
         let segments = [
             WakeWordSegment(text: "hey", start: 0.0, duration: 0.1, range: transcript.range(of: "hey")),
-            WakeWordSegment(text: "aurod", start: 0.2, duration: 0.1, range: transcript.range(of: "aurod")),
+            WakeWordSegment(text: "auro", start: 0.2, duration: 0.1, range: transcript.range(of: "auro")),
             WakeWordSegment(text: "do", start: 0.9, duration: 0.1, range: foreignRange),
             WakeWordSegment(text: "thing", start: 1.1, duration: 0.1, range: nil),
         ]

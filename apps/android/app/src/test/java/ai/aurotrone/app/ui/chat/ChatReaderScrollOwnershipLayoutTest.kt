@@ -4,7 +4,7 @@ import ai.aurotrone.app.chat.ChatMessage
 import ai.aurotrone.app.chat.ChatMessageContent
 import ai.aurotrone.app.chat.ChatPendingToolCall
 import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import android.app.Application
 import android.graphics.Bitmap
@@ -1014,7 +1014,7 @@ class ChatReaderScrollOwnershipLayoutTest {
         listOf(message("old user", "user", 1)) + (0 until historyAssistantCount).map { message("assistant $it", "assistant", it + 2) }
       }
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         var messages by remember { mutableStateOf(initialMessages) }
         var localSendAdmission by remember { mutableStateOf<String?>(null) }
         var historyLoading by remember { mutableStateOf(initialHistoryLoading) }

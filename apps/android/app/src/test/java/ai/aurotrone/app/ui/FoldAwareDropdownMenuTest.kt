@@ -1,6 +1,6 @@
 package ai.aurotrone.app.ui
 
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.Rect
@@ -584,7 +584,7 @@ class FoldAwareDropdownMenuTest {
         LocalLayoutDirection provides direction,
         LocalDensity provides Density(densityOverride ?: currentDensity.density, fontScale),
       ) {
-        AuroDesignTheme {
+        AuroTheme {
           Box(Modifier.fillMaxSize(), contentAlignment = AbsoluteAlignment.TopLeft) {
             if (mounted) {
               Box(Modifier.absoluteOffset(x, y).size(40.dp)) {

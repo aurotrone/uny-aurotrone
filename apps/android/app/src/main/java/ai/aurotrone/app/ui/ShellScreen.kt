@@ -22,7 +22,7 @@ import ai.aurotrone.app.i18n.resolveNativeTextResource
 import ai.aurotrone.app.i18n.verbatimText
 import ai.aurotrone.app.ui.design.AgentAvatarSource
 import ai.aurotrone.app.ui.design.AuroAgentAvatar
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroEmptyState
 import ai.aurotrone.app.ui.design.AuroIconBadge
 import ai.aurotrone.app.ui.design.AuroListItem
@@ -131,7 +131,7 @@ fun ShellScreen(
   val gatewayAccentArgb by viewModel.gatewayAccentArgb.collectAsState()
   val shellDark = appearanceThemeMode.isDark(systemDark = isSystemInDarkTheme())
   AurotroneSystemBarAppearance(lightAppearance = !shellDark)
-  AuroDesignTheme(dark = shellDark, family = appearanceThemeFamily, accentArgb = appearanceAccentArgb ?: gatewayAccentArgb) {
+  AuroTheme(dark = shellDark, family = appearanceThemeFamily, accentArgb = appearanceAccentArgb ?: gatewayAccentArgb) {
     val nav = rememberSaveable(saver = ShellNavigation.Saver) { ShellNavigation() }
     var commandOpen by rememberSaveable { mutableStateOf(false) }
     var conversationScreenWasActive by rememberSaveable { mutableStateOf(false) }

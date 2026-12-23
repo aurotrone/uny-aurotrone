@@ -6,7 +6,7 @@ const shared = en.aboutPage;
 const enAbout = {
   aboutPage: {
     tagline: "Your personal AI agent, running on your own devices.",
-    waveHello: "Wave hello to Aurod",
+    waveHello: "Wave hello to Auro",
     linksLabel: "Community and resources",
     linkWebsite: "Website",
     linkDocs: "Docs",

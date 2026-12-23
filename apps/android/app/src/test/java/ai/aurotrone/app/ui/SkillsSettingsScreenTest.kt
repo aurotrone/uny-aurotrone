@@ -11,7 +11,7 @@ import ai.aurotrone.app.bindNodeRuntimeTestFixture
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
 import ai.aurotrone.app.gateway.ErrorShape
 import ai.aurotrone.app.gateway.GatewayRequestRejected
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
@@ -71,7 +71,7 @@ class SkillsSettingsScreenTest {
 
       viewModel.refreshSkills()
       composeRule.setContent {
-        AuroDesignTheme { SkillsSettingsScreen(viewModel = viewModel, onBack = {}) }
+        AuroTheme { SkillsSettingsScreen(viewModel = viewModel, onBack = {}) }
       }
       composeRule.onNodeWithText("Browse").performClick()
 
@@ -161,7 +161,7 @@ class SkillsSettingsScreenTest {
       viewModel.refreshSkills()
       composeRule.setContent {
         if (mounted.value) {
-          AuroDesignTheme { SkillsSettingsScreen(viewModel = viewModel, onBack = {}) }
+          AuroTheme { SkillsSettingsScreen(viewModel = viewModel, onBack = {}) }
         }
       }
       composeRule.waitUntil {

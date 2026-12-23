@@ -7,7 +7,7 @@ import ai.aurotrone.app.NodeRuntime
 import ai.aurotrone.app.SecurePrefs
 import ai.aurotrone.app.bindNodeRuntimeTestFixture
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -82,7 +82,7 @@ class WorkspaceEntryAccessibilityTest {
     models.put("workspace", model)
     model.setForeground(true)
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         WorkspaceFilesScreen(viewModel = model, onBack = {})
       }
     }

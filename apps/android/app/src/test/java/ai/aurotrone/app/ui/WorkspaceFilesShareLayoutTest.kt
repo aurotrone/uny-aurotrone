@@ -9,7 +9,7 @@ import ai.aurotrone.app.SecurePrefs
 import ai.aurotrone.app.bindNodeRuntimeTestFixture
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
 import ai.aurotrone.app.gateway.ErrorShape
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -145,7 +145,7 @@ class WorkspaceFilesShareLayoutTest {
           }
         }
       CompositionLocalProvider(LocalContext provides context) {
-        AuroDesignTheme {
+        AuroTheme {
           Box(Modifier.size(360.dp, 800.dp).clipToBounds()) {
             WorkspaceFilesScreen(viewModel = model, onBack = {})
           }

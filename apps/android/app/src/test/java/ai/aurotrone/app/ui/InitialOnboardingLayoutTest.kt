@@ -15,7 +15,7 @@ import ai.aurotrone.app.gateway.DeviceIdentityStore
 import ai.aurotrone.app.gateway.GatewayEndpoint
 import ai.aurotrone.app.gateway.GatewayTlsProbeFailure
 import ai.aurotrone.app.node.readAndroidPermissionSnapshot
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.MascotMood
 import android.Manifest
 import android.app.Activity
@@ -1012,7 +1012,7 @@ class InitialOnboardingLayoutTest {
     var systemTrustCount = 0
     var declineCount = 0
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         GatewayTrustDialog(
           prompt =
             gatewayTrustPrompt.copy(
@@ -1045,7 +1045,7 @@ class InitialOnboardingLayoutTest {
     var systemTrustCount = 0
     var declineCount = 0
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         GatewayTrustDialog(
           prompt = gatewayTrustPrompt.copy(systemTrustAvailable = true),
           confirmLabel = "Trust and continue",
@@ -1087,7 +1087,7 @@ class InitialOnboardingLayoutTest {
   ) {
     composeRule.setContent {
       DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale)) {
-        AuroDesignTheme {
+        AuroTheme {
           Box(
             modifier =
               Modifier

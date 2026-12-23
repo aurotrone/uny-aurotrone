@@ -4,7 +4,7 @@ import ai.aurotrone.app.chat.ChatComposerOwner
 import ai.aurotrone.app.chat.ChatController
 import ai.aurotrone.app.chat.ChatMessage
 import ai.aurotrone.app.chat.ChatMessageContent
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -352,7 +352,7 @@ class ChatCodeBlockLayoutTest {
     content: @Composable () -> Unit,
   ) {
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Box(Modifier.size(360.dp, height).clipToBounds()) { content() }
       }
     }

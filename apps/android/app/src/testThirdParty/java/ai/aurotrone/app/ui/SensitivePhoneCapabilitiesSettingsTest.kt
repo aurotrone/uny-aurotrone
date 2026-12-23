@@ -13,7 +13,7 @@ import ai.aurotrone.app.accessibility.AccessibilityDevActivity
 import ai.aurotrone.app.accessibility.AurotroneAccessibilityService
 import ai.aurotrone.app.bindNodeRuntimeTestFixture
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
@@ -162,7 +162,7 @@ class SensitivePhoneCapabilitiesSettingsTest {
         activity = requireNotNull(LocalActivity.current)
         val scale by model.appearanceTextScale.collectAsState()
         AurotroneTheme(textScale = scale) {
-          AuroDesignTheme {
+          AuroTheme {
             FlavorPhoneCapabilitiesSettings(model)
           }
         }

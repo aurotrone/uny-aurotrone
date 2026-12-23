@@ -7,7 +7,7 @@ import ai.aurotrone.app.NodeRuntimeGatewayTestFixture
 import ai.aurotrone.app.NodeRuntimeMode
 import ai.aurotrone.app.SecurePrefs
 import ai.aurotrone.app.bindNodeRuntimeTestFixture
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
@@ -88,7 +88,7 @@ class SkillsGatewayScopeTest {
       viewModel.refreshSkills()
       composeRule.setContent {
         if (mounted.value) {
-          AuroDesignTheme { SkillsSettingsScreen(viewModel = viewModel, onBack = {}) }
+          AuroTheme { SkillsSettingsScreen(viewModel = viewModel, onBack = {}) }
         }
       }
       awaitSkills("Gateway A skill")

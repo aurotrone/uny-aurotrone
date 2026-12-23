@@ -6,7 +6,7 @@ import ai.aurotrone.app.GatewayCronJobDetail
 import ai.aurotrone.app.GatewayCronRunHistoryState
 import ai.aurotrone.app.i18n.NativeStringResources
 import ai.aurotrone.app.parseGatewayCronJobDetail
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -122,7 +122,7 @@ class CronDeletionIdentityTest {
   ) {
     composeRule.setContent {
       val job = selected.value
-      AuroDesignTheme {
+      AuroTheme {
         Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
           CronJobManagementPanel(
             job = job,

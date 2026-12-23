@@ -301,7 +301,7 @@ internal object AuroTheme {
 }
 
 @Composable
-internal fun AuroDesignTheme(
+internal fun AuroTheme(
   dark: Boolean = true,
   family: AppearanceThemeFamily = AppearanceThemeFamily.Auro,
   accentArgb: Long? = null,

@@ -43,7 +43,7 @@ aurotrone agents bind --agent work --bind telegram:ops
 aurotrone agents unbind --agent work --bind telegram:ops
 aurotrone agents set-identity --workspace ~/.aurotrone/workspace --from-identity
 aurotrone agents set-identity --agent main --avatar avatars/aurotrone.png
-aurotrone agents render-blobster design.json --out ~/.aurotrone/workspace/avatars/blobster.svg
+aurotrone agents render-Avatar design.json --out ~/.aurotrone/workspace/avatars/Avatar.svg
 aurotrone agents delete work
 ```
 
@@ -133,11 +133,11 @@ Options: `--agent <id>` (defaults to the current default agent), `--bind <channe
 
 Options: `--agent <id>`, `--workspace <dir>`, `--identity-file <path>`, `--from-identity`, `--name <name>`, `--theme <theme>`, `--emoji <emoji>`, `--avatar <value>`, `--json`. See [Set identity](#set-identity) below.
 
-### `agents render-blobster <design>`
+### `agents render-Avatar <design>`
 
 Options: `--out <path>` (required, `.svg` or `.png`), `--json`.
 
-Validates a versioned Blobster design JSON file (or `-` for standard input) against Aurotrone's bounded SVG shape allowlist and writes a deterministic 256×256 `.svg` or transparent `.png` without network access or Gateway configuration. Use `--json` to return `{ id, name, description, out, format, bytes }`. In chat, the bundled `create-blobster` skill uses this command to preview and apply custom Blobster avatars for agents and [Templates](/cli/templates).
+Validates a versioned Avatar design JSON file (or `-` for standard input) against Aurotrone's bounded SVG shape allowlist and writes a deterministic 256×256 `.svg` or transparent `.png` without network access or Gateway configuration. Use `--json` to return `{ id, name, description, out, format, bytes }`. In chat, the bundled `create-Avatar` skill uses this command to preview and apply custom Avatar avatars for agents and [Templates](/cli/templates).
 
 ### `agents delete <id>`
 

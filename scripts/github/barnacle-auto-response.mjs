@@ -83,7 +83,7 @@ const rules = [
 const legacySupportRule = {
   label: "r: support",
   message:
-    "Please use [our support server](https://discord.gg/aurod) and ask in #help or #users-helping-users to resolve this, or follow the stuck FAQ at https://docs.aurotrone.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck.",
+    "Please use [our support server](https://discord.gg/auro) and ask in #help or #users-helping-users to resolve this, or follow the stuck FAQ at https://docs.aurotrone.ai/help/faq-first-run#i-am-stuck-fastest-way-to-get-unstuck.",
 };
 const issueInvalidRule = { stateReason: "not_planned" };
 const issueSpamRule = { stateReason: "not_planned", lock: true, lockReason: "spam" };

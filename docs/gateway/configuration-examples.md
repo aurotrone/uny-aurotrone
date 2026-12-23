@@ -39,7 +39,7 @@ Save to `~/.aurotrone/aurotrone.json` and you can DM the bot from that number.
     entries: {
       main: {
         identity: {
-          name: "Aurod",
+          name: "auro",
           theme: "helpful assistant",
           emoji: "🦞",
         },

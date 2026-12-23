@@ -22,7 +22,7 @@ const suite = createControlUiE2eSuite({
 const gardenKey = "agent:main:dashboard:garden";
 const writerKey = "agent:writer:dashboard:editorial";
 const roster = [
-  { id: "main", name: "Aurod" },
+  { id: "main", name: "Auro" },
   { id: "writer", name: "Writer" },
 ];
 const retired = cronJob("retired-owner", "Retired owner digest", {
@@ -77,7 +77,7 @@ suite.define(() => {
       await chooseAgent(page, "Default");
       await page.getByRole("button", { name: /^Report to:/ }).click();
       await page.getByRole("option").filter({ hasText: gardenKey }).click();
-      await chooseAgent(page, "Aurod");
+      await chooseAgent(page, "Auro");
       await page.getByRole("button", { name: "Report to: Garden planning", exact: true }).waitFor();
       await chooseAgent(page, "Writer");
       await expect.poll(() => page.getByRole("button", { name: /^Report to:/ }).count()).toBe(0);

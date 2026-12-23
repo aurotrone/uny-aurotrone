@@ -178,7 +178,7 @@ Defaults for Talk mode (macOS/iOS/Android and the browser Control UI).
       elevenlabs: {
         speakerVoiceId: "elevenlabs_voice_id",
         voiceAliases: {
-          Aurod: "EXAVITQu4vr4xnSDxMaL",
+          auro: "EXAVITQu4vr4xnSDxMaL",
           Roger: "CwhRBWXzGAHq8TQ4Fs17",
         },
         modelId: "eleven_multilingual_v2",

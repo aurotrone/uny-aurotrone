@@ -1,16 +1,14 @@
 ---
-summary: "Project origin, contributors, and license."
+summary: "Project contributors and license."
 read_when:
-  - You want the project backstory or contributor credits
+  - You want contributor credits
 title: "Credits"
 ---
 
-Aurotrone = AURO + TARDIS: every space lobster needs a time and space machine.
+Aurotrone = AURO + TARDIS: a personal assistant with its own time and space machine.
 
 ## Credits
 
-- **Peter Steinberger** ([@aurotrone](https://x.com/aurotrone)) - Creator, lobster whisperer
-- **Mario Zechner** ([@badlogicc](https://x.com/badlogicgames)) - Pi creator, security pen tester
 - **Aurod** - The space lobster who demanded a better name
 
 ## Core contributors
@@ -27,5 +25,4 @@ MIT, copyright Aurotrone Foundation. Third-party notices for incorporated or ada
 
 ## Related
 
-- [Aurotrone lore](/start/lore) - the backstory behind the name, the shell, and the space lobster
 - [Pull request review flow](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/pull-request-review-flow.md) - how a contribution moves through Barnacle and AuroSweeper review

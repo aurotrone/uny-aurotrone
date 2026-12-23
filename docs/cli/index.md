@@ -320,7 +320,7 @@ aurotrone [--dev] [--profile <name>] <command>
     unbind
     set-identity
     team create
-    render-blobster <design>
+    render-Avatar <design>
   templates
     create
     draft

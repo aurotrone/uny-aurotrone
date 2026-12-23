@@ -35,8 +35,8 @@ type AboutBuild = {
 type AboutProps = {
   buildInfo: ControlUiBuildInfo;
   gateway: AboutBuild;
-  aurodWaving: boolean;
-  onPokeAurod: () => void;
+  auroWaving: boolean;
+  onPokeAuro: () => void;
 };
 
 const SHORT_COMMIT_LENGTH = 7;
@@ -188,10 +188,10 @@ export function AboutView(props: AboutProps) {
         ) : (
           <button
             type="button"
-            class={["about-identity__aurod", { "about-identity__aurod--wave": props.aurodWaving }]}
+            class={["about-identity__auro", { "about-identity__auro--wave": props.auroWaving }]}
             style={lobsterLookStyle(look)}
             aria-label={t("aboutPage.waveHello")}
-            onClick={() => props.onPokeAurod()}
+            onClick={() => props.onPokeAuro()}
           >
             <LobsterSvg look={look} />
           </button>

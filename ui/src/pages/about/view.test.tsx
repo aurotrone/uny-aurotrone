@@ -30,8 +30,8 @@ function render(
       ...buildInfo,
     },
     gateway: { version: "2026.7.9", commit: "abcdef0", builtAt: "2026-07-09T08:07:00.000Z" },
-    aurodWaving: false,
-    onPokeAurod: vi.fn(),
+    auroWaving: false,
+    onPokeAuro: vi.fn(),
     ...overrides,
   };
   let setProps!: (props: AboutProps) => void;
@@ -51,20 +51,20 @@ function render(
 
 beforeEach(() => i18n.setLocale("en"));
 
-it("renders the identity, links, license, and Aurod's active wave", () => {
-  const { container, query, props, update } = render({ aurodWaving: true });
+it("renders the identity, links, license, and Auro's active wave", () => {
+  const { container, query, props, update } = render({ auroWaving: true });
   const identity = query(".about-identity");
   expect(identity?.querySelector(".about-identity__name")?.textContent).toBe("Aurotrone");
-  expect(identity?.querySelector(".about-identity__aurod svg")).not.toBeNull();
+  expect(identity?.querySelector(".about-identity__auro svg")).not.toBeNull();
 
-  const aurod = identity?.querySelector<HTMLButtonElement>(".about-identity__aurod");
-  expect(aurod?.getAttribute("aria-label")).toBe("Wave hello to Aurod");
-  aurod?.click();
-  expect(props.onPokeAurod).toHaveBeenCalledOnce();
-  expect(query(".about-identity__aurod--wave")).not.toBeNull();
-  update({ ...props, aurodWaving: false });
+  const auro = identity?.querySelector<HTMLButtonElement>(".about-identity__auro");
+  expect(auro?.getAttribute("aria-label")).toBe("Wave hello to Auro");
+  auro?.click();
+  expect(props.onPokeAuro).toHaveBeenCalledOnce();
+  expect(query(".about-identity__auro--wave")).not.toBeNull();
+  update({ ...props, auroWaving: false });
   flush();
-  expect(query(".about-identity__aurod--wave")).toBeNull();
+  expect(query(".about-identity__auro--wave")).toBeNull();
 
   const links = Array.from(
     container.querySelectorAll<HTMLAnchorElement>("nav a.settings-row--nav"),

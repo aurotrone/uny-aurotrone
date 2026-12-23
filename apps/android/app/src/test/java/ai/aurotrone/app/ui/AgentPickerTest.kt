@@ -1,7 +1,7 @@
 package ai.aurotrone.app.ui
 
 import ai.aurotrone.app.GatewayAgentSummary
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,7 +36,7 @@ class AgentPickerTest {
   fun unknownSelectionRemainsVisibleAndCanSwitchToAnAvailableAgent() {
     var selectedAgentId: String? = null
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         AgentPicker(
           state =
             AgentPickerState(
@@ -67,7 +67,7 @@ class AgentPickerTest {
         GatewayAgentSummary(id = "work", name = "Work", emoji = null, kind = null),
       )
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         AgentPicker(
           state = AgentPickerState(agents = agents, selectedAgentId = selectedAgentId.value),
           onSelectAgent = { selectedAgentId.value = it },
@@ -90,7 +90,7 @@ class AgentPickerTest {
   @Test
   fun compactPickerLeavesRoomForSidebarHeaderActions() {
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Row(Modifier.width(360.dp)) {
           AgentPicker(
             state =

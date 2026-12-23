@@ -3,7 +3,7 @@ package ai.aurotrone.app.ui
 import ai.aurotrone.app.NodeRuntime
 import ai.aurotrone.app.gateway.GatewayEndpoint
 import ai.aurotrone.app.gateway.GatewayTlsProbeFailure
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -35,7 +35,7 @@ class GatewayTrustIdentityTest {
     val accepted = mutableListOf<NodeRuntime.GatewayTrustPrompt>()
     composeRule.setContent {
       val shown = current.value
-      AuroDesignTheme {
+      AuroTheme {
         GatewayTrustDialog(
           prompt = shown,
           confirmLabel = "Trust",
@@ -73,7 +73,7 @@ class GatewayTrustIdentityTest {
         .copy(fingerprintSha256 = null, probeFailure = GatewayTlsProbeFailure.TLS_UNAVAILABLE)
     val accepted = mutableListOf<String?>()
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         GatewayTrustDialog(
           prompt = manual,
           confirmLabel = "Trust",

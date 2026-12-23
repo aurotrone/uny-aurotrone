@@ -12,7 +12,7 @@ import ai.aurotrone.app.chat.ChatController
 import ai.aurotrone.app.chat.ChatMessage
 import ai.aurotrone.app.chat.ChatMessageContent
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.graphics.Bitmap
@@ -85,7 +85,7 @@ class ChatMediaTranscriptLayoutTest {
       composeRule.setContent {
         val view = LocalView.current
         SideEffect { root = generateSequence(view) { it.parent as? View }.filterIsInstance<AbstractComposeView>().single() }
-        AuroDesignTheme {
+        AuroTheme {
           Box(Modifier.fillMaxSize().background(AuroTheme.colors.canvas).testTag("full-chat")) {
             CompositionLocalProvider(LocalChatImageDecodeDispatcher provides imageDecodeDispatcher) {
               ChatScreen(model, false, true, {}, {}, {}, {})

@@ -1,6 +1,6 @@
 package ai.aurotrone.app.ui
 
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.runtime.getValue
@@ -43,7 +43,7 @@ class SettingsTogglePanelTest {
     var checked by mutableStateOf(false)
     val requests = mutableListOf<Boolean>()
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         SettingsTogglePanel(
           listOf(
             SettingsToggleRow("Camera", "Allow camera tools when requested", Icons.Default.CameraAlt, checked, {
@@ -74,7 +74,7 @@ class SettingsTogglePanelTest {
   fun disabledSwitchKeepsItsLabelAndStateWithoutAcceptingTouches() {
     var requests = 0
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         SettingsTogglePanel(
           listOf(SettingsToggleRow("Camera", "Unavailable", Icons.Default.CameraAlt, true, { requests++ }, enabled = false)),
         )

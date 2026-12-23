@@ -1,6 +1,6 @@
 package ai.aurotrone.app.ui.chat
 
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -51,7 +51,7 @@ class ChatMermaidBlockTest {
     val source = "flowchart LR\n    A[Gateway] --> B[Worker]\n"
     val markdown = mutableStateOf("```mermaid\n$source")
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Box(Modifier.width(320.dp)) {
           ChatMarkdown(markdown.value, textColor = AuroTheme.colors.text, isStreaming = true)
         }

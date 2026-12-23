@@ -3,7 +3,7 @@ package ai.aurotrone.app.ui.chat
 import ai.aurotrone.app.chat.ChatMessageContent
 import ai.aurotrone.app.gateway.GatewayLoadedMedia
 import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.app.Application
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.MotionDurationScale
@@ -64,7 +64,7 @@ class ChatAudioSeekAccessibilityTest {
       )
     try {
       composeRule.setContent {
-        AuroDesignTheme {
+        AuroTheme {
           if (visible.value) {
             ChatBubble(
               messageId = "audio-seek-accessibility",

@@ -10,7 +10,7 @@ import ai.aurotrone.app.closeNodeRuntimeTestFixture
 import ai.aurotrone.app.drainWithMainLooper
 import ai.aurotrone.app.gateway.GatewayRegistryEntry
 import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
@@ -74,7 +74,7 @@ class SessionsScreenGroupOwnerTest {
               if (replaceGatewayWhenDisposed) prefs.gatewayRegistry.setActive(replacementGateway)
             }
           }
-          AuroDesignTheme(dark = true) {
+          AuroTheme(dark = true) {
             SessionsScreen(model, showSidebarButton = false, onOpenSidebar = {}, onOpenChat = {})
           }
         }

@@ -15,7 +15,7 @@ function installSettingsGateway(page: Page, holdAgentRoster = false) {
   };
   return installMockGateway(page, {
     heldMethods: holdAgentRoster ? ["agents.list"] : [],
-    assistantName: "Aurod",
+    assistantName: "Auro",
     agentModel: "openai/gpt-4.1",
     models: [{ id: "gpt-4.1", name: "GPT-4.1", provider: "openai" }],
     methodResponses: {
@@ -24,7 +24,7 @@ function installSettingsGateway(page: Page, holdAgentRoster = false) {
         mainKey: "main",
         scope: "per-sender",
         agents: [
-          { id: "main", name: "Aurod", identity: { name: "Aurod", emoji: "🦞" } },
+          { id: "main", name: "Auro", identity: { name: "Auro", emoji: "🦞" } },
           { id: "research", name: "Research", identity: { name: "Research", emoji: "🔬" } },
         ],
       },
@@ -87,7 +87,7 @@ function withSettingsPage(
 
 async function expectAgentRoute(page: Page, agentId: "main" | "research") {
   await waitForControlUiRoute(page, { routeId: "agents", pathname: `/settings/agents/${agentId}` });
-  await expectSelectedAgent(page, agentId === "main" ? "Aurod" : "Research");
+  await expectSelectedAgent(page, agentId === "main" ? "Auro" : "Research");
 }
 
 async function chooseAgent(page: Page, name: string | RegExp) {
@@ -140,7 +140,7 @@ suite.define(() => {
             const search = page.locator(".settings-sidebar__search-input");
             await search.focus();
             await gateway.resolveDeferred("agents.list");
-            await expectSelectedAgent(page, "Aurod");
+            await expectSelectedAgent(page, "Auro");
             expect(await search.evaluate((element) => element === document.activeElement)).toBe(
               true,
             );
@@ -149,7 +149,7 @@ suite.define(() => {
               defaultId: "main",
               mainKey: "main",
               scope: "per-sender",
-              agents: scenario === "no agents" ? [] : [{ id: "main", name: "Aurod" }],
+              agents: scenario === "no agents" ? [] : [{ id: "main", name: "Auro" }],
             });
             await expect.poll(() => trigger.isDisabled()).toBe(true);
           }
@@ -168,7 +168,7 @@ suite.define(() => {
 
       const picker = page.locator("aurotrone-agent-select");
       await picker.locator(".agent-select__trigger").press("Enter");
-      const selectedOption = picker.getByRole("option", { name: /^Aurod(?:,|$)/ });
+      const selectedOption = picker.getByRole("option", { name: /^Auro(?:,|$)/ });
       await expect
         .poll(() =>
           selectedOption.evaluate(
@@ -203,7 +203,7 @@ suite.define(() => {
       await page.keyboard.press("Escape");
       await expectSidebarPickerOnly(page);
 
-      await chooseAgent(page, /^Aurod(?:,|$)/);
+      await chooseAgent(page, /^Auro(?:,|$)/);
       await expectAgentRoute(page, "main");
       await page.locator(".agents-page-menu__trigger").click();
       await expect
@@ -230,7 +230,7 @@ suite.define(() => {
       expect(subscription.params).toMatchObject({ key: "agent:main:main" });
       await expect
         .poll(async () => (await page.locator(".sidebar-agent-card__name").textContent())?.trim())
-        .toBe("Aurod");
+        .toBe("Auro");
     });
   });
 

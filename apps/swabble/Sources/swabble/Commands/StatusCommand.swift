@@ -18,7 +18,7 @@ struct StatusCommand: CLICommand {
 
     mutating func run() async throws {
         let cfg = try? ConfigLoader.load(at: self.configURL)
-        let wake = cfg?.wake.word ?? "aurod"
+        let wake = cfg?.wake.word ?? "auro"
         let wakeEnabled = cfg?.wake.enabled ?? false
         let latest = await TranscriptsStore.shared.latest().suffix(3)
         print("wake: \(wakeEnabled ? wake : "disabled")")

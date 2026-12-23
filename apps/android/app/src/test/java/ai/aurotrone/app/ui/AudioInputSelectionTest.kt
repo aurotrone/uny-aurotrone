@@ -8,7 +8,7 @@ import ai.aurotrone.app.SecurePrefs
 import ai.aurotrone.app.bindNodeRuntimeTestFixture
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
 import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.voice.audioInputDeviceKey
 import android.content.Context
 import android.media.AudioDeviceInfo
@@ -165,7 +165,7 @@ class AudioInputSelectionTest {
     val model = MainViewModel(app, prefs, SavedStateHandle())
     models.put("voice", model)
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         SettingsDetailScreen(viewModel = model, route = SettingsRoute.Voice, onBack = {})
       }
     }

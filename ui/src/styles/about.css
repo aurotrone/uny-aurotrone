@@ -19,7 +19,7 @@
   height: 100%;
 }
 
-.about-identity__aurod {
+.about-identity__auro {
   position: relative;
   flex: 0 0 auto;
   width: 112px;
@@ -32,7 +32,7 @@
   transition: transform 160ms ease;
 }
 
-.about-identity__aurod::before {
+.about-identity__auro::before {
   content: "";
   position: absolute;
   inset: -14% -8% -4%;
@@ -45,20 +45,20 @@
   pointer-events: none;
 }
 
-.about-identity__aurod:hover {
+.about-identity__auro:hover {
   transform: translateY(-2px) scale(1.02);
 }
 
-.about-identity__aurod:active {
+.about-identity__auro:active {
   transform: translateY(0) scale(0.97);
 }
 
-.about-identity__aurod:focus-visible {
+.about-identity__auro:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
 
-.about-identity__aurod .lobster-pet__svg {
+.about-identity__auro .lobster-pet__svg {
   position: relative;
   width: 100%;
   height: 100%;
@@ -66,22 +66,22 @@
   animation-delay: var(--lob-breathe-delay, 0s);
 }
 
-.about-identity__aurod .lob-eye-open {
+.about-identity__auro .lob-eye-open {
   animation: lobster-pet-blink-open 5.2s linear infinite;
   animation-delay: var(--lob-blink-delay, 0s);
 }
 
-.about-identity__aurod .lob-eye-closed {
+.about-identity__auro .lob-eye-closed {
   opacity: 0;
   animation: lobster-pet-blink-closed 5.2s linear infinite;
   animation-delay: var(--lob-blink-delay, 0s);
 }
 
-.about-identity__aurod .lob-auro--r {
-  animation: about-aurod-wave 11s ease-in-out infinite;
+.about-identity__auro .lob-auro--r {
+  animation: about-auro-wave 11s ease-in-out infinite;
 }
 
-@keyframes about-aurod-wave {
+@keyframes about-auro-wave {
   0%,
   82%,
   100% {
@@ -96,11 +96,11 @@
   }
 }
 
-.about-identity__aurod--wave .lob-auro--r {
-  animation: about-aurod-poke-wave 1.4s ease-in-out;
+.about-identity__auro--wave .lob-auro--r {
+  animation: about-auro-poke-wave 1.4s ease-in-out;
 }
 
-@keyframes about-aurod-poke-wave {
+@keyframes about-auro-poke-wave {
   0%,
   100% {
     transform: translateY(0) rotate(0deg);
@@ -187,11 +187,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .about-identity__aurod,
-  .about-identity__aurod .lobster-pet__svg,
-  .about-identity__aurod .lob-eye-open,
-  .about-identity__aurod .lob-eye-closed,
-  .about-identity__aurod .lob-auro--r {
+  .about-identity__auro,
+  .about-identity__auro .lobster-pet__svg,
+  .about-identity__auro .lob-eye-open,
+  .about-identity__auro .lob-eye-closed,
+  .about-identity__auro .lob-auro--r {
     animation: none;
     transition: none;
   }
@@ -216,7 +216,7 @@
 }
 
 @media (max-width: 560px) {
-  .about-identity__aurod {
+  .about-identity__auro {
     width: 96px;
   }
 

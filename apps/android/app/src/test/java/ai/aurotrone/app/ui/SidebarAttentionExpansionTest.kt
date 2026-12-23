@@ -2,7 +2,7 @@ package ai.aurotrone.app.ui
 
 import ai.aurotrone.app.i18n.NativeStringResources
 import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -145,7 +145,7 @@ class SidebarAttentionExpansionTest {
     composeRule.setContent {
       inputModeManager = LocalInputModeManager.current
       focusManager = LocalFocusManager.current
-      AuroDesignTheme {
+      AuroTheme {
         Column(Modifier.width(280.dp)) {
           SidebarCollapsibleHeader(
             label = "Recent",

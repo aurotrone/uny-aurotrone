@@ -62,8 +62,7 @@ const browserProfilesSchema = z.util.cached(() =>
           driver: z
             .union([
               z.literal("aurotrone"),
-              z.literal("aurod"),
-              z.literal("existing-session"),
+                      z.literal("existing-session"),
               z.literal("extension"),
             ])
             .optional(),

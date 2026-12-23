@@ -212,7 +212,7 @@ message is not processed and must be resent.
 
 ## Hot-reload via Urbit settings store
 
-On first run, Aurotrone copies these settings into the ship's `%settings` agent (desk `moltbot`,
+On first run, Aurotrone copies these settings into the ship's `%settings` agent (desk `Aurotrone`,
 bucket `tlon`), then reads them live from there: `clubPolicy`, `clubRules`, `channelRules`,
 `dmAllowlist`, `groupInviteAllowlist`, `groupChannels`, `defaultAuthorizedShips`,
 `autoDiscoverChannels`, `autoAcceptDmInvites`, `autoAcceptGroupInvites`, `ownerShip`, and

@@ -42,7 +42,7 @@ const result = {
     conversationRef: request.conversationRef,
     messageId: "reef-inbound-1",
     replyToId: "reef-outbound-1",
-    text: "hello aurod",
+    text: "hello auro",
     timestamp: 300,
   },
 };

@@ -3,7 +3,7 @@ package ai.aurotrone.app.ui.chat
 import ai.aurotrone.app.chat.ChatMessageContent
 import ai.aurotrone.app.chat.ChatReactionSummary
 import ai.aurotrone.app.gateway.MessageReactionSummaryIdentitiesItem
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
@@ -71,7 +71,7 @@ class ChatReactionPickerViewportTest {
     val actions = mutableListOf<Triple<String, String, Boolean>>()
     composeRule.setContent {
       CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
-        AuroDesignTheme {
+        AuroTheme {
           ChatBubble(
             messageId = "local-reply",
             entryId = "saved-reply",

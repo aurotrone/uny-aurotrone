@@ -4,7 +4,7 @@ import ai.aurotrone.app.chat.ChatQuestionPrompt
 import ai.aurotrone.app.gateway.Question
 import ai.aurotrone.app.gateway.QuestionOption
 import ai.aurotrone.app.gateway.QuestionRecord
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -46,7 +46,7 @@ class ChatQuestionCardAccessibilityTest {
     var prompt by mutableStateOf(questionPrompt(multiSelect = false, message = message))
     var submitted: Map<String, List<String>>? = null
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         ChatQuestionCard(
           prompt = prompt,
           onDraftChanged = { _, update -> prompt = prompt.copy(draft = update(prompt.draft)) },
@@ -101,7 +101,7 @@ class ChatQuestionCardAccessibilityTest {
     var prompt by mutableStateOf(questionPrompt(multiSelect = true, message = questionText))
     var submitted: Map<String, List<String>>? = null
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         ChatQuestionCard(
           prompt = prompt,
           onDraftChanged = { _, update -> prompt = prompt.copy(draft = update(prompt.draft)) },

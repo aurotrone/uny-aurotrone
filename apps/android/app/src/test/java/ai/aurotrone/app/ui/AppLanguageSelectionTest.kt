@@ -7,7 +7,7 @@ import ai.aurotrone.app.SecurePrefs
 import ai.aurotrone.app.currentAppLanguage
 import ai.aurotrone.app.i18n.NativeStringResources
 import ai.aurotrone.app.setAppLanguage
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.mutableStateOf
@@ -144,7 +144,7 @@ class AppLanguageSelectionTest {
   private fun showAppearance() {
     composeRule.setContent {
       if (mounted.value) {
-        AuroDesignTheme {
+        AuroTheme {
           SettingsDetailScreen(viewModel = model, route = SettingsRoute.Appearance, onBack = {})
         }
       }

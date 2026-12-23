@@ -1,6 +1,6 @@
 package ai.aurotrone.app.ui.chat
 
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -41,7 +41,7 @@ class ChatSourcePreviewAccessibilityTest {
         ),
       )
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         ChatSourcePreviews(sources, config = null, loadFavicon = { _, _ -> null })
       }
     }

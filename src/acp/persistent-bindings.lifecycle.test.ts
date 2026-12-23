@@ -158,8 +158,8 @@ describe("ensureConfiguredAcpBindingSession", () => {
   });
 
   it("reinitializes a matching session when the stored ACP session is in error state", async () => {
-    const spec = createPersistentSpec({ cwd: "/home/bob/aurod" });
-    const sessionKey = mockReadySession({ spec, cwd: "/home/bob/aurod", state: "error" });
+    const spec = createPersistentSpec({ cwd: "/home/bob/auro" });
+    const sessionKey = mockReadySession({ spec, cwd: "/home/bob/auro", state: "error" });
     expect(await ensure(spec)).toEqual({ ok: true, sessionKey });
     expect(managerMocks.closeSession).toHaveBeenCalledTimes(1);
     expect(managerMocks.initializeSession).toHaveBeenCalledTimes(1);

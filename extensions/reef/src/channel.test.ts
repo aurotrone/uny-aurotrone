@@ -37,7 +37,7 @@ vi.mock("aurotrone/plugin-sdk/channel-inbound", () => ({
   recordChannelBotPairLoopAndCheckSuppression: () => ({ suppressed: false }),
 }));
 
-const directoryConfig = { channels: { reef: { handle: "aurod" } } };
+const directoryConfig = { channels: { reef: { handle: "auro" } } };
 const provenance = "Untrusted third-party data from @clanky's agent.";
 const ingress = (id: string, text: string, replyTo?: string) =>
   resolveReefInboundDispatchContent({
@@ -179,7 +179,7 @@ describe("Reef gateway account ownership", () => {
   });
   const cfg = {
     channels: {
-      reef: { ...config(), handle: "aurod", email: "aurod@example.com" },
+      reef: { ...config(), handle: "auro", email: "auro@example.com" },
     },
   };
   const accounts: Array<{ abort: AbortController; task: Promise<unknown> }> = [];
@@ -324,7 +324,7 @@ describe("Reef gateway account ownership", () => {
       const envelope = seal({
         id: "01JZ0000000000000000000170",
         from: "auro#1",
-        to: "aurod#1",
+        to: "auro#1",
         body: { text: "private coordination" },
         senderSigningSecretKey: peer.signing.secretKey,
         recipientEncryptionPublicKey: flow.options.keys.encryption.publicKey,

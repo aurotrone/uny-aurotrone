@@ -190,7 +190,7 @@ main model can read the screenshot directly.
   the implicit default profile and for profiles created with
   `aurotrone browser create-profile`, writing the chosen `cdpPort` into the
   config. A profile you declare by hand must set `cdpPort` itself, or `cdpUrl`
-  for a remote endpoint: the schema rejects an `aurotrone` or `aurod` profile
+  for a remote endpoint: the schema rejects an `aurotrone` or `auro` profile
   that sets neither with `Profile must set cdpPort or cdpUrl`.
   `existing-session` profiles use `cdpUrl` unless valid endpoint arguments in
   `mcpArgs` override it; see [Custom Chrome MCP launch](/tools/browser/existing-session#custom-chrome-mcp-launch).

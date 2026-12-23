@@ -13,7 +13,7 @@ import ai.aurotrone.app.chat.ChatController
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
 import ai.aurotrone.app.drainWithMainLooper
 import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.graphics.Bitmap
@@ -173,7 +173,7 @@ class ChatCompletedWorkLayoutTest {
     // Select through the real owner rather than changing the shared screenshot session constant.
     model.switchChatSession(SESSION, "main")
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Box(Modifier.size(width = 360.dp, height = 800.dp).background(AuroTheme.colors.canvas).clipToBounds()) {
           if (chatVisible.value) {
             ChatScreen(

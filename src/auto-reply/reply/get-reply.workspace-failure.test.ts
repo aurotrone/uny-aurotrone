@@ -25,9 +25,9 @@ const actualWorkspace = await vi.importActual<typeof import("../../agents/worksp
   "../../agents/workspace.js",
 );
 const aliasError = new WorkspaceAliasRepointedError({
-  aliasPath: "/home/user/aurod",
-  storedWorkspacePath: "/home/user/aurod-old",
-  currentWorkspacePath: "/srv/data/aurod",
+  aliasPath: "/home/user/auro",
+  storedWorkspacePath: "/home/user/auro-old",
+  currentWorkspacePath: "/srv/data/auro",
 });
 
 beforeEach(() => {
@@ -39,7 +39,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 it.each([
   [aliasError, "aurotrone doctor"],
-  [new WorkspaceVanishedError({ workspaceDir: "/home/user/aurod" }), "workspace is missing"],
+  [new WorkspaceVanishedError({ workspaceDir: "/home/user/auro" }), "workspace is missing"],
 ] as const)("reports %s without exposing workspace paths", async (error, notice) => {
   vi.mocked(ensureAgentWorkspace).mockRejectedValueOnce(error);
   const reply = await getReplyFromConfig(buildGetReplyCtx(), undefined, {});

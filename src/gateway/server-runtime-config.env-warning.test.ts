@@ -21,7 +21,7 @@ describe("Gateway legacy environment warning", () => {
       vi.stubEnv(key, undefined);
     }
     for (const key of Object.keys(process.env)) {
-      if (key.startsWith("AUROTRONE_") || key.startsWith("MOLTBOT_")) {
+      if (key.startsWith("LEGACY_")) {
         vi.stubEnv(key, undefined);
       }
     }
@@ -33,14 +33,14 @@ describe("Gateway legacy environment warning", () => {
   });
 
   it("warns with counts and prefixes instead of secret-shaped env names", async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "old-token");
-    vi.stubEnv("MOLTBOT_GATEWAY_PASSWORD", "old-password");
-    vi.stubEnv("AUROTRONE_MALICIOUS\nforged", "old-value");
+    vi.stubEnv("LEGACY_GATEWAY_TOKEN", "old-token");
+    vi.stubEnv("LEGACY_GATEWAY_PASSWORD", "old-password");
+    vi.stubEnv("LEGACY_MALICIOUS\nforged", "old-value");
     await resolve();
 
     expect(emitWarning).toHaveBeenCalledOnce();
     const [message, options] = emitWarning.mock.calls.at(0) ?? [];
-    expect(message).toContain("Legacy AUROTRONE_*, MOLTBOT_* environment variables");
+    expect(message).toContain("Legacy LEGACY_ environment variables");
     expect(message).toContain("3 total");
     expect(message).toContain("replacing the legacy prefix with AUROTRONE_");
     expect(message).not.toContain("GATEWAY_TOKEN");
@@ -62,7 +62,7 @@ describe("Gateway legacy environment warning", () => {
   it("warns only once after a successful emit", async () => {
     vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "old-token");
     await resolve();
-    vi.stubEnv("MOLTBOT_GATEWAY_TOKEN", "old-token");
+    vi.stubEnv("LEGACY_GATEWAY_TOKEN", "old-token");
     await resolve();
 
     expect(emitWarning).toHaveBeenCalledOnce();

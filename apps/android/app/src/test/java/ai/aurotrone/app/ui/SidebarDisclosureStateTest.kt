@@ -13,7 +13,7 @@ import ai.aurotrone.app.SessionCatalogState
 import ai.aurotrone.app.bindNodeRuntimeTestFixture
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
 import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.provider.Settings
 import androidx.compose.runtime.mutableStateOf
@@ -183,7 +183,7 @@ class SidebarDisclosureStateTest {
   private fun showSidebar() {
     composeRule.setContent {
       if (mounted.value) {
-        AuroDesignTheme {
+        AuroTheme {
           AurotroneSidebar(
             viewModel = model,
             agents = emptyList(),

@@ -2,7 +2,7 @@ package ai.aurotrone.app.ui
 
 import ai.aurotrone.app.GatewayChannelsSummary
 import ai.aurotrone.app.GatewaySummaryState
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -32,7 +32,7 @@ class ChannelsSettingsScreenTest {
     var refreshes = 0
     composeRule.setContent {
       if (mounted) {
-        AuroDesignTheme {
+        AuroTheme {
           ChannelsSettingsScreen(state = state, isConnected = connected, onRefresh = { refreshes++ }, onBack = {})
         }
       }

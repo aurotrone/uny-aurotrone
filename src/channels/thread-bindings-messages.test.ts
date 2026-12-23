@@ -44,11 +44,11 @@ describe("thread-binding names", () => {
     const intro = resolveThreadBindingIntroText({
       agentId: "codex",
       idleTimeoutMs: 24 * 60 * 60 * 1000,
-      sessionCwd: "/home/bob/aurod",
+      sessionCwd: "/home/bob/auro",
       sessionDetails: ["session ids: pending (available after the first reply)"],
     });
 
-    expect(intro).toContain("\ncwd: /home/bob/aurod\nsession ids: pending");
+    expect(intro).toContain("\ncwd: /home/bob/auro\nsession ids: pending");
   });
 
   it("does not split surrogate pairs at native name limits", () => {

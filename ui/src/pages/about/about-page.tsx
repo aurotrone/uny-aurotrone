@@ -21,14 +21,14 @@ const AUROD_WAVE_MS = 1400;
 export function AboutPage() {
   const context = useApplication();
   const gateway = createMemo(() => projectGateway(context.gateway));
-  const [aurodWaving, setAurodWaving] = createSignal(false);
-  const waveReset = createTimeout(() => setAurodWaving(false), AUROD_WAVE_MS);
+  const [auroWaving, setAuroWaving] = createSignal(false);
+  const waveReset = createTimeout(() => setAuroWaving(false), AUROD_WAVE_MS);
 
-  function pokeAurod() {
-    if (aurodWaving()) {
+  function pokeAuro() {
+    if (auroWaving()) {
       return;
     }
-    setAurodWaving(true);
+    setAuroWaving(true);
     waveReset.schedule();
   }
 
@@ -48,8 +48,8 @@ export function AboutPage() {
         <AboutView
           buildInfo={CONTROL_UI_BUILD_INFO}
           gateway={gatewayBuild()}
-          aurodWaving={aurodWaving()}
-          onPokeAurod={pokeAurod}
+          auroWaving={auroWaving()}
+          onPokeAuro={pokeAuro}
         />
       </SettingsWorkspace>
     </aurotrone-about-page>

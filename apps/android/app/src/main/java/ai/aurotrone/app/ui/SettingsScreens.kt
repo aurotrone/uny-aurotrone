@@ -2503,7 +2503,7 @@ private val aboutLinks =
     AboutLink("Website", "aurotrone.ai", "https://aurotrone.ai"),
     AboutLink("Docs", "docs.aurotrone.ai", "https://docs.aurotrone.ai"),
     AboutLink("GitHub", "github.com/aurotrone/aurotrone", "https://github.com/aurotrone/aurotrone"),
-    AboutLink("Discord", "discord.gg/aurod", "https://aurotrone.ai/discord?from=aurotrone-app-android-about"),
+    AboutLink("Discord", "discord.gg/auro", "https://aurotrone.ai/discord?from=aurotrone-app-android-about"),
   )
 
 @Composable

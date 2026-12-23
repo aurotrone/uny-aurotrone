@@ -471,14 +471,14 @@ describe("/acp command", () => {
 
   it("accepts unicode dash option prefixes in /acp spawn args", async () => {
     const result = await runThreadAcpCommand(
-      "/acp spawn codex \u2014mode oneshot \u2014thread here \u2014cwd /home/bob/aurod \u2014label jeerreview",
+      "/acp spawn codex \u2014mode oneshot \u2014thread here \u2014cwd /home/bob/auro \u2014label jeerreview",
     );
 
     expectReplyText(result, "Spawned ACP session agent:main:acp:", "Bound this thread to");
     expectMockCallFields(hoisted.initializeSessionMock, {
       agent: "codex",
       mode: "oneshot",
-      cwd: "/home/bob/aurod",
+      cwd: "/home/bob/auro",
     });
     expectBindingBindCall({
       placement: "current",

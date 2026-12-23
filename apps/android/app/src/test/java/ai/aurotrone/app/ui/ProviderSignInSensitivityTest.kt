@@ -2,7 +2,7 @@ package ai.aurotrone.app.ui
 
 import ai.aurotrone.app.ProviderAuthController
 import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.provider.Settings
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -120,7 +120,7 @@ class ProviderSignInSensitivityTest {
     val owner = ProviderAuthController(scope, lease, "writer", Json) { authChanged = true }
     controller = owner
     compose.setContent {
-      AuroDesignTheme { ProviderSignInDialog(owner) {} }
+      AuroTheme { ProviderSignInDialog(owner) {} }
     }
     compose.onNodeWithText("Fixture login").performScrollTo().performClick()
 

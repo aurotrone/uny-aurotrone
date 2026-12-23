@@ -22,7 +22,7 @@ title: "Aurotrone"
     />
 </p>
 
-> _"EXFOLIATE! EXFOLIATE!"_ — A space lobster, probably
+> _"Hello! Hello!"_ — A space lobster, probably
 
 <p align="center">
   <strong>Your AI assistant, on your own hardware, in every chat app you already use.</strong><br />

@@ -18,7 +18,7 @@ import ai.aurotrone.app.gateway.QuestionListResult
 import ai.aurotrone.app.gateway.QuestionRecord
 import ai.aurotrone.app.gateway.QuestionSecretStore
 import ai.aurotrone.app.gateway.QuestionSecretStoreExisting
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.os.Looper
 import android.provider.Settings
@@ -160,7 +160,7 @@ class ChatQuestionDraftLayoutTest {
         }
       }
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         InterceptPlatformTextInput(interceptor) {
           ChatQuestionCard(
             prompt = prompt,
@@ -294,7 +294,7 @@ class ChatQuestionDraftLayoutTest {
     viewModelStore.put("chat", viewModel)
     viewModel.enterScreenshotFixtureMode(AndroidScreenshotScene.Chat)
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Box(Modifier.size(width = 360.dp, height = 800.dp).clipToBounds()) {
           ChatScreen(
             viewModel = viewModel,

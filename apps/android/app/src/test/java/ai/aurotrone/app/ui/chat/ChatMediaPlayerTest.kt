@@ -10,7 +10,7 @@ import ai.aurotrone.app.gateway.GatewayLoadedMedia
 import ai.aurotrone.app.gateway.GatewayMediaKind
 import ai.aurotrone.app.gateway.GatewaySession
 import ai.aurotrone.app.gateway.testDeviceIdentityStore
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.graphics.Bitmap
@@ -130,7 +130,7 @@ class ChatMediaPlayerTest {
     val audio = ChatMessageContent(type = "audio", artifactId = "other-audio", fileName = "Field notes.m4a")
     try {
       composeRule.setContent {
-        AuroDesignTheme {
+        AuroTheme {
           Box(Modifier.fillMaxSize().background(AuroTheme.colors.canvas).padding(16.dp)) {
             if (visible.value) {
               ChatBubble(
@@ -278,7 +278,7 @@ class ChatMediaPlayerTest {
       )
       runBlocking { withTimeout(5_000) { connected.await() } }
       composeRule.setContent {
-        AuroDesignTheme {
+        AuroTheme {
           if (visible.value) {
             ChatMediaPlayerCard(
               content = ChatMessageContent(type = "audio", artifactId = "buffered-audio", fileName = "Tone.wav", mimeType = "audio/wav"),
@@ -368,7 +368,7 @@ class ChatMediaPlayerTest {
     try {
       blockingSession = composeRule.runOnIdle { MediaSession.Builder(context, probePlayer).build() }
       composeRule.setContent {
-        AuroDesignTheme {
+        AuroTheme {
           Column {
             if (firstVisible.value) {
               Box(Modifier.testTag("first-player")) {

@@ -14,7 +14,7 @@ import ai.aurotrone.app.SecurePrefs
 import ai.aurotrone.app.bindNodeRuntimeTestFixture
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
 import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Looper
@@ -201,7 +201,7 @@ class DevicePairingConfirmationIdentityTest {
       model.enterScreenshotFixtureMode(AndroidScreenshotScene.Home)
       composeRule.setContent {
         if (mounted.value) {
-          AuroDesignTheme { NodesDevicesSettingsScreen(model, {}) }
+          AuroTheme { NodesDevicesSettingsScreen(model, {}) }
         }
       }
       shadowOf(Looper.getMainLooper()).idle()

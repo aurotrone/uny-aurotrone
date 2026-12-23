@@ -3,7 +3,7 @@ package ai.aurotrone.app.ui.chat
 import ai.aurotrone.app.chat.ChatSessionEntry
 import ai.aurotrone.app.chat.ChatSwarmGroup
 import ai.aurotrone.app.chat.buildChatSwarmGroups
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -45,7 +45,7 @@ class ChatSwarmHeaderLayoutTest {
     assertEquals(label, groups.single().label)
     composeRule.setContent {
       CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale.value)) {
-        AuroDesignTheme {
+        AuroTheme {
           Box(Modifier.width(width.value.dp).padding(horizontal = 16.dp)) {
             ChatSwarmProgress(groups)
           }
@@ -71,7 +71,7 @@ class ChatSwarmHeaderLayoutTest {
   fun shortGroupKeepsInlineCountsAndReflectsWorkerCompletion() {
     val rows = mutableStateOf(groups("qa"))
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Box(Modifier.width(360.dp).padding(horizontal = 16.dp)) {
           ChatSwarmProgress(rows.value)
         }

@@ -2,7 +2,7 @@ package ai.aurotrone.app.ui.chat
 
 import ai.aurotrone.app.chat.ChatMessageContent
 import ai.aurotrone.app.gateway.GatewayLoadedImage
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -135,7 +135,7 @@ class ChatMessageMediaLayoutTest {
     val content = listOf(image(1), ChatMessageContent(text = "A sunny place for herbs."))
     val bytes = fixtureImage(480, 320)
     composeRule.setContent {
-      AuroDesignTheme(dark = dark.value) {
+      AuroTheme(dark = dark.value) {
         Column(
           Modifier
             .fillMaxSize()
@@ -173,7 +173,7 @@ class ChatMessageMediaLayoutTest {
     var peak = 0
     val parts = (1..5).flatMap { listOf(ChatMessageContent(text = "Step $it"), image(it)) }
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         ChatBubble(
           messageId = "loading",
           entryId = null,
@@ -241,7 +241,7 @@ class ChatMessageMediaLayoutTest {
     val text = mutableStateOf("Looks good.")
     val bytes = fixtureImage(480, 320)
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Column(
           Modifier
             .fillMaxSize()
@@ -284,7 +284,7 @@ class ChatMessageMediaLayoutTest {
       val scope = rememberCoroutineScope()
       val navigation = remember { ChatReaderNavigation(scope, pauseFollowing = { pauses++ }) }
       CompositionLocalProvider(LocalChatReaderNavigation provides navigation) {
-        AuroDesignTheme {
+        AuroTheme {
           Column(
             Modifier
               .fillMaxSize()
@@ -319,7 +319,7 @@ class ChatMessageMediaLayoutTest {
     val defaultBytes = fixtureImage(480, 320)
     val imageBytes = dimensions.mapValues { (_, size) -> fixtureImage(size.first, size.second) }
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Column(
           Modifier
             .fillMaxSize()

@@ -11,7 +11,7 @@ import androidx.compose.ui.tooling.preview.Preview
 @Composable
 private fun AuroComponentShowcasePreview() {
   // Preview uses the design-system theme directly so token regressions show up in isolation.
-  AuroDesignTheme {
+  AuroTheme {
     AuroComponentShowcase()
   }
 }

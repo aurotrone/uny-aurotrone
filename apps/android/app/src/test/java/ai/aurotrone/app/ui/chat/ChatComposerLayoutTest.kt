@@ -49,7 +49,7 @@ import ai.aurotrone.app.ui.FoldAwareContent
 import ai.aurotrone.app.ui.TabletopPaneBounds
 import ai.aurotrone.app.ui.UnifiedChatShellScreen
 import ai.aurotrone.app.ui.WindowDisplayFeatureSnapshot
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.testFold
 import ai.aurotrone.app.voice.TalkModeManager
@@ -2325,7 +2325,7 @@ class ChatComposerLayoutTest {
         if (mounted.value) {
           val activity = requireNotNull(LocalActivity.current)
           SideEffect { chatActivity = activity }
-          AuroDesignTheme {
+          AuroTheme {
             Box(Modifier.size(720.dp)) {
               ChatScreen(
                 viewModel = model,
@@ -4212,7 +4212,7 @@ class ChatComposerLayoutTest {
     var committedId: String? = null
     val selectedId = mutableStateOf("off")
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         ChatEffortSliderControl(
           options = options,
           selectedId = selectedId.value,
@@ -4247,7 +4247,7 @@ class ChatComposerLayoutTest {
       )
     var attemptedId: String? = null
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         ChatEffortSliderControl(
           options = options,
           selectedId = "off",
@@ -4270,7 +4270,7 @@ class ChatComposerLayoutTest {
     val selectedId = mutableStateOf("off")
     val options = listOf(ChatThinkingLevelOption("off", "Off"), ChatThinkingLevelOption("high", "High"))
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         ChatEffortSliderControl(options, selectedId.value, true) { selectedId.value = it }
       }
     }
@@ -4293,7 +4293,7 @@ class ChatComposerLayoutTest {
         ChatThinkingLevelOption("high", "High"),
       )
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         ChatEffortSliderControl(options, selectedId.value, true) { selectedId.value = it }
       }
     }
@@ -4305,7 +4305,7 @@ class ChatComposerLayoutTest {
   @Test
   fun singleEffortOptionDoesNotClaimAnUnknownSelection() {
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         ChatEffortSliderControl(
           options = listOf(ChatThinkingLevelOption(id = "high", label = "High")),
           selectedId = "future-effort",
@@ -6607,7 +6607,7 @@ class ChatComposerLayoutTest {
           LocalLayoutDirection provides layoutDirection(),
           LocalChatImageDecodeDispatcher provides imageDecodeDispatcher,
         ) {
-          AuroDesignTheme {
+          AuroTheme {
             renderedCanvasColor = AuroTheme.colors.canvas
             renderedSheetColor = AuroTheme.colors.surface
             renderedPopoverColor = AuroTheme.colors.surfaceRaised

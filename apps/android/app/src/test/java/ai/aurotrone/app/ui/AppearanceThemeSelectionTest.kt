@@ -4,7 +4,7 @@ import ai.aurotrone.app.AppearanceThemeFamily
 import ai.aurotrone.app.MainViewModel
 import ai.aurotrone.app.NodeApp
 import ai.aurotrone.app.SecurePrefs
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -46,7 +46,7 @@ class AppearanceThemeSelectionTest {
     models.put("appearance", viewModel)
     try {
       composeRule.setContent {
-        AuroDesignTheme {
+        AuroTheme {
           SettingsDetailScreen(viewModel, SettingsRoute.Appearance, onBack = {})
         }
       }

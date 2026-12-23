@@ -783,15 +783,15 @@
       "destination": "/nodes/camera"
     },
     {
-      "source": "/aurod",
+      "source": "/auro",
       "destination": "/start/aurotrone"
     },
     {
-      "source": "/start/aurod",
+      "source": "/auro",
       "destination": "/start/aurotrone"
     },
     {
-      "source": "/start/aurod/",
+      "source": "/auro/",
       "destination": "/start/aurotrone"
     },
     {
@@ -799,7 +799,7 @@
       "destination": "/channels/pairing"
     },
     {
-      "source": "/aurodhub",
+      "source": "/aurohubcli",
       "destination": "/aurohub"
     },
     {
@@ -807,7 +807,7 @@
       "destination": "/aurohub"
     },
     {
-      "source": "/tools/aurodhub",
+      "source": "/tools/aurohubcli",
       "destination": "/aurohub"
     },
     {
@@ -2078,7 +2078,6 @@
                   "start/why-aurotrone/secrets",
                   "start/why-aurotrone/versioned-state-guarded-upgrades",
                   "start/why-aurotrone/provenance",
-                  "start/why-aurotrone/aurotrone-and-hermes-agent",
                   "concepts/features",
                   "start/hubs",
                   "start/docs-directory"
@@ -2140,7 +2139,6 @@
                     "pages": [
                       "install/migrating",
                       "install/migrating-claude",
-                      "install/migrating-hermes",
                       "prose"
                     ]
                   },

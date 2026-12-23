@@ -8,7 +8,7 @@ import ai.aurotrone.app.SecurePrefs
 import ai.aurotrone.app.appearanceAccentPalette
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
 import ai.aurotrone.app.gateway.GatewayMethod
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroPrimaryButton
 import ai.aurotrone.app.ui.design.AuroTextField
 import android.accessibilityservice.AccessibilityServiceInfo
@@ -140,7 +140,7 @@ class SettingsDetailInsetsTest {
       models.put("gateway", viewModel)
       ReflectionHelpers.getField<MutableStateFlow<NodeRuntime?>>(viewModel, "runtimeRef").value = runtime
       composeRule.setContent {
-        AuroDesignTheme {
+        AuroTheme {
           SettingsDetailScreen(viewModel, SettingsRoute.Gateway, onBack = {})
         }
       }
@@ -749,7 +749,7 @@ class SettingsDetailInsetsTest {
     try {
       composeRule.setContent {
         density = LocalDensity.current.density
-        AuroDesignTheme {
+        AuroTheme {
           Box(Modifier.fillMaxSize().testTag("appearance-host")) {
             SettingsDetailScreen(viewModel, SettingsRoute.Appearance, onBack = {})
           }
@@ -1008,7 +1008,7 @@ class SettingsDetailInsetsTest {
           fixture.view = view
           fixture.observedBottomInsets = imeBottom to safeBottom
         }
-        AuroDesignTheme {
+        AuroTheme {
           wrapContent {
             SettingsDetailScreen(viewModel, SettingsRoute.SystemAgent, onBack = {})
           }
@@ -1196,7 +1196,7 @@ class SettingsDetailInsetsTest {
         view = localView
         observedBottomInsets = imeBottom to safeBottom
       }
-      AuroDesignTheme {
+      AuroTheme {
         Box(Modifier.fillMaxSize().testTag("settings-host")) {
           FoldAwareContent(features) {
             Box(Modifier.fillMaxSize().testTag("settings-pane")) {

@@ -24,7 +24,7 @@ vi.mock("../../components/aurotrone-id/mention-invite-dialog.tsx", () => ({
   ),
 }));
 
-const peter = { profileId: "profile-peter", displayName: "Peter Steinberger", online: true };
+const sam = { profileId: "profile-sam", displayName: "Sam Carter", online: true };
 function expectSearch(view: ReturnType<typeof composerFixture>, query: string) {
   expect(view.request).toHaveBeenLastCalledWith(
     "users.mentionable",
@@ -217,15 +217,15 @@ describe.each(["chat", "new-session"] as const)("%s human mentions", (kind) => {
           ["@", "@"],
           ["@Peter", "Peter"],
           ["@Peter ", " "],
-          ["@Peter Steinberger", "Steinberger"],
+          ["@Sam Carter", "Carter"],
         ] as const) {
           await view.search(input, { data });
           expect(view.options()).toHaveLength(1);
           expect(view.value().mentions).toEqual([]);
         }
-        expectSearch(view, "Peter Steinberger");
+        expectSearch(view, "Sam Carter");
       } else {
-        await view.search("@Peter Steinberger");
+        await view.search("@Sam Carter");
         const textarea = view.query<HTMLTextAreaElement>("textarea")!;
         for (const caret of position === "original end" ? [6, 18] : [6]) {
           textarea.setSelectionRange(caret, caret);
@@ -234,24 +234,24 @@ describe.each(["chat", "new-session"] as const)("%s human mentions", (kind) => {
           expect(view.query(".mention-menu")).not.toBeNull();
         }
         if (position === "edited name part") {
-          await view.search("@Peterx Steinberger", { start: 6, caret: 7, data: "x" });
+          await view.search("@Samx Carter", { start: 6, caret: 7, data: "x" });
         }
       }
       expect(view.key(position === "typed name" ? "Tab" : "Enter").defaultPrevented).toBe(true);
-      view.expectValue("@Peter Steinberger ", [mention(peter.profileId, 0, 18)]);
+      view.expectValue("@Sam Carter ", [mention(sam.profileId, 0, 18)]);
       expect(view.send).not.toHaveBeenCalled();
       if (position !== "typed name") {
         return;
       }
-      expect(view.query<HTMLTextAreaElement>("textarea")!.value).toContain("@Peter Steinberger");
-      view.edit("Peter Steinberger ", {
+      expect(view.query<HTMLTextAreaElement>("textarea")!.value).toContain("@Sam Carter");
+      view.edit("Sam Carter ", {
         start: 0,
         end: 1,
         caret: 0,
         inputType: "deleteContentForward",
         data: null,
       });
-      view.expectValue("Peter Steinberger ", []);
+      view.expectValue("Sam Carter ", []);
       view.key("Enter");
       expect(view.send).toHaveBeenCalledWith(view.value());
     },
@@ -332,12 +332,12 @@ describe.each(["chat", "new-session"] as const)("%s human mentions", (kind) => {
 
   if (kind === "new-session") {
     it.each([
-      "`@Peter Steinberger",
-      "```\n@Peter Steinberger",
-      "~~~ts\n@Peter Steinberger",
-      "    @Peter Steinberger",
-      "> @Peter Steinberger",
-      "/command @Peter Steinberger",
+      "`@Sam Carter",
+      "```\n@Sam Carter",
+      "~~~ts\n@Sam Carter",
+      "    @Sam Carter",
+      "> @Sam Carter",
+      "/command @Sam Carter",
     ])("keeps %j as plain text", async (text) => {
       const view = composerFixture(kind);
       await view.search(text);
@@ -347,14 +347,14 @@ describe.each(["chat", "new-session"] as const)("%s human mentions", (kind) => {
 
     it("keeps a mention inside a closed multi-backtick code span as text", async () => {
       const view = composerFixture(kind);
-      const text = "Example ``code @Peter Steinberger``";
+      const text = "Example ``code @Sam Carter``";
       await view.search(text, { caret: text.length - 2 });
       expect(view.request).not.toHaveBeenCalled();
       expect(view.value().mentions).toEqual([]);
     });
 
     it("sends a full name without recipients when no person was selected", async () => {
-      const draft = "@Peter Steinberger";
+      const draft = "@Sam Carter";
       const view = composerFixture(kind);
       await view.search("@Peter", { data: "@Peter" });
       await view.search(draft, { data: draft.slice("@Peter".length) });
@@ -420,15 +420,15 @@ it.each(["chat", "new-session"] as const)(
     await vi.dynamicImportSettled();
     await vi.advanceTimersByTimeAsync(0);
     expect(view.value().mentions).toEqual([
-      { profileId: peter.profileId, start: 0, end: 18, access: "read" },
+      { profileId: sam.profileId, start: 0, end: 18, access: "read" },
     ]);
-    expect(view.container.textContent).toContain("Invite Peter Steinberger");
+    expect(view.container.textContent).toContain("Invite Sam Carter");
     view.query<HTMLButtonElement>(".chat-invite-access button")!.click();
     await vi.dynamicImportSettled();
     chooseInviteOption(view.container, 1);
     await vi.advanceTimersByTimeAsync(0);
     expect(view.value().mentions[0]?.access).toBe("suggest");
-    await view.search("@Peter Steinberger @Peter");
+    await view.search("@Sam Carter @Peter");
     view.key("Enter");
     expect(view.value().mentions.map((entry) => entry.access)).toEqual(["suggest", "suggest"]);
     view.key("Enter");
@@ -441,8 +441,8 @@ it.each(["new-session"] as const)(
   async (kind) => {
     const view = composerFixture(
       kind,
-      "@Peter Steinberger ",
-      [{ profileId: peter.profileId, start: 0, end: 18, access: "suggest" }],
+      "@Sam Carter ",
+      [{ profileId: sam.profileId, start: 0, end: 18, access: "suggest" }],
       undefined,
       true,
     );
@@ -465,7 +465,7 @@ it.each(["new-session"] as const)(
 it.each([
   { advertised: true, user: peter, members: undefined, invite: false },
   { advertised: false, user: invitable, members: undefined, invite: false },
-  { advertised: true, user: invitable, members: [{ identityId: peter.profileId }], invite: false },
+  { advertised: true, user: invitable, members: [{ identityId: sam.profileId }], invite: false },
   { advertised: true, user: invitable, members: [], invite: true },
 ])(
   "shows invitation=$invite with advertisement=$advertised and members=$members",
@@ -481,7 +481,7 @@ it.each([
     await vi.advanceTimersByTimeAsync(0);
     expect(Boolean(view.query(".chat-invite-access"))).toBe(invite);
     expect(view.value().mentions).toEqual([
-      { ...mention(peter.profileId, 0, 18), ...(invite ? { access: "read" } : {}) },
+      { ...mention(sam.profileId, 0, 18), ...(invite ? { access: "read" } : {}) },
     ]);
     if (!members) {
       view.key("Enter");
@@ -493,16 +493,16 @@ it.each([
 it("normalizes a recovered invitation before an unchanged draft is submitted", async () => {
   const view = composerFixture(
     "chat",
-    "@Peter Steinberger ",
-    [{ profileId: peter.profileId, start: 0, end: 18, access: "send" }],
+    "@Sam Carter ",
+    [{ profileId: sam.profileId, start: 0, end: 18, access: "send" }],
     undefined,
     true,
   );
-  view.setMembers([{ identityId: peter.profileId }]);
+  view.setMembers([{ identityId: sam.profileId }]);
   view.key("Enter");
   expect(view.send).toHaveBeenCalledWith({
-    draft: "@Peter Steinberger ",
-    mentions: [{ profileId: peter.profileId, start: 0, end: 18 }],
+    draft: "@Sam Carter ",
+    mentions: [{ profileId: sam.profileId, start: 0, end: 18 }],
   });
 });
 

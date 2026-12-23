@@ -7,7 +7,7 @@ import ai.aurotrone.app.NodeRuntime
 import ai.aurotrone.app.SecurePrefs
 import ai.aurotrone.app.bindNodeRuntimeTestFixture
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.provider.Settings
 import android.view.View
@@ -133,7 +133,7 @@ class WorkspaceBottomInsetsTest {
         view = localView
         observedBottom = bottom
       }
-      AuroDesignTheme {
+      AuroTheme {
         Box(Modifier.fillMaxSize().testTag("window")) {
           val padding = if (consumeBottom) Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) else Modifier
           Box(Modifier.fillMaxSize().then(padding)) {

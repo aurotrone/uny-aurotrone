@@ -1,6 +1,6 @@
 package ai.aurotrone.app.ui.chat
 
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
@@ -129,7 +129,7 @@ class ChatMarkdownListLayoutTest {
   private fun show() {
     composeRule.setContent {
       CompositionLocalProvider(LocalDensity provides Density(1f, fontScale.value)) {
-        AuroDesignTheme(dark = true) {
+        AuroTheme(dark = true) {
           Box(
             Modifier
               .size(360.dp, 800.dp)

@@ -10,7 +10,7 @@ import ai.aurotrone.app.bindNodeRuntimeTestFixture
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
 import ai.aurotrone.app.i18n.NativeStringResources
 import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.graphics.Bitmap
@@ -81,7 +81,7 @@ class SidebarCollapsibleHeaderTest {
       composeRule.setContent {
         if (mounted.value) {
           DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
-            AuroDesignTheme {
+            AuroTheme {
               AurotroneSidebar(
                 viewModel = model,
                 agents = emptyList(),
@@ -155,7 +155,7 @@ class SidebarCollapsibleHeaderTest {
       )
     try {
       composeRule.setContent {
-        AuroDesignTheme {
+        AuroTheme {
           Column(Modifier.width(280.dp).verticalScroll(rememberScrollState())) {
             SidebarCollapsibleHeader(
               label = nativeString("Recent"),

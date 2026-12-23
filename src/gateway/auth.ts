@@ -53,7 +53,7 @@ import {
 } from "./trusted-proxy-delegation.js";
 export { resolveGatewayAuth, type ResolvedGatewayAuth } from "./auth-resolve.js";
 const LEGACY_AUROTRONE_ENV_NOTE =
-  " Legacy AUROTRONE_* and MOLTBOT_* environment variables are ignored; use AUROTRONE_* names.";
+  " Legacy environment variables are ignored; use AUROTRONE_* names.";
 
 export type GatewayAuthResult = {
   ok: boolean;

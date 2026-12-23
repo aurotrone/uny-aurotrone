@@ -10,7 +10,7 @@ import ai.aurotrone.app.closeNodeRuntimeTestFixture
 import ai.aurotrone.app.drainWithMainLooper
 import ai.aurotrone.app.gateway.GatewayRegistryEntry
 import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.graphics.Bitmap
 import android.provider.Settings
@@ -93,7 +93,7 @@ class SessionsScreenDeletionTest {
       Settings.Global.putFloat(app.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
       composeRule.setContent {
         if (mounted.value) {
-          AuroDesignTheme(dark = false) {
+          AuroTheme(dark = false) {
             SessionsScreen(model, showSidebarButton = false, onOpenSidebar = {}, onOpenChat = {})
           }
         }

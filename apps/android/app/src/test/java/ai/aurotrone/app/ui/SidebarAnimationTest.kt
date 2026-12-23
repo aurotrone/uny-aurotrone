@@ -1,6 +1,6 @@
 package ai.aurotrone.app.ui
 
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -58,7 +58,7 @@ class SidebarAnimationTest {
     var contentX = 0f
     composeRule.setContent {
       CompositionLocalProvider(LocalLayoutDirection provides direction) {
-        AuroDesignTheme {
+        AuroTheme {
           val drawer = rememberDrawerState(DrawerValue.Closed)
           val coroutineScope = rememberCoroutineScope()
           background = AuroTheme.colors.canvas

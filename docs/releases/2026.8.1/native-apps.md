@@ -33,7 +33,7 @@ Apple Watch retains messages, approvals, replies, and commands through relaunche
 - Refresh the iPhone Control tab layout [#98582](https://github.com/aurotrone/aurotrone/pull/98582)
 - Refresh iOS and Watch icons with the current Aurotrone mascot [#101411](https://github.com/aurotrone/aurotrone/pull/101411)
 - Add state-aware mascot moods to iOS setup [#108900](https://github.com/aurotrone/aurotrone/pull/108900)
-- Add a mood-aware Aurod mascot to the watch inbox [#109365](https://github.com/aurotrone/aurotrone/pull/109365)
+- Add a mood-aware auro mascot to the watch inbox [#109365](https://github.com/aurotrone/aurotrone/pull/109365)
 - Add agent avatars and more space to the iOS sidebar [#112082](https://github.com/aurotrone/aurotrone/pull/112082)
 - fix(ios): simplify sidebar navigation [#132086](https://github.com/aurotrone/aurotrone/pull/132086)
 - Harden iOS releases and simplify location access selection [12515ad](https://github.com/aurotrone/aurotrone/commit/12515ad)
@@ -376,7 +376,7 @@ The build and publication path supports .deb and AppImage packages, although the
 - Stream Linux Quick Chat replies in the bar [#110632](https://github.com/aurotrone/aurotrone/pull/110632)
 - Render interactive widgets in Linux Quick Chat [#111933](https://github.com/aurotrone/aurotrone/pull/111933)
 - Publish Linux companion packages with stable releases [#106891](https://github.com/aurotrone/aurotrone/pull/106891)
-- Use the Aurod mascot for Linux desktop icons [#108181](https://github.com/aurotrone/aurotrone/pull/108181)
+- Use the auro mascot for Linux desktop icons [#108181](https://github.com/aurotrone/aurotrone/pull/108181)
 
 **Bug fixes**
 

@@ -1780,7 +1780,7 @@ describe("google-meet plugin", () => {
   });
 
   it("does not unmute local or remote microphones without a verified virtual input", async () => {
-    const remoteMute = meetButton("You can't remotely mute Peter Steinberger's microphone", true);
+    const remoteMute = meetButton("You can't remotely mute Sam Carter's microphone", true);
     const localMic = meetButton("Turn on microphone");
     const context = createCaptionPageContext(() => [
       meetButton("Leave call"),

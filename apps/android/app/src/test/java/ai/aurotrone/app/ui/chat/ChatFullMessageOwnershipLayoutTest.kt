@@ -11,7 +11,7 @@ import ai.aurotrone.app.chat.ChatFullMessageUnavailable
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
 import ai.aurotrone.app.gateway.GatewayEndpoint
 import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.wear.shared.WearMessage
 import ai.aurotrone.wear.shared.WearReplyText
@@ -177,7 +177,7 @@ class ChatFullMessageOwnershipLayoutTest {
     models.put("chat", model)
     model.setForeground(true)
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Box(Modifier.size(width = 360.dp, height = 800.dp).background(AuroTheme.colors.canvas).clipToBounds()) {
           ChatScreen(
             viewModel = model,

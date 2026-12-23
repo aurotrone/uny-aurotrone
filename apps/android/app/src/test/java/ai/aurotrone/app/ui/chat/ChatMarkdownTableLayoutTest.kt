@@ -1,6 +1,6 @@
 package ai.aurotrone.app.ui.chat
 
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -26,7 +26,7 @@ class ChatMarkdownTableLayoutTest {
   @Test
   fun headerAndBodyTextFollowColumnAlignment() {
     composeRule.setContent {
-      AuroDesignTheme(dark = true) {
+      AuroTheme(dark = true) {
         ChatMarkdown(
           text =
             """

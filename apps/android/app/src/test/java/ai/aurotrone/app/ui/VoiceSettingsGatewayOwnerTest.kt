@@ -9,7 +9,7 @@ import ai.aurotrone.app.NodeRuntimeMode
 import ai.aurotrone.app.SecurePrefs
 import ai.aurotrone.app.drainWithMainLooper
 import ai.aurotrone.app.gateway.GatewayEndpoint
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.speech.SpeechRecognizer
 import androidx.compose.runtime.mutableStateOf
@@ -113,7 +113,7 @@ class VoiceSettingsGatewayOwnerTest {
       }
       composeRule.setContent {
         if (mounted.value) {
-          AuroDesignTheme(dark = true) {
+          AuroTheme(dark = true) {
             SettingsDetailScreen(model, SettingsRoute.Voice, onBack = {})
           }
         }
@@ -240,7 +240,7 @@ class VoiceSettingsGatewayOwnerTest {
       awaitRuntime { model.isConnected.first { it } }
       composeRule.setContent {
         if (mounted.value) {
-          AuroDesignTheme(dark = true) {
+          AuroTheme(dark = true) {
             SettingsDetailScreen(model, SettingsRoute.Voice, onBack = {})
           }
         }

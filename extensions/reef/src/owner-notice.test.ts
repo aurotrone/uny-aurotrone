@@ -333,7 +333,7 @@ describe("ReefReceiptNotifier", () => {
 it("marks an accepted overdue notice once even when execution later fails", async () => {
   const marked = new Set<string>();
   const entry = {
-    peer: "aurod",
+    peer: "auro",
     id: "01JZ0000000000000000000151",
     sentAt: Date.now() - 20 * 60_000,
   };

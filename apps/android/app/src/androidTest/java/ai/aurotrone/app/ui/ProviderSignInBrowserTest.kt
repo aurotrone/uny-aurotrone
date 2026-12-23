@@ -2,7 +2,7 @@ package ai.aurotrone.app.ui
 
 import ai.aurotrone.app.ProviderAuthController
 import ai.aurotrone.app.gateway.GatewaySession
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Intent
 import android.content.IntentFilter
 import android.view.inspector.WindowInspector
@@ -71,7 +71,7 @@ class ProviderSignInBrowserTest {
     ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
       scenario.onActivity { activity ->
         val controller = ProviderAuthController(activity.lifecycleScope, lease, "fixture", Json) {}
-        activity.setContent { AuroDesignTheme { ProviderSignInDialog(controller) {} } }
+        activity.setContent { AuroTheme { ProviderSignInDialog(controller) {} } }
       }
       checkNotNull(device.wait(Until.findObject(By.text("Browser sign-in")), 5000)).click()
       val open = By.text("Open sign-in page")

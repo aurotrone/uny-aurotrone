@@ -49,11 +49,11 @@ it.each([
 });
 
 it.each([
-  [String.raw`C:\Users\me\aurod`, String.raw`\Users\me\aurod\a.png`, String.raw`.\a.png`],
-  [String.raw`\\?\C:\Users\me\aurod`, String.raw`C:\Users\me\aurod\a.png`, String.raw`.\a.png`],
-  [String.raw`C:\Users\me\aurod`, String.raw`..\aurod\a.png`, String.raw`.\a.png`],
+  [String.raw`C:\Users\me\auro`, String.raw`\Users\me\auro\a.png`, String.raw`.\a.png`],
+  [String.raw`\\?\C:\Users\me\auro`, String.raw`C:\Users\me\auro\a.png`, String.raw`.\a.png`],
+  [String.raw`C:\Users\me\auro`, String.raw`..\auro\a.png`, String.raw`.\a.png`],
   [
-    String.raw`C:\Users\me\aurod`,
+    String.raw`C:\Users\me\auro`,
     String.raw`\Users\me\main\a.png`,
     String.raw`C:\Users\me\main\a.png`,
   ],

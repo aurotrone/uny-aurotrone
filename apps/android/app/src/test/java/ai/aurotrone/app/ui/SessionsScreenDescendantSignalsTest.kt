@@ -1,6 +1,6 @@
 package ai.aurotrone.app.ui
 
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -30,7 +30,7 @@ class SessionsScreenDescendantSignalsTest {
       )
     var iconNames = emptyList<String>()
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         iconNames =
           collapsedState.value
             ?.presentationSignals()

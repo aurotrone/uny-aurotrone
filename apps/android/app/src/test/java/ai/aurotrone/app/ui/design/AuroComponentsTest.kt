@@ -94,7 +94,7 @@ class AuroComponentsTest {
     val fontScale = mutableStateOf(1f)
     composeRule.setContent {
       DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale.value)) {
-        AuroDesignTheme {
+        AuroTheme {
           LazyColumn(Modifier.width(280.dp)) {
             item { AuroStatusRow(title.value, value.value, healthy = false) }
           }
@@ -124,7 +124,7 @@ class AuroComponentsTest {
     val label = "Connexion interrompue : nouvelle tentative nécessaire"
     composeRule.setContent {
       DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
-        AuroDesignTheme {
+        AuroTheme {
           LazyColumn(Modifier.width(280.dp)) {
             item { AuroStatusPill(label, AuroStatus.Warning, Modifier.testTag("status-pill")) }
           }
@@ -146,7 +146,7 @@ class AuroComponentsTest {
     assertTrue(evidence.mkdirs())
     composeRule.setContent {
       DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale.value)) {
-        AuroDesignTheme {
+        AuroTheme {
           Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             marks.forEach { AuroAvatarMark(text = it.lowercase(), modifier = Modifier.testTag("avatar-$it")) }
           }
@@ -214,7 +214,7 @@ class AuroComponentsTest {
     try {
       composeRule.setContent {
         DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale.value)) {
-          AuroDesignTheme(dark = false) {
+          AuroTheme(dark = false) {
             LazyColumn(Modifier.width(width.value)) {
               item {
                 AuroListPanel(items = listOf(current.value), modifier = Modifier.testTag("detail-result-panel")) { row ->
@@ -346,7 +346,7 @@ class AuroComponentsTest {
     composeRule.setContent {
       val row = current.value
       DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale.value)) {
-        AuroDesignTheme {
+        AuroTheme {
           // SettingsShellScreen and SettingsDetailFrame give rows scrollable height.
           LazyColumn(Modifier.width(width.value)) {
             item {
@@ -500,7 +500,7 @@ class AuroComponentsTest {
     val state = mutableStateOf(GatewaySummaryState<String>(refreshing = true))
     val connected = mutableStateOf(true)
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Column {
           SettingsRefreshControls(connected.value, state.value.refreshing, state.value.errorText, onRefresh = {})
           SettingsSummaryContent(state.value, connected.value, "Connect to load the summary.") { snapshot ->
@@ -534,7 +534,7 @@ class AuroComponentsTest {
     val current = mutableStateOf(cases.first())
     composeRule.setContent {
       val theme = current.value
-      AuroDesignTheme(dark = theme.dark, family = theme.family, accentArgb = theme.accentArgb) {
+      AuroTheme(dark = theme.dark, family = theme.family, accentArgb = theme.accentArgb) {
         Surface(color = AuroTheme.colors.surface) {
           Column(Modifier.width(320.dp).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             AuroSegmentedControl(options = listOf("Segment", "Other"), selected = "Segment", onSelect = {})
@@ -613,7 +613,7 @@ class AuroComponentsTest {
   fun segmentedOptionsExposeAndUpdateTheirSelection() {
     val selected = mutableStateOf("System")
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         AuroSegmentedControl(
           options = listOf("System", "Light", "Unavailable"),
           selected = selected.value,
@@ -642,7 +642,7 @@ class AuroComponentsTest {
     val secondary = "Déconnecter"
     composeRule.setContent {
       DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
-        AuroDesignTheme {
+        AuroTheme {
           LazyColumn(Modifier.width(280.dp)) {
             item {
               Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -683,7 +683,7 @@ class AuroComponentsTest {
     val selected = mutableStateOf(options.first())
     composeRule.setContent {
       DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
-        AuroDesignTheme {
+        AuroTheme {
           LazyColumn(Modifier.width(280.dp)) {
             item {
               AuroSegmentedControl(options, selected.value, { selected.value = it })
@@ -705,7 +705,7 @@ class AuroComponentsTest {
   fun filterPillsExposeAndUpdateTheirSelection() {
     val selected = mutableStateOf("All")
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           listOf("All", "Enabled").forEach { option ->
             AuroPill(text = option, selected = option == selected.value, onClick = { selected.value = option })

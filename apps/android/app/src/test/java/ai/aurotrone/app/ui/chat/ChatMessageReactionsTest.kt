@@ -3,7 +3,7 @@ package ai.aurotrone.app.ui.chat
 import ai.aurotrone.app.chat.ChatMessageContent
 import ai.aurotrone.app.chat.ChatReactionSummary
 import ai.aurotrone.app.gateway.MessageReactionSummaryIdentitiesItem
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +40,7 @@ class ChatMessageReactionsTest {
   fun savedPromptsAndRepliesShowCountsNamesAndToggleOnlyTheViewersReaction() {
     val actions = mutableListOf<Triple<String, String, Boolean>>()
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Column {
           Message(entryId = "saved-prompt", role = "user", reactions = listOf(ownReaction), onReact = { id, emoji, remove -> actions += Triple(id, emoji, remove) })
           Message(entryId = "saved-reply", reactions = listOf(otherReaction), onReact = { id, emoji, remove -> actions += Triple(id, emoji, remove) })
@@ -59,7 +59,7 @@ class ChatMessageReactionsTest {
   fun permissionLossRetainsChipsWithoutControlsAndRetiresTheOpenPicker() {
     val writable = mutableStateOf(true)
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Message(
           reactions = listOf(ownReaction),
           onReact = if (writable.value) ({ _, _, _ -> }) else null,
@@ -83,7 +83,7 @@ class ChatMessageReactionsTest {
   fun mediaOnlyRepliesOfferTheWebPaletteThroughMessageActions() {
     val actions = mutableListOf<Triple<String, String, Boolean>>()
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Message(
           content = listOf(ChatMessageContent(type = "file", fileName = "diagram.png")),
           onReact = { id, emoji, remove -> actions += Triple(id, emoji, remove) },
@@ -113,7 +113,7 @@ class ChatMessageReactionsTest {
   fun moreRejectsMultipleGraphemesAndAcceptsOneJoinedEmoji() {
     val actions = mutableListOf<Triple<String, String, Boolean>>()
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Message(onReact = { id, emoji, remove -> actions += Triple(id, emoji, remove) })
       }
     }
@@ -134,7 +134,7 @@ class ChatMessageReactionsTest {
   @Test
   fun optimisticAndStreamingRowsNeverExposeReactions() {
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         Column {
           Message(entryId = null, role = "user", reactions = listOf(ownReaction), onReact = { _, _, _ -> })
           Message(live = true, reactions = listOf(otherReaction), onReact = { _, _, _ -> })

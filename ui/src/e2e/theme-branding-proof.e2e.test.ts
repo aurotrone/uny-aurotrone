@@ -83,7 +83,7 @@ suite.define(() => {
       await expect.poll(() => name.textContent()).toBe("Northstar");
       const identity = page.locator(".about-identity");
       await identity.locator("aurotrone-theme-brand-icon img").waitFor();
-      expect(await identity.locator(".about-identity__aurod").count()).toBe(0);
+      expect(await identity.locator(".about-identity__auro").count()).toBe(0);
       expect(await page.locator("aurotrone-about-page nav").count()).toBe(0);
       expect(await page.title()).toBe("About — Northstar");
       await page.getByRole("link", { name: "Ask Northstar", exact: true }).waitFor();

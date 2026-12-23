@@ -1,7 +1,7 @@
 package ai.aurotrone.app.ui.chat
 
 import ai.aurotrone.app.i18n.nativeString
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.view.KeyEvent
 import android.view.WindowManager
 import android.view.inspector.WindowInspector
@@ -31,7 +31,7 @@ class ChatMessageMetadataAccessibilityTest {
   @Test
   fun timestampAnnouncesMenuStateAcrossOpeningDismissalAndReopening() {
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         ChatMessageTimestamp(1_789_776_060_000, listOf("Model" to "example-model"))
       }
     }
@@ -68,7 +68,7 @@ class ChatMessageMetadataAccessibilityTest {
   fun removingMetadataRetiresMenuStateAndRestoringMetadataStartsCollapsed() {
     val metadata = mutableStateOf(listOf("Model" to "example-model"))
     composeRule.setContent {
-      AuroDesignTheme {
+      AuroTheme {
         ChatMessageTimestamp(1_789_776_060_000, metadata.value)
       }
     }

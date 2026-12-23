@@ -23,7 +23,7 @@ import ai.aurotrone.app.i18n.verbatimText
 import ai.aurotrone.app.locationModeAfterBackgroundSettings
 import ai.aurotrone.app.node.DeviceNotificationListenerService
 import ai.aurotrone.app.photoReadPermissionsForRequest
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.AuroIconBadge
 import ai.aurotrone.app.ui.design.AuroPanel
 import ai.aurotrone.app.ui.design.AuroPrimaryButton
@@ -362,7 +362,7 @@ fun OnboardingFlow(
   val appearanceAccentArgb by viewModel.appearanceAccentArgb.collectAsState()
   val gatewayAccentArgb by viewModel.gatewayAccentArgb.collectAsState()
   val onboardingDark = appearanceThemeMode.isDark(systemDark = isSystemInDarkTheme())
-  AuroDesignTheme(dark = onboardingDark, family = appearanceThemeFamily, accentArgb = appearanceAccentArgb ?: gatewayAccentArgb) {
+  AuroTheme(dark = onboardingDark, family = appearanceThemeFamily, accentArgb = appearanceAccentArgb ?: gatewayAccentArgb) {
     val context = LocalContext.current
     val gatewayConnectionDisplay by viewModel.gatewayConnectionDisplay.collectAsState()
     val statusText = gatewayConnectionDisplay.statusText

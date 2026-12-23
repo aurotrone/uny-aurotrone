@@ -11,7 +11,7 @@ import ai.aurotrone.app.chat.ChatSessionEntry
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
 import ai.aurotrone.app.defaultSidebarPageOrder
 import ai.aurotrone.app.i18n.NativeStringResources
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.graphics.Bitmap
 import android.provider.Settings
@@ -364,7 +364,7 @@ class SidebarNavigationAccessibilityTest {
     composeRule.setContent {
       if (mounted.value) {
         inputModeManager = LocalInputModeManager.current
-        AuroDesignTheme {
+        AuroTheme {
           AurotroneSidebar(
             viewModel = model,
             agents = emptyList(),

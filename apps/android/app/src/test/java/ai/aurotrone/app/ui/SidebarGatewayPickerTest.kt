@@ -23,7 +23,7 @@ import ai.aurotrone.app.gateway.GatewaySession
 import ai.aurotrone.app.parseSessionCatalogs
 import ai.aurotrone.app.ui.chat.ChatScreen
 import ai.aurotrone.app.ui.chat.PendingAttachment
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import ai.aurotrone.app.ui.design.auroColorsForTheme
 import android.Manifest
 import android.annotation.SuppressLint
@@ -1114,10 +1114,10 @@ class SidebarGatewayPickerTest {
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale), LocalAbsoluteTonalElevation provides tonalElevation.value) {
           AurotroneTheme(themeMode = themeMode.value) {
-            AuroDesignTheme(dark = LocalResolvedAppearanceIsDark.current, family = themeFamily.value, accentArgb = accentArgb.value) {
+            AuroTheme(dark = LocalResolvedAppearanceIsDark.current, family = themeFamily.value, accentArgb = accentArgb.value) {
               if (showShell) {
                 Box(Modifier.fillMaxSize().testTag("gateway-proof")) { ShellScreen(viewModel = model) }
-                return@AuroDesignTheme
+                return@AuroTheme
               }
               Row(Modifier.fillMaxSize().testTag("gateway-proof")) {
                 Box(Modifier.width(300.dp)) {

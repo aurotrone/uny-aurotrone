@@ -39,7 +39,7 @@ describe("Reef inbox cursor persistence", () => {
     await expect(first.advance(-1)).rejects.toThrow("invalid Reef inbox cursor");
     await expect(first.load()).resolves.toBe(20);
     await expectReefStateOperationError(
-      new ReefInboxCursorStore(runtime, { ...binding, handle: "aurod" }).load(),
+      new ReefInboxCursorStore(runtime, { ...binding, handle: "auro" }).load(),
       "Reef inbox cursor belongs to a different identity",
     );
   });
@@ -106,7 +106,7 @@ describe("Reef inbox cursor persistence", () => {
       beforeNextStateOperation(runtime, () =>
         competing.register("current", {
           ...binding,
-          ...(change === "different identity" ? { handle: "aurod" } : {}),
+          ...(change === "different identity" ? { handle: "auro" } : {}),
           cursor: 40,
         }),
       );
@@ -121,7 +121,7 @@ describe("Reef inbox cursor persistence", () => {
         await expect(store.load()).resolves.toBe(40);
       }
       await expect(competing.lookup("current")).resolves.toMatchObject({
-        handle: change === "different identity" ? "aurod" : "auro",
+        handle: change === "different identity" ? "auro2" : "auro",
         cursor: 40,
       });
     },
@@ -129,7 +129,7 @@ describe("Reef inbox cursor persistence", () => {
 
   it("uses a repair committed before its worker transaction", async () => {
     const competing = runtime.state.openKeyedStoreV2(options);
-    await competing.register("current", { ...binding, handle: "aurod", cursor: 3 });
+    await competing.register("current", { ...binding, handle: "auro", cursor: 3 });
     beforeNextStateOperation(runtime, () =>
       competing.register("current", { ...binding, cursor: 5 }),
     );

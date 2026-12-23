@@ -9,7 +9,7 @@ import ai.aurotrone.app.bindNodeRuntimeTestFixture
 import ai.aurotrone.app.closeNodeRuntimeTestFixture
 import ai.aurotrone.app.gateway.GatewayRegistryEntry
 import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -334,6 +334,6 @@ class GatewaySettingsScreenTest {
     }
     bindNodeRuntimeTestFixture(app, runtime)
     model = MainViewModel(app, prefs, SavedStateHandle()).also { models.put("gateway", it) }
-    composeRule.setContent { AuroDesignTheme { SettingsDetailScreen(model, SettingsRoute.Gateway, onBack = {}) } }
+    composeRule.setContent { AuroTheme { SettingsDetailScreen(model, SettingsRoute.Gateway, onBack = {}) } }
   }
 }

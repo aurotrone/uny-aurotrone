@@ -200,7 +200,7 @@ html:is(.aurotrone-native-macos, .aurotrone-native-desktop) .new-session-page__i
   font-size: 56px;
 }
 
-.agent-chat__welcome-aurod {
+.agent-chat__welcome-auro {
   width: 128px;
   height: 112px;
   margin-bottom: 2px;
@@ -1320,12 +1320,12 @@ span.new-session-page__select {
     height: 64px;
   }
 
-  .agent-chat__welcome-aurod {
+  .agent-chat__welcome-auro {
     width: 88px;
     height: 77px;
   }
 
-  .agent-chat__welcome-aurod aurotrone-mascot {
+  .agent-chat__welcome-auro aurotrone-mascot {
     width: 77px;
     height: 77px;
   }
@@ -1513,7 +1513,7 @@ span.new-session-page__select {
     padding: 4px 8px 8px;
   }
 
-  .new-session-page .agent-chat__welcome-aurod {
+  .new-session-page .agent-chat__welcome-auro {
     margin-bottom: 0;
   }
 

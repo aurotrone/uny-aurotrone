@@ -2,7 +2,7 @@ package ai.aurotrone.app
 
 import ai.aurotrone.app.gateway.ErrorShape
 import ai.aurotrone.app.ui.WorkspaceFilesScreen
-import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.provider.Settings
 import androidx.compose.runtime.getValue
@@ -68,7 +68,7 @@ class WorkspaceFilesScreenTest {
     models.put("files", model)
     model.setForeground(true)
     compose.setContent {
-      AuroDesignTheme(dark = false) {
+      AuroTheme(dark = false) {
         if (showScreen) WorkspaceFilesScreen(model, onBack = {})
       }
     }

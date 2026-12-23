@@ -160,7 +160,7 @@ suite.define(() => {
       await message.waitFor();
 
       const identity = page.locator(
-        ".agent-chat__welcome-aurod, .agent-chat__welcome-avatar, .agent-chat__avatar--text",
+        ".agent-chat__welcome-auro, .agent-chat__welcome-avatar, .agent-chat__avatar--text",
       );
       const triggers = page.locator(".new-session-page__context-tray .new-session-page__triggers");
       const composer = page.locator(".new-session-page__composer > .agent-chat__input");

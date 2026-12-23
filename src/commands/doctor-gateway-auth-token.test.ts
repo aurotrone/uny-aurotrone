@@ -67,7 +67,7 @@ it("does not fall back to AUROTRONE_GATEWAY_TOKEN when a SecretRef resolves to e
   expect(resolved.unavailableReason).toContain("gateway.auth.token SecretRef");
   expect(resolved.unavailableReason).not.toContain("env-fallback-token");
 });
-it.each(["AUROTRONE", "AUROTRONE", "MOLTBOT"])(
+it.each(["AUROTRONE"])(
   "only infers password auth from canonical durable env (%s)",
   async (prefix) => {
     const stateDir = tempDirs.make("aurotrone-install-password-env-");

@@ -459,7 +459,7 @@ Do not rely on writing only to `~/.aurotrone/.env` for this variable. Node reads
 ## Legacy environment variables
 
 Aurotrone-specific runtime controls use the `AUROTRONE_*` prefix. The legacy
-`AUROTRONE_*` and `MOLTBOT_*` prefixes from earlier releases are silently
+Legacy env prefixes from earlier releases are silently
 ignored. Supported provider and filesystem-observation variables retain their
 documented names.
 
