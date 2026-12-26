@@ -13,6 +13,7 @@ from typing import Any
 from .audit import AuditLog
 from .connectors import Connectors
 from .gates import Gate, Risk
+from .hub import Hub
 from .ledger import Ledger
 from .memory import Memory
 from .schedules import Scheduler
@@ -35,6 +36,10 @@ class UnyAgent:
         self.scheduler = Scheduler(store_path=p("uny_schedules.json"), audit=self.audit)
         self.connectors = Connectors(self.audit, store_path=p("uny_connectors.json"))
         self.voice = Voice(audit=self.audit, store_path=p("uny_calls.json"))
+        self.hub = Hub(audit=self.audit,
+                        store_path=p("uny_hub_registry.json"),
+                        runs_path=p("uny_hub_runs.jsonl"),
+                        llm=None)  # router LLM chahiye to yahan LLMClient pass karo
 
     # ---- tasks -----------------------------------------------------------
     def file_task(self, title: str, due: float | None = None, origin: str = "user_requested",

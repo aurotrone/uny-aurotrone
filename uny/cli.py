@@ -12,6 +12,9 @@
   uny deny <request_id>            deny a pending ask
   uny remember "text"              save a durable fact
   uny audit verify                 re-verify the hash chain
+  uny hub list                     hub registry: kaunse agents enabled hain
+  uny hub run <agent> "task"       ek agent ko seedha chalao
+  uny hub auto "task"              router agent chune, fir chalaye
 """
 
 from __future__ import annotations
@@ -73,6 +76,14 @@ def main(argv: list[str] | None = None) -> int:
     remember = sub.add_parser("remember")
     remember.add_argument("text")
 
+    hub = sub.add_parser("hub")
+    hsub = hub.add_subparsers(dest="hcmd", required=True)
+    hsub.add_parser("list")
+    hrun = hsub.add_parser("run")
+    hrun.add_argument("agent")
+    hrun.add_argument("task")
+    hauto = hsub.add_parser("auto")
+    hauto.add_argument("task")
     audit = sub.add_parser("audit")
     asub = audit.add_subparsers(dest="acmd", required=True)
     asub.add_parser("verify")
@@ -114,6 +125,15 @@ def main(argv: list[str] | None = None) -> int:
         if args.acmd == "verify":
             ok, bad = agent.audit.verify()
             out({"ok": ok, "first_bad_seq": bad, **agent.audit.stats()})
+    elif args.cmd == "hub":
+        if args.hcmd == "list":
+            out([{"name": a["name"], "enabled": a.get("enabled", False),
+                  "what": a.get("what", ""), "kind": a.get("kind", "")}
+                 for a in agent.hub.list()])
+        elif args.hcmd == "run":
+            out(agent.hub.run(args.agent, args.task))
+        elif args.hcmd == "auto":
+            out(agent.hub.auto(args.task))
     return 0
 
 
